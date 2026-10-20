@@ -23,9 +23,13 @@ export function DashboardClient({ projectId }: Props) {
 
   useEffect(() => {
     setLoading(true);
-    // Kirim projectId ke API agar data terfilter (butuh penyesuaian di route.ts)
-    const url = `/api/dashboard${projectId ? `?projectId=${projectId}` : ''}`;
     
+    // JIKA mode 'project', kirim projectId. JIKA mode 'portfolio', jangan kirim.
+    const isProjectMode = viewMode === 'project';
+    const url = (isProjectMode && projectId) 
+      ? `/api/dashboard?projectId=${projectId}` 
+      : '/api/dashboard'; // Portfolio mengambil semua proyek
+
     fetch(url)
       .then((res) => res.json())
       .then((resData) => {
@@ -36,8 +40,8 @@ export function DashboardClient({ projectId }: Props) {
         console.error('Failed to load dashboard:', err);
         setLoading(false);
       });
-  }, [projectId]); // Effect ini akan berjalan ulang setiap kali projectId berubah
-
+  }, [projectId, viewMode]); // Tambahkan viewMode agar fetch ulang saat toggle diklik
+  
   if (loading) {
     return (
       <div className="flex h-96 w-full items-center justify-center gap-2 text-muted-foreground">
