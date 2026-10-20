@@ -32,7 +32,7 @@ export function DashboardClient() {
   }, []);
 
   if (loading) {
-    retu (
+    return (
       <div className="flex h-96 w-full items-center justify-center gap-2 text-muted-foreground">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
         <span>Memuat data dashboard...</span>
@@ -41,7 +41,7 @@ export function DashboardClient() {
   }
 
   if (!data || data.error) {
-    retu (
+    return (
       <div className="p-6 text-center text-red-500">
         Gagal memuat data dashboard. Silakan muat ulang halaman.
       </div>
@@ -59,7 +59,7 @@ export function DashboardClient() {
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
 
-  retu (
+  return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
@@ -68,8 +68,8 @@ export function DashboardClient() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <RoleBanner role={role || 'member'} />
-          `r`n<Link href="/settings/projects/new">
-            `r`n<Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
+          <ScopeToggle />`r`n<Link href="/settings/projects/new">
+            <ScopeToggle />`r`n<Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
         </div>
       </div>
