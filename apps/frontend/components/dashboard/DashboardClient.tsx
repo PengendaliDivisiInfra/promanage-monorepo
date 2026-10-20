@@ -16,27 +16,25 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // Simpan pilihan user di localStorage agar tidak reset saat Topbar diganti
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('pm_dashboard_view_mode');
-      if (saved === 'portfolio' || saved === 'project') return saved;
-    }
-    return projectId ? 'project' : 'portfolio';
-  });
-
+  // Default state: Jika ada projectId, masuk mode 'project'. Jika tidak, 'portfolio'.
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
+    projectId ? 'project' : 'portfolio'
+  );
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const handleToggle = (mode: 'portfolio' | 'project') => {
-    setViewMode(mode);
-    localStorage.setItem('pm_dashboard_view_mode', mode);
-  };
+  // LOGIKA KUNCI: Setiap kali projectId berubah (ganti Topbar), paksa masuk mode 'project'
+  useEffect(() => {
+    if (projectId) {
+      setViewMode('project');
+    }
+  }, [projectId]);
 
   useEffect(() => {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
+    // Jika mode 'project' tapi tidak ada projectId, tampilkan data kosong
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -55,6 +53,7 @@ export function DashboardClient({ projectId }: Props) {
       ? `/api/dashboard?projectId=${projectId}` 
       : '/api/dashboard';
 
+    // cache: 'no-store' memastikan data selalu fresh dari Supabase
     fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
       .then((resData) => {
@@ -107,7 +106,7 @@ export function DashboardClient({ projectId }: Props) {
           {/* TOGGLE UI */}
           <div className="flex items-center rounded-md border bg-muted p-1">
             <button
-              onClick={() => handleToggle('portfolio')}
+              onClick={() => setViewMode('portfolio')}
               className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'portfolio' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
               }`}
@@ -115,7 +114,7 @@ export function DashboardClient({ projectId }: Props) {
               Semua Proyek
             </button>
             <button
-              onClick={() => handleToggle('project')}
+              onClick={() => setViewMode('project')}
               className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'project' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
               }`}
@@ -252,7 +251,9 @@ export function DashboardClient({ projectId }: Props) {
 
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Semua Proyek</h2>
+          <h2 className="text-xl font-semibold">
+            {viewMode === 'portfolio' ? 'Semua Proyek' : 'Proyek Terpilih'}
+          </h2>
           <span className="text-sm text-muted-foreground">{projects?.length || 0} proyek</span>
         </div>
         <ProjectGrid
