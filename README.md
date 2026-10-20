@@ -1,4 +1,4 @@
-# 🏗️ ProManage - Integrated Project Management System
+# ðŸ—ï¸ ProManage - Integrated Project Management System
 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=Cloudflare&logoColor=white)
@@ -7,26 +7,26 @@
 
 ProManage adalah platform manajemen proyek konstruksi Sumber Daya Air (SDA) yang modern. Sistem ini menggunakan arsitektur **Decoupled Monorepo** yang memisahkan Frontend (Vercel) dan Backend (Cloudflare).
 
-## 🏛️ Arsitektur Sistem
+## ðŸ›ï¸ Arsitektur Sistem
 - **Frontend**: Next.js 16 (React) di **Vercel**. Menangani UI/UX, SSR, dan *Client-side routing*.
 - **Backend**: **Cloudflare Workers** (Edge API). Menangani logika data dan *caching*.
 - **Database & Auth**: **Supabase** (PostgreSQL Tokyo).
 - **Error Tracking**: **Sentry** (Terpisah untuk FE & BE).
 
-## 📁 Struktur Repositori
+## ðŸ“ Struktur Repositori
 ```text
 promanage-monorepo/
-├── apps/
-│   ├── frontend/       # Aplikasi Next.js (Vercel)
-│   └── backend/        # Cloudflare Worker (API Gateway)
-├── pnpm-workspace.yaml # Konfigurasi Monorepo
-├── package.json        # Root package
-└── HANDOFF.md          # Dokumentasi status & backlog
+â”œâ”€â”€ apps/
+â”‚   â”œâ”€â”€ frontend/       # Aplikasi Next.js (Vercel)
+â”‚   â””â”€â”€ backend/        # Cloudflare Worker (API Gateway)
+â”œâ”€â”€ pnpm-workspace.yaml # Konfigurasi Monorepo
+â”œâ”€â”€ package.json        # Root package
+â””â”€â”€ HANDOFF.md          # Dokumentasi status & backlog
 ```
 
 ---
 
-## 💻 Panduan Development (Windows / PowerShell)
+## ðŸ’» Panduan Development (Windows / PowerShell)
 
 ### Prasyarat
 Pastikan Anda sudah menginstal **Node.js v20+**, **pnpm**, dan **Wrangler CLI**.
@@ -72,7 +72,7 @@ Akses di `http://localhost:8787`.
 
 ---
 
-## ☁️ Panduan Deployment
+## â˜ï¸ Panduan Deployment
 
 ### 1. Frontend (Vercel) - Otomatis
 Setiap kali Anda melakukan `git push origin main`, Vercel akan otomatis melakukan *build* dan *deploy* (karena Root Directory diatur ke `apps/frontend`).
@@ -86,7 +86,7 @@ wrangler deploy
 
 ---
 
-## 🚑 Troubleshooting (Panduan Perbaikan Error)
+## ðŸš‘ Troubleshooting (Panduan Perbaikan Error)
 
 Berikut adalah error yang pernah terjadi saat migrasi dan cara memperbaikinya:
 
