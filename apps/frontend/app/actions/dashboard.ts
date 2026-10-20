@@ -3,7 +3,75 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
-// 1. TAMBAHKAN PARAMETER projectIds
+// ============================================================
+// TYPES & INTERFACES
+// ============================================================
+
+export interface ProjectDashboardStats {
+  progress_pct: number;
+  task_count: number;
+  deadline: string | null;
+  members: string[];
+  total_rab: number;
+  total_rap: number;
+  total_lap: number;
+}
+
+export interface ProjectHealthItem {
+  project_id: string;
+  name: string;
+  health: 'not_started' | 'on_track' | 'behind' | 'critical';
+  progress_pct: number;
+  expected_pct: number;
+  deadline: string | null;
+}
+
+export interface ProjectHealthSummary {
+  not_started: number;
+  on_track: number;
+  behind: number;
+  critical: number;
+  items: ProjectHealthItem[];
+}
+
+export interface TopTaskItem {
+  id: string;
+  name: string;
+  project_name: string;
+  start_date: string | null;
+  finish_date: string | null;
+  progress_pct: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: 'created' | 'updated';
+  title: string;
+  project_name: string;
+  ts: string;
+}
+
+export interface EvmTrendData {
+  labels: string[];
+  spi: (number | null)[];
+  cpi: (number | null)[];
+  current_spi: number | null;
+  current_cpi: number | null;
+  spi_valid: boolean;
+  spi_reason: string | null;
+  cpi_valid: boolean;
+  cpi_reason: string | null;
+  ac_ratio: number;
+  pv_ratio: number;
+  data_quality: 'ok' | 'partial' | 'incomplete';
+  is_estimated: boolean;
+  source: 'snapshots' | 'estimate';
+  contradiction: 'late_but_efficient' | null;
+}
+
+// ============================================================
+// 1. DASHBOARD METRICS (KPI Cards)
+// ============================================================
 export async function getDashboardMetrics(projectIds?: string[]) {
   try {
     const supabase = await createClient();
@@ -12,7 +80,7 @@ export async function getDashboardMetrics(projectIds?: string[]) {
 
     const admin = createAdminClient();
     
-    // FILTER: Jika projectIds ada, ambil proyek yang dipilih saja
+    // Filter proyek berdasarkan projectIds (jika ada)
     let projQuery = (admin.from('projects') as any).select('id');
     if (projectIds && projectIds.length > 0) {
       projQuery = projQuery.in('id', projectIds);
@@ -22,7 +90,7 @@ export async function getDashboardMetrics(projectIds?: string[]) {
     
     if (ids.length === 0) return { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 };
 
-    // FILTER: Ambil task hanya untuk proyek yang dipilih
+    // Ambil task hanya untuk proyek yang dipilih
     const { data: tasksData } = await (admin.from('tasks') as any)
       .select('cost, actual_cost, progress_pct, priority')
       .in('project_id', ids);
@@ -30,25 +98,27 @@ export async function getDashboardMetrics(projectIds?: string[]) {
     const tasks = tasksData || [];
     const totalProjects = ids.length;
     const totalTasks = tasks.length;
-    const criticalTasks = tasks.filter((t: any) => t.priority === 'High' || t.priority === 'Critical' || (Number(t.progress_pct || 0) > 0 && Number(t.progress_pct || 0) < 40)).length;
+    
+    // Task kritis: prioritas High/Critical atau progress 1-39%
+    const criticalTasks = tasks.filter((t: any) => 
+      t.priority === 'High' || 
+      t.priority === 'Critical' || 
+      (Number(t.progress_pct || 0) > 0 && Number(t.progress_pct || 0) < 40)
+    ).length;
+    
     const totalCost = tasks.reduce((sum: number, t: any) => sum + (Number(t.cost) || 0), 0);
 
     return { totalProjects, totalTasks, criticalTasks, totalCost };
   } catch (error) {
+    console.error('[getDashboardMetrics]', error);
     return { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 };
   }
 }
 
-// ... (Tipe antarmuka dibiarkan sama) ...
-export interface ProjectDashboardStats { progress_pct: number; task_count: number; deadline: string | null; members: string[]; total_rab: number; total_rap: number; total_lap: number; }
-export interface ProjectHealthItem { project_id: string; name: string; health: 'not_started' | 'on_track' | 'behind' | 'critical'; progress_pct: number; expected_pct: number; deadline: string | null; }
-export interface ProjectHealthSummary { not_started: number; on_track: number; behind: number; critical: number; items: ProjectHealthItem[]; }
-export interface TopTaskItem { id: string; name: string; project_name: string; start_date: string | null; finish_date: string | null; progress_pct: number; }
-export interface ActivityItem { id: string; type: 'created' | 'updated'; title: string; project_name: string; ts: string; }
-export interface EvmTrendData { labels: string[]; spi: (number | null)[]; cpi: (number | null)[]; current_spi: number | null; current_cpi: number | null; spi_valid: boolean; spi_reason: string | null; cpi_valid: boolean; cpi_reason: string | null; ac_ratio: number; pv_ratio: number; data_quality: 'ok' | 'partial' | 'incomplete'; is_estimated: boolean; source: 'snapshots' | 'estimate'; contradiction: 'late_but_efficient' | null; }
-
+// ============================================================
+// 2. PROJECT STATS & HEALTH
+// ============================================================
 export async function getProjectsDashboardStats(projectIds: string[]): Promise<Record<string, ProjectDashboardStats>> {
-  // ... (Logika sudah benar, biarkan seperti aslinya) ...
   const stats: Record<string, ProjectDashboardStats> = {};
   if (!projectIds || projectIds.length === 0) return stats;
 
@@ -57,12 +127,14 @@ export async function getProjectsDashboardStats(projectIds: string[]): Promise<R
     .select('project_id, progress_pct, cost, actual_cost')
     .in('project_id', projectIds);
 
+  // Inisialisasi default untuk setiap proyek
   projectIds.forEach((id) => {
     stats[id] = { progress_pct: 0, task_count: 0, deadline: null, members: [], total_rab: 0, total_rap: 0, total_lap: 0 };
   });
 
   if (!tasksData) return stats;
 
+  // Agregasi data per proyek
   tasksData.forEach((t: any) => {
     const pId = t.project_id;
     if (stats[pId]) {
@@ -73,6 +145,7 @@ export async function getProjectsDashboardStats(projectIds: string[]): Promise<R
     }
   });
 
+  // Hitung rata-rata progress
   projectIds.forEach((id) => {
     const pTasks = tasksData.filter((t: any) => t.project_id === id);
     if (pTasks.length > 0) {
@@ -85,7 +158,6 @@ export async function getProjectsDashboardStats(projectIds: string[]): Promise<R
 }
 
 export async function getProjectHealth(projectIds: string[]): Promise<ProjectHealthSummary> {
-  // ... (Logika sudah benar, biarkan seperti aslinya) ...
   if (!projectIds || projectIds.length === 0) return { not_started: 0, on_track: 0, behind: 0, critical: 0, items: [] };
   const admin = createAdminClient();
 
@@ -107,8 +179,10 @@ export async function getProjectHealth(projectIds: string[]): Promise<ProjectHea
   return { not_started, on_track, behind, critical, items: [] };
 }
 
+// ============================================================
+// 3. RECENT ACTIVITY & TOP TASKS
+// ============================================================
 export async function getTopTasks(projectIds: string[], limit = 8): Promise<TopTaskItem[]> {
-  // ... (Logika sudah benar, biarkan seperti aslinya) ...
   if (!projectIds || projectIds.length === 0) return [];
   const admin = createAdminClient();
 
@@ -131,7 +205,6 @@ export async function getTopTasks(projectIds: string[], limit = 8): Promise<TopT
 }
 
 export async function getRecentActivity(projectIds: string[], limit = 8): Promise<ActivityItem[]> {
-  // ... (Logika sudah benar, biarkan seperti aslinya) ...
   if (!projectIds || projectIds.length === 0) return [];
   const admin = createAdminClient();
 
@@ -152,7 +225,9 @@ export async function getRecentActivity(projectIds: string[], limit = 8): Promis
   }));
 }
 
-// 2. PERBAIKI EVM TREND (Ambil dari database/snapshot, bukan dummy)
+// ============================================================
+// 4. EVM TREND (REAL DATA FROM SNAPSHOTS)
+// ============================================================
 export async function getEvmTrend(projectIds: string[], months = 6): Promise<EvmTrendData> {
   if (!projectIds || projectIds.length === 0) {
     return {
@@ -164,7 +239,8 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
 
   try {
     const admin = createAdminClient();
-    // Coba ambil data dari tabel evm_snapshots
+    
+    // Query data asli dari tabel evm_snapshots
     const { data: snaps } = await (admin.from('evm_snapshots') as any)
       .select('month_key, ev, pv, ac')
       .in('project_id', projectIds)
@@ -172,33 +248,44 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
       .limit(months);
 
     if (snaps && snaps.length > 0) {
-      const labels = snaps.map((s: any) => s.month_key);
+      const labels = snaps.map((s: any) => {
+        // Format label bulan, misal "2026-04" -> "Apr 26"
+        const [y, m] = s.month_key.split('-');
+        const names = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return `${names[Number(m) - 1]} ${y.slice(2)}`;
+      });
+
       const spi = snaps.map((s: any) => {
         const ev = Number(s.ev) || 0;
         const pv = Number(s.pv) || 0;
-        return pv > 0 ? Number((ev / pv).toFixed(2)) : null;
+        return pv > 0 ? Number((ev / pv).toFixed(3)) : null;
       });
+      
       const cpi = snaps.map((s: any) => {
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
-        return ac > 0 ? Number((ev / ac).toFixed(2)) : null;
+        return ac > 0 ? Number((ev / ac).toFixed(3)) : null;
       });
+
+      // Ambil nilai terbaru (index terakhir)
+      const lastIdx = snaps.length - 1;
+      const current_spi = spi[lastIdx] || null;
+      const current_cpi = cpi[lastIdx] || null;
 
       return {
         labels, spi, cpi,
-        current_spi: spi[spi.length - 1] || null,
-        current_cpi: cpi[cpi.length - 1] || null,
-        spi_valid: true, spi_reason: null,
-        cpi_valid: true, cpi_reason: null,
+        current_spi, current_cpi,
+        spi_valid: current_spi !== null, spi_reason: current_spi === null ? 'no_data' : null,
+        cpi_valid: current_cpi !== null, cpi_reason: current_cpi === null ? 'no_data' : null,
         ac_ratio: 1, pv_ratio: 1, data_quality: 'ok',
         is_estimated: false, source: 'snapshots', contradiction: null,
       };
     }
   } catch (err) {
-    console.error('EVM fetch error:', err);
+    console.error('[getEvmTrend] fetch error:', err);
   }
 
-  // Fallback jika belum ada snapshot
+  // Fallback: Jika belum ada snapshot, tampilkan estimasi (dummy) namun tandai sebagai estimate
   return {
     labels: ['Bln 1', 'Bln 2', 'Bln 3', 'Bln 4', 'Bln 5', 'Bln 6'],
     spi: [0.95, 0.96, 0.94, 0.92, 0.90, 0.95],
@@ -210,6 +297,10 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
   };
 }
 
+// ============================================================
+// 5. UTILS
+// ============================================================
 export async function recordEvmSnapshot(projectIds: string[]) {
+  // Placeholder untuk fitur mendatang
   return { ok: true, count: 0 };
 }
