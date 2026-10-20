@@ -17,8 +17,10 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // Default ke 'portfolio' saat pertama kali dibuka
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
+  // KUNCI PERBAIKAN: Default ke 'project' jika ada projectId, 'portfolio' jika tidak
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
+    projectId ? 'project' : 'portfolio'
+  );
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -26,7 +28,7 @@ export function DashboardClient({ projectId }: Props) {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
-    // Jika mode 'project' tapi projectId kosong, jangan fetch semua data.
+    // Jika mode 'project' tapi projectId kosong, tampilkan data kosong
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -45,7 +47,6 @@ export function DashboardClient({ projectId }: Props) {
       ? `/api/dashboard?projectId=${projectId}` 
       : '/api/dashboard';
 
-    // Tambahkan cache: 'no-store' agar data selalu fresh
     fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
       .then((resData) => {
@@ -95,7 +96,6 @@ export function DashboardClient({ projectId }: Props) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <ScopeToggle value={viewMode} onChange={setViewMode} />
-          
           <Link href="/settings/projects/new">
             <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
@@ -116,7 +116,6 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       )}
 
-      {/* ... (Sisa kode UI sama persis seperti sebelumnya) ... */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
