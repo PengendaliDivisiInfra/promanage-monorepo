@@ -1,0 +1,31 @@
+﻿# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+.next/
+out/
+dist/
+.wrangler/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+.dev.vars
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vercel
+.vercel
+
+# Sentry
+.sentryclirc
