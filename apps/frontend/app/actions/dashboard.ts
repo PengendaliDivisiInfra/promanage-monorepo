@@ -1,4 +1,4 @@
-﻿'use server';
+'use server';
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
@@ -292,7 +292,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
     cpi: [1.0, 0.99, 0.98, 0.97, 0.96, 1.0],
     current_spi: 0.95, current_cpi: 1.0,
     spi_valid: true, spi_reason: null, cpi_valid: true, cpi_reason: null,
-    ac_ratio: 0.9, pv_ratio: 0.85, data_quality: 'estimate',
+    ac_ratio: 0.9, pv_ratio: 0.85, data_quality: 'partial',
     is_estimated: true, source: 'estimate', contradiction: null,
   };
 }
