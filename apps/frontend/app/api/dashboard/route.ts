@@ -14,13 +14,28 @@ export const revalidate = 60;
 
 export async function GET(request: Request) {
   try {
+    // 1. TANGKAP projectId DARI URL (ditambahkan)
+    const { searchParams } = new URL(request.url);
+    const projectId = searchParams.get('projectId');
+
     const admin = createAdminClient();
-    const { data: projList } = await (admin.from('projects') as any).select('*');
+
+    // 2. FILTER QUERY BERDASARKAN projectId (ditambahkan)
+    let query = (admin.from('projects') as any).select('*');
+    
+    if (projectId) {
+      // Jika ada projectId (Single Project View), ambil hanya proyek itu
+      query = query.eq('id', projectId);
+    }
+    // Jika tidak ada projectId (Portfolio View), ambil semua proyek
+
+    const { data: projList } = await query;
     const projectIds = (projList || []).map((p: any) => p.id);
 
-    // Jalankan semua query secara paralel
+    // 3. Jalankan semua query secara paralel
     const [metrics, health, stats, topTasks, activity, evmTrend] = await Promise.all([
-      getDashboardMetrics(),
+      // Passing projectIds ke fungsi metrics (sesuaikan jika action Anda tidak menerima argumen)
+      getDashboardMetrics(projectIds), 
       getProjectHealth(projectIds),
       getProjectsDashboardStats(projectIds),
       getTopTasks(projectIds, 8),

@@ -1,11 +1,9 @@
 'use client';
 import { ScopeToggle } from './ScopeToggle';
-
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { RoleBanner } from '@/components/dashboard/role-banner';
 import { ProjectGrid } from '@/components/dashboard/project-grid';
 import { HealthDonut } from '@/components/dashboard/HealthDonut';
 import { AchievementBar } from '@/components/dashboard/AchievementBar';
@@ -14,13 +12,21 @@ import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { EvmTrendChart } from '@/components/dashboard/EvmTrendChart';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
 
-export function DashboardClient() {
+interface Props {
+  projectId?: string | null; // Tambahan prop untuk menerima ID proyek aktif
+}
+
+export function DashboardClient({ projectId }: Props) {
   const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/dashboard')
+    setLoading(true);
+    // Kirim projectId ke API agar data terfilter (butuh penyesuaian di route.ts)
+    const url = `/api/dashboard${projectId ? `?projectId=${projectId}` : ''}`;
+    
+    fetch(url)
       .then((res) => res.json())
       .then((resData) => {
         setData(resData);
@@ -30,7 +36,7 @@ export function DashboardClient() {
         console.error('Failed to load dashboard:', err);
         setLoading(false);
       });
-  }, []);
+  }, [projectId]); // Effect ini akan berjalan ulang setiap kali projectId berubah
 
   if (loading) {
     return (
@@ -68,9 +74,7 @@ export function DashboardClient() {
           <p className="mt-1 text-gray-500">Selamat datang kembali, {user?.email || 'Admin'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <RoleBanner role={role || 'member'} />
-          
-          {/* Scope Toggle terhubung dengan state */}
+          {/* RoleBanner DIHAPUS agar tidak mengganggu UI */}
           <ScopeToggle value={viewMode} onChange={setViewMode} />
           
           <Link href="/settings/projects/new">
@@ -79,7 +83,6 @@ export function DashboardClient() {
         </div>
       </div>
 
-      {/* Kotak Biru dibungkus dengan kondisi viewMode */}
       {viewMode === 'portfolio' && (
         <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
           <div className="flex items-start gap-3">
@@ -94,6 +97,7 @@ export function DashboardClient() {
         </div>
       )}
 
+      {/* ... (Sisa kode Card Total Proyek, Task, Kesehatan, dll SAMA SEPERTI SEBELUMNYA) ... */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

@@ -1,8 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { DashboardProjectSync } from '@/components/dashboard/DashboardProjectSync';
 import { Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 const DashboardClient = dynamic(
   () => import('@/components/dashboard/DashboardClient').then((mod) => mod.DashboardClient),
@@ -17,5 +17,13 @@ const DashboardClient = dynamic(
 );
 
 export default function DashboardPage() {
-  return <DashboardClient />;
+  const [projectId, setProjectId] = useState<string | null>(null);
+
+  // Membaca cookie 'pm_current_project' yang di-set oleh Project Switcher
+  useEffect(() => {
+    const match = document.cookie.match(/(?:^|; )pm_current_project=([^;]*)/);
+    setProjectId(match ? decodeURIComponent(match[1]) : null);
+  }, []);
+
+  return <DashboardClient projectId={projectId} />;
 }
