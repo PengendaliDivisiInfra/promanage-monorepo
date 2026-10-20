@@ -13,20 +13,28 @@ import { EvmTrendChart } from '@/components/dashboard/EvmTrendChart';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
 
 interface Props {
-  projectId?: string | null; // Tambahan prop untuk menerima ID proyek aktif
+  projectId?: string | null;
 }
 
 export function DashboardClient({ projectId }: Props) {
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
+  // Default ke 'project' jika ada projectId, jika tidak ada ke 'portfolio'
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
+    projectId ? 'project' : 'portfolio'
+  );
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  // Pantau jika projectId berubah (Topbar diganti), otomatis pindah ke mode 'project'
+  useEffect(() => {
+    if (projectId && viewMode !== 'project') {
+      setViewMode('project');
+    }
+  }, [projectId]);
 
   useEffect(() => {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
-    // Jika mode 'project' tapi projectId kosong, jangan fetch semua data.
-    // Tampilkan data kosong agar tidak misleading.
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -93,7 +101,6 @@ export function DashboardClient({ projectId }: Props) {
           <p className="mt-1 text-gray-500">Selamat datang kembali, {user?.email || 'Admin'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {/* RoleBanner DIHAPUS agar tidak mengganggu UI */}
           <ScopeToggle value={viewMode} onChange={setViewMode} />
           
           <Link href="/settings/projects/new">
@@ -116,7 +123,6 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       )}
 
-      {/* ... (Sisa kode Card Total Proyek, Task, Kesehatan, dll SAMA SEPERTI SEBELUMNYA) ... */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
