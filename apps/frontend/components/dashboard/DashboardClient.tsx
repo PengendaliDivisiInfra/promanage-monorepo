@@ -1,5 +1,4 @@
 'use client';
-import { ScopeToggle } from './ScopeToggle';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,7 +16,6 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // KUNCI PERBAIKAN: Default ke 'project' jika ada projectId, 'portfolio' jika tidak
   const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
     projectId ? 'project' : 'portfolio'
   );
@@ -28,7 +26,6 @@ export function DashboardClient({ projectId }: Props) {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
-    // Jika mode 'project' tapi projectId kosong, tampilkan data kosong
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -95,7 +92,28 @@ export function DashboardClient({ projectId }: Props) {
           <p className="mt-1 text-gray-500">Selamat datang kembali, {user?.email || 'Admin'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <ScopeToggle value={viewMode} onChange={setViewMode} />
+          
+          {/* --- TOGGLE UI LANGSUNG DI SINI (PENGGANTI ScopeToggle) --- */}
+          <div className="flex items-center rounded-md border bg-muted p-1">
+            <button
+              onClick={() => setViewMode('portfolio')}
+              className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
+                viewMode === 'portfolio' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
+              }`}
+            >
+              Semua Proyek
+            </button>
+            <button
+              onClick={() => setViewMode('project')}
+              className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
+                viewMode === 'project' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
+              }`}
+            >
+              Proyek Aktif
+            </button>
+          </div>
+          {/* ----------------------------------------------------------- */}
+
           <Link href="/settings/projects/new">
             <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
