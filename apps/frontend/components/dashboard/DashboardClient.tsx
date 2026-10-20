@@ -17,24 +17,16 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // Default ke 'project' jika ada projectId, jika tidak ada ke 'portfolio'
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
-    projectId ? 'project' : 'portfolio'
-  );
+  // Default ke 'portfolio' saat pertama kali dibuka
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-
-  // Pantau jika projectId berubah (Topbar diganti), otomatis pindah ke mode 'project'
-  useEffect(() => {
-    if (projectId && viewMode !== 'project') {
-      setViewMode('project');
-    }
-  }, [projectId]);
 
   useEffect(() => {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
+    // Jika mode 'project' tapi projectId kosong, jangan fetch semua data.
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -53,7 +45,8 @@ export function DashboardClient({ projectId }: Props) {
       ? `/api/dashboard?projectId=${projectId}` 
       : '/api/dashboard';
 
-    fetch(url)
+    // Tambahkan cache: 'no-store' agar data selalu fresh
+    fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
       .then((resData) => {
         setData(resData);
@@ -123,6 +116,7 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       )}
 
+      {/* ... (Sisa kode UI sama persis seperti sebelumnya) ... */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
