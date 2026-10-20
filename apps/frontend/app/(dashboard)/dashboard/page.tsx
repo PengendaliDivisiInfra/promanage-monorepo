@@ -1,6 +1,7 @@
-﻿'use client';
+'use client';
 
 import dynamic from 'next/dynamic';
+import { DashboardProjectSync } from '@/components/dashboard/DashboardProjectSync';
 import { Loader2 } from 'lucide-react';
 
 const DashboardClient = dynamic(
