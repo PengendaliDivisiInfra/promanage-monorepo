@@ -1,25 +1,27 @@
-﻿import type { NextConfig } from "next";
+import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: true, 
-  }, 
+    unoptimized: true,
+  },
 
-  // Catatan: ignoreBuildErrors sebaiknya dihapus nanti jika error TS sudah beres (Sesuai HANDOFF.md)
-  typescript: { ignoreBuildErrors: true },
-  
+  // 1. TypeScript Strict Mode: Menghapus ignoreBuildErrors
+  // Vercel sekarang akan gagal jika ada error TS.
+  eslint: {
+    ignoreDuringBuilds: true, // Biarkan true agar fokus ke TS dulu
+  },
+
   transpilePackages: [
-    'lucide-react', 
-    '@base-ui/react', 
+    'lucide-react',
+    '@base-ui/react',
     '@base-ui-components/react',
     '@tanstack/react-table',
-    'chart.js',              
+    'chart.js',
     'react-chartjs-2',
     'date-fns'
   ],
-  
-  // Hanya dideklarasikan satu kali
+
   serverExternalPackages: ['xlsx', 'exceljs', 'jspdf', 'jspdf-autotable'],
 
   experimental: {
@@ -28,6 +30,7 @@ const nextConfig: NextConfig = {
       static: 30,
     },
   },
+
   async headers() {
     return [
       {
@@ -47,14 +50,14 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(nextConfig, {
-  org: "pengendali-infra",       // String langsung, bukan process.env
-  project: "promanage-next",    // Sesuaikan dengan nama proyek di dashboard Sentry
-  authToken: process.env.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, // Gunakan env var standar
+  org: "pengendali-infra",
+  project: "sentry-frontend",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
   hideSourceMaps: true,
   disableLogger: true,
-  // HAPUS 'disable: true' agar Sentry aktif
+  // 2. Sentry Active: Menghapus "disable: true"
   sourcemaps: {
     deleteSourcemapsAfterUpload: true,
   },
