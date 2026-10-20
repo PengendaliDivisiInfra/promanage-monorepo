@@ -1,0 +1,9 @@
+﻿{
+  "name": "promanage-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "pnpm --filter frontend build"
+  },
+  "packageManager": "pnpm@10.26.2"
+}
