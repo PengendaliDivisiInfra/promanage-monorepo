@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -67,8 +67,8 @@ export function DashboardClient() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <RoleBanner role={role || 'member'} />
-          <Link href="/settings/projects/new">
-            <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
+          <ScopeToggle />`r`n<Link href="/settings/projects/new">
+            <ScopeToggle />`r`n<Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
         </div>
       </div>
