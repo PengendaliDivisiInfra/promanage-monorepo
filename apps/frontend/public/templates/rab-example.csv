@@ -1,0 +1,8 @@
+﻿RAB PROYEK - Contoh Import,,,,,,,,,,
+AHSP Code,No,Uraian,,,Satuan,Volume,Harga Satuan,Pajak %,Harga + Pajak,Jumlah Harga
+,1,Pekerjaan Persiapan,,,ls,1,25000000,11,27750000,27750000
+,1.1,Mobilisasi,,,ls,1,10000000,11,11100000,11100000
+,1.2,Pembersihan lahan,,,m2,500,30000,11,33300,16650000
+,2,Pekerjaan Tanah,,,,,,,,
+,2.1,Galian tanah biasa,,,m3,150,75000,11,83250,12487500
+,2.2,Urugan pasir,,,m3,50,120000,11,133200,6660000

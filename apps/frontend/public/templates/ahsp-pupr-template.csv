@@ -1,0 +1,23 @@
+﻿Kode Analisa,
+Nama Pekerjaan,
+Satuan,
+,
+No.,Komponen,Satuan,Koefisien,Harga Satuan,Jumlah Harga
+,A. TENAGA,,,,
+1,Pekerja,OH,1.3636,157000,214085.2
+2,Tukang,OH,0.6818,160000,109088
+3,Mandor,OH,0.1364,175000,23863
+,JUMLAH HARGA TENAGA,,,,347036.2
+,B. BAHAN,,,,
+1,Batu belah,m3,1.2,350000,420000
+2,Pasir pasang,m3,0.52,360000,187200
+3,Semen PC,kg,163,1450,236350
+,JUMLAH HARGA BAHAN,,,,843550
+,C. PERALATAN,,,,
+1,Concrete mixer,hari,0.0345,110000,3795
+,JUMLAH HARGA PERALATAN,,,,3795
+,"D. JUMLAH HARGA TENAGA, BAHAN DAN PERALATAN (A + B + C)",,,,1194381.2
+,E. Biaya Umum,,0.03,,35831.44
+,Keuntungan,,0.07,,83606.68
+,F. HARGA SATUAN PEKERJAAN (D + E),,,,1313819
+,

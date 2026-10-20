@@ -1,0 +1,132 @@
+/* ============================================================
+   PM_GANTT_PREMIUM_V1 -- Tier-1 Enterprise Gantt Theme
+   Scope: existing components/gantt/*
+   Rule: Calendar area SOLID. No watermark bleed-through.
+   ============================================================ */
+
+/* 1. CANVAS: solid grid background (Tier-1 brief) */
+.gantt-premium-canvas,
+.gantt-premium-canvas .gantt-timeline {
+  background-color: #101626 !important;
+}
+:root:not(.dark) .gantt-premium-canvas,
+:root:not(.dark) .gantt-premium-canvas .gantt-timeline {
+  background-color: #FFFFFF !important;
+}
+
+/* 2. CRITICAL PATH: Crimson glow with pulse */
+.pm-gantt-bar[data-critical="true"],
+.gantt-bar[data-critical="true"] {
+  filter: drop-shadow(0 0 8px rgba(255, 59, 48, 0.70)) !important;
+  animation: pm-critical-pulse 2.5s ease-in-out infinite;
+}
+@keyframes pm-critical-pulse {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 59, 48, 0.60)); }
+  50%      { filter: drop-shadow(0 0 12px rgba(255, 59, 48, 0.90)); }
+}
+
+/* Critical arrows in SVG */
+.gantt-arrows path[data-critical="true"],
+.pm-gantt-arrows path[data-critical="true"] {
+  stroke: #FF3B30 !important;
+  stroke-width: 2.5 !important;
+  filter: drop-shadow(0 0 6px rgba(255, 59, 48, 0.70));
+}
+
+/* 3. GLASSMORPHIC TOOLTIP (brief v1.0) */
+.pm-gantt-tooltip {
+  position: fixed;
+  z-index: 9999;
+  min-width: 240px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(16, 22, 38, 0.72);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  color: #F8F9FA;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.pm-gantt-tooltip__title {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: #FFFFFF;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 6px;
+}
+.pm-gantt-tooltip__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+.pm-gantt-tooltip__label { color: #94A3B8; }
+.pm-gantt-tooltip__value { color: #F8F9FA; font-weight: 500; }
+.pm-gantt-tooltip__value--critical { color: #FF3B30; font-weight: 600; }
+.pm-gantt-tooltip__value--overrun { color: #FF3B30; }
+.pm-gantt-tooltip__value--ontrack { color: #10B981; }
+
+/* 4. Zebra rows (subtle per brief v1.0) */
+.gantt-row:nth-child(even) {
+  background-color: rgba(21, 29, 48, 0.40);
+}
+:root:not(.dark) .gantt-row:nth-child(even) {
+  background-color: rgba(148, 163, 184, 0.04);
+}
+.gantt-row:hover {
+  background-color: rgba(0, 240, 255, 0.04);
+  transition: background-color 200ms ease;
+}
+
+/* PM_GANTT_PREMIUM_V1_END */
+
+/* ============================================================
+   PM_GANTT_AVATARS_V1 - Resource avatar stack
+   ============================================================ */
+.pm-gantt-avatars {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+.pm-gantt-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #101626;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-left: -6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transition: transform 150ms ease, z-index 0s;
+  cursor: default;
+}
+.pm-gantt-avatar:hover {
+  transform: scale(1.15);
+  z-index: 10;
+}
+/* Type-based color coding */
+.pm-gantt-avatar--labor    { background-color: #0EA5E9; } /* Ocean Blue */
+.pm-gantt-avatar--material { background-color: #F59E0B; } /* Amber */
+.pm-gantt-avatar--equip    { background-color: #8B5CF6; } /* Violet */
+.pm-gantt-avatar--neutral  { background-color: #64748B; } /* Slate */
+
+.dark .pm-gantt-avatar {
+  border-color: #0A141E;
+}
+:root:not(.dark) .pm-gantt-avatar {
+  border-color: #FFFFFF;
+}
+
+/* PM_GANTT_AVATARS_V1_END */

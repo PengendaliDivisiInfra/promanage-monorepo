@@ -1,0 +1,155 @@
+import { createAdminClient } from '@/lib/supabase/admin';
+import { getProjectUnitConversions, convertUnit, getNormalizedUnit } from './project-hsd';
+
+// ============================================================
+// EXPLODE satu task: baca volume + AHSP → task_resources
+// ============================================================
+export async function explodeTaskResources(taskId: string): Promise<{
+  ok: boolean;
+  task_id: string;
+  resources_count: number;
+  error?: string;
+}> {
+  const admin = createAdminClient();
+
+  // 1. Fetch task
+  const { data: task } = await (admin.from('tasks') as any)
+    .select('id, project_id, name, ahsp_id, volume, volume_unit')
+    .eq('id', taskId)
+    .single();
+
+  if (!task) return { ok: false, task_id: taskId, resources_count: 0, error: 'Task tidak ditemukan' };
+  if (!task.ahsp_id) return { ok: false, task_id: taskId, resources_count: 0, error: 'Task belum punya AHSP' };
+  if (!task.volume || Number(task.volume) <= 0) return { ok: false, task_id: taskId, resources_count: 0, error: 'Volume tidak valid' };
+
+  // 2. Fetch AHSP components + HSD
+  const { data: components } = await (admin.from('ahsp_components') as any)
+    .select('id, component_type, coefficient, hsd:master_hsd(id, code, name, category, unit)')
+    .eq('ahsp_id', task.ahsp_id);
+
+  if (!components || components.length === 0) {
+    return { ok: false, task_id: taskId, resources_count: 0, error: 'AHSP tidak punya komponen' };
+  }
+
+  // 3. Get conversions (project-aware)
+  const conversions = await getProjectUnitConversions(task.project_id);
+
+  // 4. Compute resources array
+  const resources: any[] = [];
+  for (const c of components) {
+    const hsd = (c as any).hsd;
+    if (!hsd) continue;
+
+    const totalNative = Number(task.volume) * Number(c.coefficient);
+    const targetInfo = getNormalizedUnit(hsd.category, hsd.name, hsd.unit);
+    const conv = convertUnit(totalNative, hsd.unit, targetInfo.unit, targetInfo.material, conversions);
+
+    resources.push({
+      task_id: taskId,
+      project_id: task.project_id,
+      hsd_id: hsd.id,
+      component_type: c.component_type,
+      coefficient: Number(c.coefficient),
+      volume: Number(task.volume),
+      total_native: totalNative,
+      native_unit: hsd.unit,
+      total_normalized: conv.found ? conv.value : null,
+      normalized_unit: conv.found ? targetInfo.unit : null,
+      conversion_factor: conv.factor || null,
+    });
+  }
+
+  // 5. Delete old + insert new (idempotent)
+  await (admin.from('task_resources') as any).delete().eq('task_id', taskId);
+
+  const CHUNK = 200;
+  for (let i = 0; i < resources.length; i += CHUNK) {
+    const chunk = resources.slice(i, i + CHUNK);
+    const { error: insErr } = await (admin.from('task_resources') as any).insert(chunk);
+    if (insErr) return { ok: false, task_id: taskId, resources_count: 0, error: insErr.message };
+  }
+
+  // 6. Update task marker
+  await (admin.from('tasks') as any)
+    .update({ resource_exploded_at: new Date().toISOString() })
+    .eq('id', taskId);
+
+  return { ok: true, task_id: taskId, resources_count: resources.length };
+}
+
+// ============================================================
+// ROLLUP semua task di project → total kebutuhan resource
+// ============================================================
+export async function rollupProjectResources(projectId: string) {
+  const admin = createAdminClient();
+
+  const { data } = await (admin.from('task_resources') as any)
+    .select(`
+      hsd_id, component_type, native_unit, normalized_unit,
+      total_native, total_normalized,
+      hsd:master_hsd(code, name, category)
+    `)
+    .eq('project_id', projectId);
+
+  if (!data || data.length === 0) return [];
+
+  const grouped: Record<string, any> = {};
+  for (const r of data) {
+    const key = r.hsd_id;
+    const hsd = (r as any).hsd;
+    if (!hsd) continue;
+
+    if (!grouped[key]) {
+      grouped[key] = {
+        hsd_id: r.hsd_id,
+        code: hsd.code,
+        name: hsd.name,
+        category: hsd.category,
+        native_unit: r.native_unit,
+        normalized_unit: r.normalized_unit,
+        total_native: 0,
+        total_normalized: 0,
+        rows_count: 0,
+      };
+    }
+    grouped[key].total_native += Number(r.total_native || 0);
+    grouped[key].total_normalized += Number(r.total_normalized || 0);
+    grouped[key].rows_count += 1;
+  }
+
+  return Object.values(grouped).sort((a: any, b: any) =>
+    a.category.localeCompare(b.category) || a.code.localeCompare(b.code)
+  );
+}
+
+// ============================================================
+// BATCH EXPLODE semua task di project (untuk recalculate massal)
+// ============================================================
+export async function explodeAllProjectTasks(projectId: string): Promise<{
+  ok: boolean;
+  processed: number;
+  failed: number;
+  errors: string[];
+}> {
+  const admin = createAdminClient();
+  const { data: tasks } = await (admin.from('tasks') as any)
+    .select('id')
+    .eq('project_id', projectId)
+    .not('ahsp_id', 'is', null)
+    .gt('volume', 0);
+
+  let processed = 0;
+  let failed = 0;
+  const errors: string[] = [];
+
+  for (const t of tasks || []) {
+    const r = await explodeTaskResources(t.id);
+    if (r.ok) processed++;
+    else {
+      failed++;
+      if (errors.length < 10) errors.push(`[${t.id}] ${r.error}`);
+    }
+  }
+
+  return { ok: failed === 0, processed, failed, errors };
+}

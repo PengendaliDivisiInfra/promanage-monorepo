@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProManage - Manual Book | Divisi Infrastruktur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --emerald: #059669;
+    --emerald-dark: #047857;
+    --emerald-light: #10b981;
+    --teal: #0d9488;
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-300: #cbd5e1;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+    --amber: #f59e0b;
+    --red: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--slate-800);
+    background: #e2e8f0;
+    font-size: 11pt;
+    line-height: 1.6;
+    padding: 20px 0;
+  }
+
+  /* ===== PAGE — natural flow, no forced min-height ===== */
+  .page {
+    width: 210mm;
+    max-width: 100%;
+    margin: 0 auto 12px auto;
+    padding: 18mm 16mm 16mm 16mm;
+    background: white;
+    position: relative;
+    box-shadow: 0 4px 16px rgba(0,0,0,.1);
+    page-break-after: always;
+    break-after: page;
+    min-height: auto;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* ===== TOC — proper grid layout ===== */
+  .toc-section {
+    margin-top: 20px;
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--slate-400);
+    font-weight: 700;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--slate-200);
+  }
+  .toc-section:first-of-type { margin-top: 0; }
+
+  .toc-item {
+    display: grid;
+    grid-template-columns: 40px 1fr auto;
+    align-items: baseline;
+    padding: 7px 0;
+    border-bottom: 1px dotted var(--slate-300);
+    font-size: 10.5pt;
+    gap: 8px;
+  }
+  .toc-item:last-child { border-bottom: none; }
+  .toc-item .num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--emerald);
+    font-weight: 700;
+    font-size: 10pt;
+  }
+  .toc-item .title {
+    font-weight: 600;
+    color: var(--slate-800);
+  }
+  .toc-item .page-num {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--slate-500);
+    font-weight: 500;
+    font-size: 10pt;
+  }
+
+  /* ===== COVER — full page gradient ===== */
+  .cover {
+    background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    color: white;
+    padding: 0;
+    min-height: 260mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover .blob-1, .cover .blob-2, .cover .blob-3 {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.4;
+  }
+  .cover .blob-1 {
+    width: 400px; height: 400px;
+    background: #34d399;
+    top: -100px; right: -100px;
+  }
+  .cover .blob-2 {
+    width: 350px; height: 350px;
+    background: #14b8a6;
+    bottom: -80px; left: -80px;
+  }
+  .cover .blob-3 {
+    width: 250px; height: 250px;
+    background: rgba(255,255,255,.15);
+    top: 40%; left: 50%;
+    transform: translateX(-50%);
+  }
+  .cover-content { position: relative; z-index: 2; padding: 0 20mm; }
+
+  .cover .logo-box {
+    width: 130px; height: 130px;
+    border-radius: 24px;
+    background: white;
+    padding: 12px;
+    margin: 0 auto 32px auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cover .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+
+  .cover .divider-line {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; margin-bottom: 12px;
+  }
+  .cover .divider-line .line { width: 40px; height: 1px; background: rgba(255,255,255,.5); }
+  .cover .divider-line .text {
+    font-size: 11pt; font-weight: 700;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.9);
+  }
+  .cover .brand-name {
+    font-size: 32pt; font-weight: 900;
+    letter-spacing: 0.15em;
+    margin-bottom: 60px;
+    color: white;
+  }
+  .cover .main-title {
+    font-size: 42pt; font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+  .cover .main-title .accent { color: #a7f3d0; }
+  .cover .subtitle {
+    font-size: 14pt; font-weight: 500;
+    color: rgba(255,255,255,.9);
+    margin-bottom: 8px;
+  }
+  .cover .version-box {
+    margin-top: 60px;
+    padding: 16px 28px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 12px;
+    display: inline-block;
+    backdrop-filter: blur(10px);
+  }
+  .cover .version-box .label {
+    font-size: 8pt; text-transform: uppercase;
+    letter-spacing: 0.2em; color: rgba(255,255,255,.75);
+    margin-bottom: 4px;
+  }
+  .cover .version-box .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12pt; font-weight: 600;
+    color: white;
+  }
+  .cover .footer-info {
+    position: absolute;
+    bottom: 15mm; left: 0; right: 0;
+    text-align: center;
+    font-size: 9pt;
+    color: rgba(255,255,255,.7);
+  }
+
+  /* ===== HEADINGS ===== */
+  h1.chapter {
+    font-size: 24pt; font-weight: 900;
+    color: var(--slate-900);
+    letter-spacing: -0.02em;
+    padding-bottom: 10px;
+    border-bottom: 4px solid var(--emerald);
+    display: inline-block;
+    margin-bottom: 24px;
+  }
+  h1.chapter .num {
+    display: inline-block;
+    background: var(--emerald);
+    color: white;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16pt;
+    padding: 3px 12px;
+    border-radius: 8px;
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+  h2 {
+    font-size: 15pt; font-weight: 800;
+    color: var(--slate-900);
+    margin-top: 22px;
+    margin-bottom: 10px;
+    letter-spacing: -0.01em;
+  }
+  h2 .num {
+    color: var(--emerald);
+    font-family: 'JetBrains Mono', monospace;
+    margin-right: 8px;
+    font-size: 13pt;
+  }
+  h3 {
+    font-size: 11.5pt; font-weight: 700;
+    color: var(--slate-800);
+    margin-top: 14px;
+    margin-bottom: 6px;
+  }
+  p { margin-bottom: 10px; color: var(--slate-700); font-size: 10.5pt; }
+  p.lead {
+    font-size: 11.5pt;
+    color: var(--slate-600);
+    margin-bottom: 18px;
+    line-height: 1.7;
+  }
+  ul, ol { margin: 8px 0 14px 22px; color: var(--slate-700); font-size: 10.5pt; }
+  li { margin-bottom: 5px; }
+
+  /* ===== CALLOUTS ===== */
+  .callout {
+    padding: 12px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 10pt;
+  }
+  .callout .icon {
+    width: 22px; height: 22px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 10pt;
+  }
+  .callout.info {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    color: #1e40af;
+  }
+  .callout.info .icon { background: #3b82f6; color: white; }
+  .callout.warn {
+    background: #fffbeb;
+    border-left: 4px solid var(--amber);
+    color: #92400e;
+  }
+  .callout.warn .icon { background: var(--amber); color: white; }
+  .callout.success {
+    background: #f0fdf4;
+    border-left: 4px solid var(--emerald);
+    color: #065f46;
+  }
+  .callout.success .icon { background: var(--emerald); color: white; }
+  .callout.danger {
+    background: #fef2f2;
+    border-left: 4px solid var(--red);
+    color: #991b1b;
+  }
+  .callout.danger .icon { background: var(--red); color: white; }
+
+  /* ===== STEPS ===== */
+  .steps { margin: 14px 0; }
+  .step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--emerald);
+    color: white;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10pt;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step .body { flex: 1; padding-top: 2px; font-size: 10.5pt; }
+  .step .body strong { color: var(--slate-900); }
+
+  /* ===== SCREENSHOT IMAGE ===== */
+  .screenshot-img {
+    margin: 14px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    box-shadow: 0 4px 16px rgba(0,0,0,.06);
+  }
+  .screenshot-img img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .screenshot-img .caption {
+    padding: 10px 16px;
+    font-size: 9pt;
+    font-weight: 600;
+    color: var(--slate-600);
+    text-align: center;
+    border-top: 1px solid var(--slate-200);
+    background: #fafbfc;
+  }
+
+  /* ===== TABLES ===== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 9.5pt;
+  }
+  table th {
+    background: var(--slate-800);
+    color: white;
+    text-align: left;
+    padding: 8px 10px;
+    font-weight: 600;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--slate-200);
+    color: var(--slate-700);
+    font-size: 10pt;
+  }
+  table tr:nth-child(even) td { background: var(--slate-50); }
+  table code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    background: var(--slate-100);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--emerald-dark);
+  }
+
+  /* ===== KBD ===== */
+  kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9pt;
+    background: var(--slate-800);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+
+  /* ===== FOOTER PAGE NUMBER ===== */
+  .page:not(.cover)::after {
+    content: attr(data-page);
+    position: absolute;
+    bottom: 8mm;
+    right: 16mm;
+    font-size: 8pt;
+    color: var(--slate-400);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .page:not(.cover)::before {
+    content: attr(data-title);
+    position: absolute;
+    bottom: 8mm;
+    left: 16mm;
+    font-size: 8pt;
+    color: var(--slate-400);
+  }
+
+  /* ===== MOBILE SCREEN ===== */
+  @media screen and (max-width: 900px) {
+    .page {
+      width: 100%;
+      padding: 24px 16px;
+      margin-bottom: 8px;
+    }
+    .cover { min-height: 500px; }
+    .cover .main-title { font-size: 32pt; }
+    .cover .brand-name { font-size: 24pt; }
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: white; padding: 0; }
+    .page {
+      width: 100%;
+      margin: 0;
+      padding: 12mm 14mm 14mm 14mm;
+      box-shadow: none;
+      min-height: auto;
+    }
+    .cover { min-height: 100vh; page-break-after: always; }
+    .page:not(.cover) { page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    h2, h3 { break-after: avoid; }
+    table, .screenshot, .callout { break-inside: avoid; }
+    @page {
+      size: A4;
+      margin: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="page cover" data-title="" data-page="">
+  <div class="blob-1"></div>
+  <div class="blob-2"></div>
+  <div class="blob-3"></div>
+
+  <div class="cover-content">
+    <div class="logo-box">
+      <img src="https://promanage-next.engineringf.workers.dev/logo-divisi-infrastruktur.jpeg" alt="Divisi Infrastruktur">
+    </div>
+
+    <div class="divider-line">
+      <div class="line"></div>
+      <div class="text">Divisi</div>
+      <div class="line"></div>
+    </div>
+    <div class="brand-name">INFRASTRUKTUR</div>
+
+    <div class="main-title">
+      ProManage<br>
+      <span class="accent">Manual Book</span>
+    </div>
+    <div class="subtitle">Panduan Lengkap Penggunaan Platform</div>
+    <div class="subtitle" style="font-size: 11pt; opacity: 0.8;">Manajemen Proyek Konstruksi Sumber Daya Air</div>
+
+    <div class="version-box">
+      <div class="label">Version</div>
+      <div class="value">v1.0 — Session 38</div>
+    </div>
+  </div>
+
+  <div class="footer-info">
+    © 2026 Divisi Infrastruktur · Standar SE DJBK No. 47/SE/Dk/2026<br>
+    <span style="opacity: 0.6;">Dokumen ini bersifat internal — untuk keperluan operasional</span>
+  </div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS ==================== -->
+<div class="page" data-title="ProManage Manual Book" data-page="i">
+  <h1 class="chapter"><span class="num">◆</span>Daftar Isi</h1>
+
+  <div class="toc-section">Bagian I — Pengenalan</div>
+  <div class="toc-item"><span class="num">01</span><span class="title">Pendahuluan & Fitur Utama</span><span class="page-num">3</span></div>
+  <div class="toc-item"><span class="num">02</span><span class="title">Registrasi & Onboarding</span><span class="page-num">6</span></div>
+  <div class="toc-item"><span class="num">03</span><span class="title">Dashboard & Navigasi</span><span class="page-num">9</span></div>
+
+  <div class="toc-section">Bagian II — Manajemen Proyek</div>
+  <div class="toc-item"><span class="num">04</span><span class="title">Buat & Kelola Proyek</span><span class="page-num">12</span></div>
+  <div class="toc-item"><span class="num">05</span><span class="title">AHSP - Import & Manual</span><span class="page-num">16</span></div>
+  <div class="toc-item"><span class="num">06</span><span class="title">Manajemen Task & Resource</span><span class="page-num">21</span></div>
+
+  <div class="toc-section">Bagian III — Scheduling & Tracking</div>
+  <div class="toc-item"><span class="num">07</span><span class="title">Gantt Chart & Dependency</span><span class="page-num">26</span></div>
+  <div class="toc-item"><span class="num">08</span><span class="title">Tracking, S-Curve & EVM</span><span class="page-num">30</span></div>
+
+  <div class="toc-section">Bagian IV — Resource & Output</div>
+  <div class="toc-item"><span class="num">09</span><span class="title">Resource Sheet & HSD Override</span><span class="page-num">35</span></div>
+  <div class="toc-item"><span class="num">10</span><span class="title">RAB & Output PDF</span><span class="page-num">39</span></div>
+
+  <div class="toc-section">Bagian V — Lanjutan</div>
+  <div class="toc-item"><span class="num">11</span><span class="title">Super Admin Console</span><span class="page-num">43</span></div>
+  <div class="toc-item"><span class="num">12</span><span class="title">FAQ & Troubleshooting</span><span class="page-num">47</span></div>
+
+  <div class="callout info" style="margin-top: 40px;">
+    <div class="icon">i</div>
+    <div>
+      <strong>Cara menggunakan panduan ini:</strong> Setiap bab dilengkapi dengan langkah-langkah bernomor,
+      screenshot panduan, dan tips. Untuk mencetak sebagai PDF, gunakan <kbd>Ctrl</kbd> + <kbd>P</kbd>
+      di browser dan pilih <strong>Save as PDF</strong>.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 1 - PENDAHULUAN ==================== -->
+<div class="page" data-title="Bab 1 — Pendahuluan" data-page="3">
+  <h1 class="chapter"><span class="num">01</span>Pendahuluan</h1>
+
+  <p class="lead">
+    ProManage adalah platform manajemen proyek konstruksi Sumber Daya Air (SDA) yang
+    dirancang untuk membantu kontraktor, konsultan, dan instansi dalam merencanakan,
+    menjadwalkan, dan mengestimasi biaya proyek sesuai standar <strong>SE DJBK No. 47/SE/Dk/2026</strong>.
+  </p>
+
+  <h2><span class="num">1.1</span>Tentang ProManage</h2>
+  <p>
+    ProManage menggabungkan seluruh proses perencanaan proyek SDA dalam satu platform terintegrasi:
+    dari penyusunan AHSP (Analisa Harga Satuan Pekerjaan), penjadwalan task, tracking progress,
+    hingga menghasilkan output RAB (Rencana Anggaran Biaya) yang siap dicetak dan ditandatangani.
+  </p>
+
+  <h2><span class="num">1.2</span>Fitur Utama</h2>
+
+  <table>
+    <thead>
+      <tr><th style="width: 30%;">Modul</th><th>Deskripsi</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Task Management</strong></td><td>WBS hierarki, dependencies, realtime sync antar user</td></tr>
+      <tr><td><strong>CPM Scheduler</strong></td><td>Critical Path Method otomatis</td></tr>
+      <tr><td><strong>Gantt Chart</strong></td><td>Visualisasi jadwal interaktif + dependency arrows</td></tr>
+      <tr><td><strong>AHSP Calculator</strong></td><td>508 AHSP sesuai SE 47/2026 + 2.347 komponen</td></tr>
+      <tr><td><strong>HSD Management</strong></td><td>Harga Satuan Dasar (Upah / Bahan / Alat)</td></tr>
+      <tr><td><strong>Resource Explosion</strong></td><td>Auto-hitung kebutuhan resource dari Volume × Koefisien</td></tr>
+      <tr><td><strong>Multi-Project</strong></td><td>Isolasi data per project + multi-tenant</td></tr>
+      <tr><td><strong>Reports</strong></td><td>S-Curve, EVM, Lookahead, PDF RAB profesional</td></tr>
+      <tr><td><strong>Super Admin</strong></td><td>Kontrol lintas organisasi + master data global</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">1.3</span>Standar & Compliance</h2>
+  <ul>
+    <li><strong>SE DJBK No. 47/SE/Dk/2026</strong> — Analisa Harga Satuan Pekerjaan SDA</li>
+    <li><strong>Format A-F PUPR</strong> — A. Tenaga / B. Bahan / C. Peralatan / D. Total A+B+C / E1+E2. Overhead / F. Harga Satuan</li>
+    <li><strong>SMKK</strong> — Sistem Manajemen Keselamatan Konstruksi (terpisah dari overhead)</li>
+    <li><strong>Cap Overhead 15%</strong> — sesuai regulasi</li>
+  </ul>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Zero Cost:</strong> ProManage berjalan di free tier Cloudflare Workers + Supabase — biaya operasional Rp 0/bulan, scalable hingga 1000+ user.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 2 - REGISTRASI ==================== -->
+<div class="page" data-title="Bab 2 — Registrasi & Onboarding" data-page="6">
+  <h1 class="chapter"><span class="num">02</span>Registrasi & Onboarding</h1>
+
+  <p class="lead">
+    Proses pendaftaran ProManage menggunakan <strong>Google OAuth</strong> — tidak perlu membuat
+    password baru. Setelah login pertama kali, Anda akan diminta membuat organisasi
+    (workspace) pribadi.
+  </p>
+
+  <h2><span class="num">2.1</span>Halaman Login</h2>
+  <p>
+    Akses ProManage melalui URL:
+    <br><code style="font-size: 10pt;">https://promanage-next.engineringf.workers.dev</code>
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/01-login.svg" alt="Screenshot 1" loading="lazy" /><div class="caption">Halaman Login ProManage — Full Hero + Logo Divisi Infrastruktur</div></div>
+
+  <h2><span class="num">2.2</span>Langkah Registrasi / Login</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Buka URL ProManage</strong><br>
+        Anda akan diarahkan otomatis ke halaman <code>/login</code>.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Klik tombol "Sign in with Google"</strong><br>
+        Tombol putih dengan logo Google di tengah halaman.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Pilih akun Google</strong><br>
+        Muncul popup Google — pilih akun yang ingin digunakan.
+        Jika belum login Google, masukkan email & password.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Konfirmasi izin akses</strong><br>
+        Klik <strong>"Continue"</strong> untuk memberikan izin dasar (nama, email, foto profil).
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <strong>Redirect otomatis</strong><br>
+        <strong>User baru:</strong> diarahkan ke <code>/onboarding</code> untuk membuat organisasi.<br>
+        <strong>User existing:</strong> langsung ke <code>/dashboard</code>.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="icon">!</div>
+    <div>
+      <strong>Perhatian:</strong> Gunakan email Google yang aktif — email ini akan menjadi identitas
+      login Anda dan tidak dapat diubah di kemudian hari.
+    </div>
+  </div>
+
+  <h2><span class="num">2.3</span>Onboarding — Buat Organisasi</h2>
+  <p>
+    Setelah login pertama kali, Anda akan diminta membuat <strong>organisasi</strong> (workspace).
+    Organisasi adalah ruang kerja pribadi yang mengisolasi data Anda dari pengguna lain.
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/02-onboarding.svg" alt="Screenshot 2" loading="lazy" /><div class="caption">Halaman Onboarding — Form Buat Organisasi dengan Auto-Slug</div></div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Isi Nama Organisasi</strong><br>
+        Contoh: <em>PT Konstruksi Nusantara</em> atau <em>Divisi Infrastruktur</em>.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>URL Workspace (auto-generate)</strong><br>
+        Sistem otomatis membuat slug dari nama. Contoh: <code>pt-konstruksi-nusantara</code>.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Klik "Buat Organisasi"</strong><br>
+        Anda akan menjadi <strong>Owner</strong> dari organisasi tersebut dan diarahkan ke dashboard.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Anda sekarang Owner</strong> — memiliki kontrol penuh atas organisasi Anda:
+      buat project, invite anggota, edit master data, dan akses semua fitur.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 3 - DASHBOARD ==================== -->
+<div class="page" data-title="Bab 3 — Dashboard & Navigasi" data-page="9">
+  <h1 class="chapter"><span class="num">03</span>Dashboard & Navigasi</h1>
+
+  <p class="lead">
+    Dashboard adalah halaman utama setelah login. Menampilkan ringkasan metrics
+    proyek aktif dan akses cepat ke seluruh modul ProManage.
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/03-dashboard.svg" alt="Screenshot 3" loading="lazy" /><div class="caption">Dashboard — Metric Cards + 3-Cost Recap + Project List</div></div>
+
+  <h2><span class="num">3.1</span>Struktur Dashboard</h2>
+
+  <h3>Baris 1 — Metric Utama</h3>
+  <table>
+    <thead><tr><th style="width: 35%;">Metric</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Proyek Saya</strong></td><td>Jumlah project aktif di organisasi Anda</td></tr>
+      <tr><td><strong>Total Task</strong></td><td>Jumlah task di project yang sedang aktif</td></tr>
+      <tr><td><strong>Task Kritis</strong></td><td>Task yang perlu perhatian (overdue / critical path)</td></tr>
+      <tr><td><strong>Total Biaya</strong></td><td>Nilai kontrak / rencana anggaran proyek aktif</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Baris 2 — 3-Cost Recap</h3>
+  <table>
+    <thead><tr><th style="width: 35%;">Kolom</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>RAB (Rencana PUPR)</strong></td><td>Harga katalog PUPR (<code>base_price</code>)</td></tr>
+      <tr><td><strong>RAP (Rencana Pelaksanaan)</strong></td><td>Harga supplier (<code>actual_price</code>)</td></tr>
+      <tr><td><strong>COST LAP (Realisasi)</strong></td><td>Pembelian riil lapangan</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">3.2</span>Project Switcher (Topbar)</h2>
+  <p>
+    Dropdown di pojok kiri atas — untuk berpindah antar project. Semua tab (Gantt, Task,
+    Tracking, RAB, dll) akan otomatis sinkron dengan project yang dipilih.
+  </p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Klik dropdown Project Switcher</strong><br>
+        Menampilkan daftar project aktif + option "Kelola Semua Project".
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Pilih project</strong><br>
+        Halaman akan refresh dan menampilkan data project tersebut.
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="num">3.3</span>Navigasi Sidebar</h2>
+  <p>Sidebar kiri dibagi menjadi 5 seksi:</p>
+
+  <table>
+    <thead><tr><th style="width: 25%;">Seksi</th><th>Menu</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Overview</strong></td><td>Dashboard</td></tr>
+      <tr><td><strong>Scheduling</strong></td><td>Gantt Chart, Task Sheet, Tracking, Daily Target, Baseline, Baseline Compare</td></tr>
+      <tr><td><strong>Resources</strong></td><td>Resource Sheet, Resource Graph, Density Material</td></tr>
+      <tr><td><strong>Cost & Estimation</strong></td><td>AHSP, Kalkulator Alat, Daftar HSD</td></tr>
+      <tr><td><strong>Reports</strong></td><td>S-Curve, RAB, Lookahead, EVM Dashboard, Simulator Pompa</td></tr>
+      <tr><td><strong>Configuration</strong></td><td>Projects, Profile, Kategori SDA, Faktor Referensi, Master AHSP, Master HSD, Audit Log, Super Admin Console, Organisasi</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="icon">i</div>
+    <div>
+      <strong>Shortcut:</strong> Tekan <kbd>Ctrl</kbd> + <kbd>B</kbd> untuk collapse/expand sidebar.
+      State sidebar tersimpan otomatis di browser.
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="icon">!</div>
+    <div>
+      <strong>Menu Master (super admin only):</strong> Kategori SDA, Faktor Referensi,
+      Master AHSP, Master HSD, Audit Log AHSP, dan Super Admin Console hanya terlihat
+      untuk super admin. Owner/admin biasa tidak akan melihat menu ini.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 4 - PROYEK ==================== -->
+<div class="page" data-title="Bab 4 — Buat & Kelola Proyek" data-page="12">
+  <h1 class="chapter"><span class="num">04</span>Buat &amp; Kelola Proyek</h1>
+
+  <p class="lead">
+    Setiap proyek adalah unit kerja terpisah dengan data WBS, AHSP, resource, dan
+    pelaporan sendiri. Satu organisasi bisa memiliki banyak proyek sekaligus.
+  </p>
+
+  <h2><span class="num">4.1</span>Akses Halaman Projects</h2>
+  <p>
+    Sidebar → <strong>Configuration</strong> → <strong>Projects</strong>.
+    Halaman ini menampilkan daftar semua proyek di organisasi Anda.
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/04-projects.svg" alt="Screenshot 4" loading="lazy" /><div class="caption">Halaman Projects — List semua proyek aktif</div></div>
+
+  <h2><span class="num">4.2</span>Buat Proyek Baru</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Klik tombol "+ Proyek Baru"</strong><br>
+        Tombol hijau di pojok kanan atas halaman Projects, atau dari Project Switcher di topbar.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Isi Informasi Dasar</strong><br>
+        <ul style="margin-top: 8px;">
+          <li><strong>Kode Proyek</strong> — contoh: <code>HK-BND-2026</code> (wajib, uppercase)</li>
+          <li><strong>Nama Proyek</strong> — contoh: <em>Pembangunan Bendung Gerak Way Sekampung</em></li>
+          <li><strong>Deskripsi</strong> — opsional, ringkasan singkat proyek</li>
+          <li><strong>Lokasi</strong> — contoh: <em>Kabupaten Pringsewu, Lampung</em></li>
+          <li><strong>Status</strong> — default: <em>active</em></li>
+        </ul>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Isi Kontrak &amp; Jadwal</strong><br>
+        <ul style="margin-top: 8px;">
+          <li><strong>No. Kontrak</strong> — nomor kontrak dari owner</li>
+          <li><strong>Nilai Kontrak (Rp)</strong> — nilai kontrak total</li>
+          <li><strong>Tanggal Kontrak</strong> — tanggal penandatanganan kontrak</li>
+          <li><strong>Tanggal SPPMK</strong> — Surat Perintah Mulai Kerja</li>
+          <li><strong>Tanggal Mulai &amp; Selesai</strong> — durasi pelaksanaan</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Isi Owner / Pemberi Kerja</strong><br>
+        Nama owner, kontak, dan alamat — akan muncul di cover PDF RAB.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <strong>Isi Perusahaan / Kontraktor</strong><br>
+        Nama perusahaan Anda + kontak + logo perusahaan.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">6</div>
+      <div class="body">
+        <strong>Klik "Simpan"</strong><br>
+        Proyek langsung aktif dan tersedia di Project Switcher.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Auto-switch:</strong> Setelah simpan, sistem otomatis mengalihkan Anda ke proyek
+      yang baru dibuat.
+    </div>
+  </div>
+
+  <h2><span class="num">4.3</span>Edit &amp; Hapus Proyek</h2>
+  <p>
+    Klik salah satu proyek di list untuk masuk ke halaman detail. Dari sini Anda bisa:
+  </p>
+  <ul>
+    <li><strong>Edit</strong> — ubah semua field (nama, kontrak, owner, dll)</li>
+    <li><strong>Upload Logo Perusahaan</strong> — format PNG/JPEG/SVG, max 2 MB</li>
+    <li><strong>Hapus (Danger Zone)</strong> — arsipkan (soft delete) atau hapus permanen</li>
+  </ul>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/05-project-detail.svg" alt="Screenshot 5" loading="lazy" /><div class="caption">Halaman Detail Proyek — Form lengkap + CompanyLogoUpload + Danger Zone</div></div>
+
+  <div class="callout danger">
+    <div class="icon">!</div>
+    <div>
+      <strong>Hati-hati:</strong> Hapus permanen akan menghapus proyek + semua task, resource,
+      dan data terkait. Tidak bisa di-undo. Gunakan <strong>Arsipkan</strong> untuk
+      menyembunyikan proyek tanpa menghapus data.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 5 - AHSP ==================== -->
+<div class="page" data-title="Bab 5 — AHSP" data-page="16">
+  <h1 class="chapter"><span class="num">05</span>AHSP — Import &amp; Manual</h1>
+
+  <p class="lead">
+    AHSP (Analisa Harga Satuan Pekerjaan) adalah inti perhitungan biaya proyek.
+    ProManage menyediakan 508 AHSP siap pakai sesuai SE 47/2026 + opsi input manual
+    untuk pekerjaan khusus.
+  </p>
+
+  <h2><span class="num">5.1</span>Akses Halaman AHSP</h2>
+  <p>
+    Sidebar → <strong>Cost &amp; Estimation</strong> → <strong>AHSP</strong>
+    (<code>/calculator</code>).
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/06-ahsp.svg" alt="Screenshot 6" loading="lazy" /><div class="caption">Halaman AHSP — Header dengan 3 tombol: Buat AHSP Baru / Tambah AHSP / Import AHSP</div></div>
+
+  <h2><span class="num">5.2</span>Working Copy vs Master</h2>
+  <p>ProManage memiliki 2 tipe AHSP:</p>
+
+  <table>
+    <thead><tr><th style="width: 25%;">Tipe</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Master AHSP</strong></td>
+        <td>Data global 508 AHSP (read-only, sesuai SE 47/2026). Semua organisasi share data yang sama. Hanya super admin bisa edit.</td>
+      </tr>
+      <tr>
+        <td><strong>Working Copy</strong></td>
+        <td>Copy dari master yang bisa dimodifikasi per-proyek. Ubah koefisien, harga, komponen tanpa affect master.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="icon">i</div>
+    <div>
+      <strong>Prinsip:</strong> Master = immutable (standar PUPR). Working Copy = editable (per-proyek).
+      Duplikat master ke working copy untuk modifikasi.
+    </div>
+  </div>
+
+  <h2><span class="num">5.3</span>Import AHSP dari Master</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Klik tombol "+ Tambah AHSP"</strong> (hijau) di header</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><strong>Modal "Ambil AHSP dari Master" terbuka</strong> — menampilkan 508 item dengan search &amp; filter kategori SDA</div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Cari &amp; centang item</strong><br>
+        Bisa cari kode (contoh <code>A.1.01.a.1</code>) atau nama pekerjaan.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body"><strong>Klik tombol "Tambahkan"</strong> — item masuk ke Working Copy</div>
+    </div>
+  </div>
+
+  <h2><span class="num">5.4</span>Buat AHSP Manual (Format PUPR A-F)</h2>
+  <p>
+    Untuk pekerjaan khusus yang tidak ada di master, buat AHSP manual dengan format lengkap PUPR.
+  </p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Klik tombol "+ Buat AHSP Baru"</strong> (hijau solid) di header</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Isi Informasi Dasar</strong>
+        <ul style="margin-top: 6px;">
+          <li><strong>Kode AHSP</strong> — opsional (auto-generate kalau kosong)</li>
+          <li><strong>Deskripsi Pekerjaan</strong> — contoh: <em>1 m³ Pembersihan dan pengupasan permukaan tanah</em></li>
+          <li><strong>Satuan</strong> — m², m³, kg, unit, dll</li>
+          <li><strong>Kategori SDA</strong> — pilih dari dropdown (SDA-01 s.d. SDA-10)</li>
+          <li><strong>Volume &amp; Satuan Volume</strong> — opsional</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Tambah Komponen (A/B/C)</strong><br>
+        Tab komponen: <strong>A. TENAGA</strong> | <strong>B. BAHAN</strong> | <strong>C. PERALATAN</strong>.
+        Untuk setiap komponen, pilih <strong>HSD dari master</strong> atau input <strong>Manual</strong>.
+        <br><br>
+        <strong>Cara HSD:</strong> pilih dari dropdown → otomatis isi nama, satuan, harga.<br>
+        <strong>Cara Manual:</strong> klik tombol "Manual" → isi nama + satuan + koef + harga manual.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Perhitungan otomatis</strong><br>
+        <ul style="margin-top: 6px;">
+          <li><strong>A.</strong> Jumlah Harga Tenaga = Σ (koef × harga)</li>
+          <li><strong>B.</strong> Jumlah Harga Bahan</li>
+          <li><strong>C.</strong> Jumlah Harga Peralatan</li>
+          <li><strong>D.</strong> Jumlah Harga Tenaga, Bahan dan Peralatan (A+B+C)</li>
+          <li><strong>E1.</strong> Biaya Umum (default 3%)</li>
+          <li><strong>E2.</strong> Keuntungan (default 7%)</li>
+          <li><strong>E.</strong> Total Biaya Umum + Keuntungan (E1+E2)</li>
+          <li><strong>F.</strong> Harga Satuan Pekerjaan (D+E)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body"><strong>Klik "Simpan ke Working Copy"</strong> — AHSP tersimpan di proyek aktif</div>
+    </div>
+  </div>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/07-ahsp-form.svg" alt="Screenshot 7" loading="lazy" /><div class="caption">Form Buat AHSP Manual — Section A/B/C + Perhitungan D/E1/E2/E/F</div></div>
+
+  <div class="callout warn">
+    <div class="icon">!</div>
+    <div>
+      <strong>Auto-cap overhead 15%:</strong> Total E1+E2 otomatis dibatasi 15% sesuai SE DJBK.
+      Kalau input melebihi, akan ada warning merah.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 6 - TASK & RESOURCE ==================== -->
+<div class="page" data-title="Bab 6 — Task & Resource" data-page="21">
+  <h1 class="chapter"><span class="num">06</span>Manajemen Task &amp; Resource</h1>
+
+  <p class="lead">
+    Task adalah unit pekerjaan dalam proyek. Setiap task bisa di-link ke AHSP + volume,
+    dan sistem otomatis menghitung kebutuhan resource (tenaga, bahan, alat).
+  </p>
+
+  <h2><span class="num">6.1</span>Buat Task Baru</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Buka Task Sheet</strong><br>
+        Sidebar → <strong>Scheduling</strong> → <strong>Task Sheet</strong> (<code>/tasks</code>).
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Klik tombol "+ Task Baru"</strong><br>
+        Modal TaskFormDialog terbuka dengan 3 section: Informasi Dasar, Jadwal, AHSP &amp; Volume.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Isi Informasi Dasar</strong>
+        <ul style="margin-top: 6px;">
+          <li><strong>WBS</strong> — Work Breakdown Structure (contoh: <code>1.2.3</code>)</li>
+          <li><strong>Task Name</strong> — nama pekerjaan</li>
+          <li><strong>DUR</strong> — durasi dalam hari</li>
+          <li><strong>Priority</strong> — High / Medium / Low</li>
+          <li><strong>Start Date</strong> — tanggal mulai</li>
+        </ul>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Pilih AHSP + Volume</strong><br>
+        Dropdown AHSP menampilkan 508 item master. Pilih yang sesuai, lalu isi Volume
+        dan Satuan Volume.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <strong>Klik "Simpan"</strong><br>
+        Sistem otomatis:
+        <ul style="margin-top: 6px;">
+          <li>Menghitung <strong>Cost</strong> = Volume × Harga AHSP</li>
+          <li>Explode <strong>Resource</strong> (Upah / Bahan / Alat) dari komponen AHSP</li>
+          <li>Update CPM schedule</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/08-task-form.svg" alt="Screenshot 8" loading="lazy" /><div class="caption">Form Buat Task Baru — Section AHSP &amp; Volume + Cost Override</div></div>
+
+  <h2><span class="num">6.2</span>3-Cost Override (RAB / RAP / LAP)</h2>
+  <p>ProManage mendukung 3 dimensi biaya untuk setiap task:</p>
+
+  <table>
+    <thead><tr><th style="width: 25%;">Kolom</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>COST (RAB)</strong></td><td>Harga katalog PUPR — dipakai sebagai harga dasar proyek</td></tr>
+      <tr><td><strong>ACTUAL (RAP)</strong></td><td>Harga supplier lokal — dipakai untuk persiapan pelaksanaan</td></tr>
+      <tr><td><strong>COST LAP</strong></td><td>Realisasi pembelian lapangan (dari nota/PO)</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">6.3</span>Lihat Resource Explosion</h2>
+  <p>
+    Klik tombol Resources di task untuk melihat breakdown resource:
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/09-resource-dialog.svg" alt="Screenshot 9" loading="lazy" /><div class="caption">Dialog Resource — breakdown per kategori Upah/Bahan/Alat</div></div>
+
+  <h2><span class="num">6.4</span>Recalculate Resources</h2>
+  <p>
+    Kalau ada perubahan AHSP / HSD, klik tombol <strong>"Recalc Resource"</strong> di toolbar
+    Task Sheet untuk recompute semua task di proyek.
+  </p>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Auto-sync:</strong> Resource otomatis refresh saat task di-update. Manual recalc
+      hanya perlu kalau Anda mengubah master HSD atau AHSP working copy.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 7 - GANTT ==================== -->
+<div class="page" data-title="Bab 7 — Gantt Chart" data-page="26">
+  <h1 class="chapter"><span class="num">07</span>Gantt Chart &amp; Dependency</h1>
+
+  <p class="lead">
+    Gantt Chart menampilkan timeline visual proyek dengan dependency antar task,
+    critical path, dan baseline comparison. Cocok untuk monitor jadwal pelaksanaan.
+  </p>
+
+  <h2><span class="num">7.1</span>Akses Halaman Gantt</h2>
+  <p>
+    Sidebar → <strong>Scheduling</strong> → <strong>Gantt Chart</strong> (<code>/gantt</code>).
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/10-gantt.svg" alt="Screenshot 10" loading="lazy" /><div class="caption">Gantt Chart — Split view (tabel kiri + timeline kanan)</div></div>
+
+  <h2><span class="num">7.2</span>Fitur Gantt</h2>
+
+  <table>
+    <thead><tr><th style="width: 30%;">Fitur</th><th>Cara Pakai</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Zoom Level</strong></td><td>Toolbar: Hari / Minggu / Bulan / Quarter</td></tr>
+      <tr><td><strong>Scroll to Today</strong></td><td>Tombol "Today" — lompat ke tanggal sekarang</td></tr>
+      <tr><td><strong>Fit View</strong></td><td>Auto-fit semua task dalam 1 layar</td></tr>
+      <tr><td><strong>Filter Priority</strong></td><td>Dropdown — tampilkan task High / Medium / Low saja</td></tr>
+      <tr><td><strong>Toggle Critical</strong></td><td>Highlight task di critical path (warna merah)</td></tr>
+      <tr><td><strong>Toggle Baseline</strong></td><td>Tampilkan ghost bar baseline di bawah task bar</td></tr>
+      <tr><td><strong>Export PNG/PDF</strong></td><td>Tombol export di toolbar → A3 landscape</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">7.3</span>Drag &amp; Resize Task</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Drag task bar</strong> ke kiri/kanan untuk geser tanggal</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><strong>Drag edge kiri/kanan</strong> untuk ubah durasi (resize)</div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body"><strong>Snap ke grid</strong> otomatis 1 hari per kolom</div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Konfirmasi otomatis</strong> — toast muncul setelah save
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="icon">i</div>
+    <div>
+      <strong>Summary task tidak bisa di-drag.</strong> Hanya leaf task (task tanpa child)
+      yang bisa dipindahkan. Summary task otomatis rollup dari children.
+    </div>
+  </div>
+
+  <h2><span class="num">7.4</span>Set Dependency</h2>
+  <p>Klik kanan task bar → pilih "Set Constraint" atau drag dari task ke task.</p>
+
+  <table>
+    <thead><tr><th style="width: 20%;">Type</th><th>Keterangan</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FS</strong></td><td>Finish to Start — task mulai setelah predecessor selesai (default)</td></tr>
+      <tr><td><strong>SS</strong></td><td>Start to Start — task mulai bersamaan</td></tr>
+      <tr><td><strong>FF</strong></td><td>Finish to Finish — task selesai bersamaan</td></tr>
+      <tr><td><strong>SF</strong></td><td>Start to Finish — jarang dipakai</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">7.5</span>Double-click Task</h2>
+  <p>
+    Double-click task bar untuk buka Task Form Dialog → edit inline (nama, durasi, AHSP, dll).
+  </p>
+</div>
+
+<!-- ==================== BAB 8 - TRACKING ==================== -->
+<div class="page" data-title="Bab 8 — Tracking & EVM" data-page="30">
+  <h1 class="chapter"><span class="num">08</span>Tracking, S-Curve &amp; EVM</h1>
+
+  <p class="lead">
+    Modul Tracking memantau progress proyek vs rencana, menghitung variance,
+    dan menampilkan S-Curve serta metrik EVM (Earned Value Management).
+  </p>
+
+  <h2><span class="num">8.1</span>Update Progress Task</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Buka /tracking</strong> — Sidebar → Scheduling → Tracking</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Klik "Update Progress" pada task</strong><br>
+        Dialog muncul dengan 2 mode: <strong>Slider %</strong> atau <strong>Input Volume Aktual</strong>.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Pilih preset atau input manual</strong><br>
+        Preset: 25% / 50% / 75% / 100%. Atau geser slider + isi volume aktual (auto-sync).
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Opsional: isi catatan</strong><br>
+        Contoh: "Hujan deras, progres tertunda 2 hari".
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <strong>Klik "Simpan"</strong> — progress masuk ke <code>progress_history</code> table
+      </div>
+    </div>
+  </div>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/11-tracking.svg" alt="Screenshot 11" loading="lazy" /><div class="caption">Dialog Update Progress — Slider % + Volume Aktual + Notes</div></div>
+
+  <h2><span class="num">8.2</span>Stat Cards Tracking</h2>
+
+  <table>
+    <thead><tr><th style="width: 30%;">Metric</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Total Task</strong></td><td>Jumlah task dalam proyek</td></tr>
+      <tr><td><strong>Belum Mulai</strong></td><td>Progress 0%</td></tr>
+      <tr><td><strong>Berjalan</strong></td><td>Progress 1-99%</td></tr>
+      <tr><td><strong>Selesai</strong></td><td>Progress 100%</td></tr>
+      <tr><td><strong>Terlambat</strong></td><td>Finish date &gt; deadline + belum selesai</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">8.3</span>EVM Dashboard</h2>
+  <p>Sidebar → Reports → <strong>EVM Dashboard</strong> (<code>/evm</code>).</p>
+
+  <p>Metric EVM PMBOK:</p>
+  <ul>
+    <li><strong>PV</strong> — Planned Value (rencana)</li>
+    <li><strong>EV</strong> — Earned Value (aktual tercapai)</li>
+    <li><strong>SV</strong> — Schedule Variance (EV - PV)</li>
+    <li><strong>SPI</strong> — Schedule Performance Index (EV / PV)</li>
+    <li><strong>CPI</strong> — Cost Performance Index</li>
+    <li><strong>EAC</strong> — Estimate at Completion</li>
+    <li><strong>VAC</strong> — Variance at Completion</li>
+  </ul>
+
+  <h3>Decision Matrix</h3>
+  <table>
+    <thead><tr><th>SPI</th><th>CPI</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>&gt; 1</td><td>&gt; 1</td><td><span style="color: #059669; font-weight: 700;">✓ SEHAT</span> — Sesuai atau lebih baik dari rencana</td></tr>
+      <tr><td>&lt; 1</td><td>&lt; 1</td><td><span style="color: #dc2626; font-weight: 700;">✗ KRITIS</span> — Perlu intervensi segera</td></tr>
+      <tr><td>&lt; 1</td><td>&gt; 1</td><td><span style="color: #f59e0b; font-weight: 700;">⚠ IN-EFISIEN</span> — Terlambat tapi hemat biaya</td></tr>
+      <tr><td>&gt; 1</td><td>&lt; 1</td><td><span style="color: #f59e0b; font-weight: 700;">⚠ HATI-HATI</span> — Cepat tapi boros</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">8.4</span>S-Curve Advanced</h2>
+  <p>Sidebar → Reports → <strong>S-Curve &amp; Schedule</strong> (<code>/scurve</code>).</p>
+
+  <p>5 fitur advanced S-Curve:</p>
+  <ol>
+    <li><strong>Theoretical Logistic</strong> — Kurva ideal untuk perbandingan</li>
+    <li><strong>Deviation Detection</strong> — Auto-flag kalau &lt; -5% (warning) atau &lt; -10% (critical)</li>
+    <li><strong>Inflection Marker</strong> — Titik balik kurva (fase transisi)</li>
+    <li><strong>Fase Indicator</strong> — Background bands: slow start / rapid growth / tapering</li>
+    <li><strong>Cumulative Rows</strong> — Rencana / RencanaKum / Realisasi / RealisasiKum</li>
+  </ol>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/12-scurve.svg" alt="Screenshot 12" loading="lazy" /><div class="caption">S-Curve Advanced — 4 visual + deviation alert</div></div>
+</div>
+
+<!-- ==================== BAB 9 - RESOURCE ==================== -->
+<div class="page" data-title="Bab 9 — Resource & HSD" data-page="35">
+  <h1 class="chapter"><span class="num">09</span>Resource Sheet &amp; HSD Override</h1>
+
+  <p class="lead">
+    Resource Sheet menampilkan agregat kebutuhan tenaga, bahan, dan alat untuk
+    seluruh proyek. HSD Override untuk menyesuaikan harga per-project.
+  </p>
+
+  <h2><span class="num">9.1</span>Resource Sheet</h2>
+  <p>Sidebar → Resources → <strong>Resource Sheet</strong> (<code>/resources</code>).</p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/13-resource-sheet.svg" alt="Screenshot 13" loading="lazy" /><div class="caption">Resource Sheet — 6 jenis resource + stat cards + filter kategori</div></div>
+
+  <p>Fitur:</p>
+  <ul>
+    <li><strong>Stat cards</strong> — Total resource, Upah, Bahan, Alat, Manual</li>
+    <li><strong>Filter tabs</strong> — Semua / Upah / Bahan / Alat</li>
+    <li><strong>Search</strong> — cari kode atau nama resource</li>
+    <li><strong>Export CSV</strong> — untuk analisa di Excel</li>
+    <li><strong>Klik "Detail"</strong> — lihat assignment breakdown per task</li>
+  </ul>
+
+  <h2><span class="num">9.2</span>Density Config</h2>
+  <p>Tombol <strong>"Density Config"</strong> di header Resource Sheet.</p>
+
+  <p>
+    Density = berat jenis material (kg/m³). Dipakai untuk konversi satuan
+    (kg → m³, jam → OH). Setiap proyek bisa punya density berbeda.
+  </p>
+
+  <table>
+    <thead><tr><th style="width: 30%;">Material</th><th>Density Default</th></tr></thead>
+    <tbody>
+      <tr><td>Pasir</td><td>1500 kg/m³</td></tr>
+      <tr><td>Timbunan</td><td>1600 kg/m³</td></tr>
+      <tr><td>Batu Chipping</td><td>1450 kg/m³</td></tr>
+      <tr><td>Semen/PC</td><td>1440 kg/m³</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">9.3</span>HSD Override per Proyek</h2>
+  <p>Sidebar → Configuration → <strong>Master HSD</strong> → Tab <strong>Override per Proyek</strong>.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Pilih Proyek</strong> dari dropdown di atas tabel</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><strong>Cari HSD</strong> — search kode/nama</div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>Edit kolom Override (Base) atau (Aktual)</strong><br>
+        Isi harga baru → klik ikon Save (💾) di kolom Aksi.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <div class="body">
+        <strong>Reset ke master</strong><br>
+        Klik ikon Reset (🔄) untuk kembalikan ke harga master.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="icon">i</div>
+    <div>
+      <strong>Harga di sini hanya berlaku untuk proyek yang dipilih.</strong>
+      Master HSD global tidak terpengaruh. Berguna untuk harga supplier lokal.
+    </div>
+  </div>
+
+  <h2><span class="num">9.4</span>Resource Graph (Heatmap)</h2>
+  <p>Sidebar → Resources → <strong>Resource Graph</strong>.</p>
+
+  <p>
+    Heatmap workload per resource per minggu. Warna:
+  </p>
+  <ul>
+    <li><span style="color: #059669; font-weight: 700;">Hijau</span> — normal</li>
+    <li><span style="color: #f59e0b; font-weight: 700;">Kuning</span> — mendekati kapasitas</li>
+    <li><span style="color: #ea580c; font-weight: 700;">Orange</span> — overload</li>
+    <li><span style="color: #dc2626; font-weight: 700;">Merah</span> — overallocated (perlu re-assign)</li>
+  </ul>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/14-resource-graph.svg" alt="Screenshot 14" loading="lazy" /><div class="caption">Resource Graph — Heatmap workload mingguan</div></div>
+</div>
+
+<!-- ==================== BAB 10 - RAB ==================== -->
+<div class="page" data-title="Bab 10 — RAB & PDF" data-page="39">
+  <h1 class="chapter"><span class="num">10</span>RAB &amp; Output PDF</h1>
+
+  <p class="lead">
+    Modul RAB menghasilkan laporan Rencana Anggaran Biaya lengkap dengan logo perusahaan,
+    breakdown per kategori, dan lembar pengesahan siap tanda tangan.
+  </p>
+
+  <h2><span class="num">10.1</span>Akses Halaman RAB</h2>
+  <p>
+    Sidebar → Reports → <strong>RAB</strong> (<code>/reports/rab/[projectId]</code>).
+    URL otomatis redirect ke proyek aktif.
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/15-rab.svg" alt="Screenshot 15" loading="lazy" /><div class="caption">Halaman RAB — Stat cards (RAB / RAP / LAP) + resource breakdown</div></div>
+
+  <h2><span class="num">10.2</span>Struktur RAB</h2>
+
+  <table>
+    <thead><tr><th style="width: 30%;">Kolom</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Kode</strong></td><td>WBS + AHSP code</td></tr>
+      <tr><td><strong>Uraian Pekerjaan</strong></td><td>Deskripsi task</td></tr>
+      <tr><td><strong>Vol</strong></td><td>Volume + satuan</td></tr>
+      <tr><td><strong>RAB (Rp)</strong></td><td>Harga katalog PUPR × volume</td></tr>
+      <tr><td><strong>RAP (Rp)</strong></td><td>Harga supplier × volume</td></tr>
+      <tr><td><strong>Aktual (Rp)</strong></td><td>Realisasi lapangan</td></tr>
+      <tr><td><strong>VAR %</strong></td><td>Variance = (Aktual - RAB) / RAB × 100%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <div class="icon">i</div>
+    <div>
+      <strong>Warna VAR:</strong> merah = pembengkakan, hijau = hemat, abu = tidak ada realisasi.
+    </div>
+  </div>
+
+  <h2><span class="num">10.3</span>Generate PDF</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <strong>Klik tombol "Download PDF"</strong> (kanan atas halaman RAB)
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>PDF akan di-generate otomatis</strong><br>
+        Struktur PDF: Cover + RAB Table + Rekap Resources + Lembar Pengesahan.
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>File akan otomatis ter-download</strong><br>
+        Format nama: <code>RAB-[KodeProyek]-[Tanggal].pdf</code>.
+      </div>
+    </div>
+  </div>
+
+  <h2><span class="num">10.4</span>Upload Logo Perusahaan</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Buka /settings/projects/[id]</strong> — halaman detail proyek</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <strong>Scroll ke section "Logo Perusahaan"</strong><br>
+        Upload logo (PNG/JPEG/SVG/WEBP, max 2 MB).
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body"><strong>Klik "Ganti"</strong> kalau mau update logo</div>
+    </div>
+  </div>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Logo akan muncul di header PDF RAB.</strong> Bagus untuk kesan profesional
+      saat submit ke owner/PPK.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 11 - SUPER ADMIN ==================== -->
+<div class="page" data-title="Bab 11 — Super Admin" data-page="43">
+  <h1 class="chapter"><span class="num">11</span>Super Admin Console</h1>
+
+  <p class="lead">
+    Halaman khusus super admin untuk mengelola semua user, organisasi, dan super admin
+    lintas tenant. Hanya user dengan flag <code>is_super_admin = true</code> yang bisa akses.
+  </p>
+
+  <h2><span class="num">11.1</span>Akses Super Admin Console</h2>
+  <p>
+    Sidebar → Configuration → <strong>Super Admin Console</strong> (<code>/settings/super-admin</code>).
+  </p>
+
+  <div class="screenshot-img"><img src="/manual-screenshots/16-super-admin.svg" alt="Screenshot 16" loading="lazy" /><div class="caption">Super Admin Console — 3 tab: Users / Organizations / Super Admins</div></div>
+
+  <h2><span class="num">11.2</span>Tab Users</h2>
+  <p>Kelola semua user lintas organisasi:</p>
+
+  <table>
+    <thead><tr><th style="width: 30%;">Aksi</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Search</strong></td><td>Cari user by email atau nama</td></tr>
+      <tr><td><strong>Change Role</strong></td><td>Dropdown: Owner / Admin / Member</td></tr>
+      <tr><td><strong>Move Org</strong></td><td>Dropdown organisasi — pindah user ke org lain</td></tr>
+      <tr><td><strong>Delete User</strong></td><td>Hapus profile (auth.users tetap)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <div class="icon">!</div>
+    <div>
+      <strong>Tidak bisa hapus diri sendiri.</strong> Icon delete otomatis disabled untuk baris Anda.
+    </div>
+  </div>
+
+  <h2><span class="num">11.3</span>Tab Organizations</h2>
+  <p>List semua organisasi + metrics:</p>
+  <ul>
+    <li>Nama organisasi + slug</li>
+    <li>Jumlah member</li>
+    <li>Jumlah project</li>
+    <li>Tanggal dibuat</li>
+  </ul>
+
+  <h2><span class="num">11.4</span>Tab Super Admins</h2>
+  <p>Kelola super admin baru:</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="body"><strong>Isi email user</strong> yang mau dijadikan super admin</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="body"><strong>Klik "+ Tambah"</strong></div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <strong>User langsung dapat akses cross-tenant</strong><br>
+        Bisa lihat semua org + project + edit master data global.
+      </div>
+    </div>
+  </div>
+
+  <p>Untuk hapus super admin: klik icon X di kolom Aksi.</p>
+
+  <div class="callout danger">
+    <div class="icon">!</div>
+    <div>
+      <strong>Hati-hati:</strong> Super admin bisa melihat &amp; edit SEMUA data lintas organisasi.
+      Hanya promote user yang dipercaya sepenuhnya.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BAB 12 - FAQ ==================== -->
+<div class="page" data-title="Bab 12 — FAQ" data-page="47">
+  <h1 class="chapter"><span class="num">12</span>FAQ &amp; Troubleshooting</h1>
+
+  <h2><span class="num">12.1</span>Pertanyaan Umum</h2>
+
+  <h3>Q: Kenapa Master AHSP saya kosong?</h3>
+  <p>
+    A: Master AHSP sekarang <strong>global</strong> — semua org share data yang sama.
+    Kalau kosong, kemungkinan RLS issue. Cek: login sebagai super admin, buka
+    <code>/settings/master-ahsp</code>, harus muncul 508 items.
+  </p>
+
+  <h3>Q: Kenapa saya tidak lihat menu Master AHSP/HSD di sidebar?</h3>
+  <p>
+    A: Menu Master (<code>Kategori SDA</code>, <code>Faktor Referensi</code>, <code>Master AHSP</code>,
+    <code>Master HSD</code>, <code>Audit Log</code>) hanya terlihat untuk <strong>super admin</strong>.
+    Kalau Anda owner/admin biasa, menu akan hidden. Bisa minta super admin (engineringf@gmail.com)
+    untuk promote Anda.
+  </p>
+
+  <h3>Q: Bagaimana cara user baru gabung ke organisasi saya?</h3>
+  <p>
+    A: 2 cara:
+    <br>
+    1. <strong>Invite manual</strong> — kirim email user ke super admin untuk di-move ke org Anda.
+    <br>
+    2. <strong>Bikin org baru</strong> — user buat org sendiri (isolated). Kalau mau digabung,
+    super admin bisa pindahkan via Super Admin Console → Tab Users → Move Org.
+  </p>
+
+  <h3>Q: Berapa biaya ProManage?</h3>
+  <p>
+    A: <strong>Rp 0/bulan</strong>. Semua layanan pakai free tier:
+    <br>• Cloudflare Workers — 100k req/hari
+    <br>• Supabase — 500 MB DB, 2 GB bandwidth
+    <br>• GitHub — unlimited private repos
+  </p>
+
+  <h3>Q: Apakah data saya aman?</h3>
+  <p>
+    A: Ya. Setiap organisasi terisolasi dengan RLS (Row Level Security). Data Anda
+    tidak bisa diakses org lain. Hanya super admin yang punya akses cross-tenant.
+  </p>
+
+  <h3>Q: Bagaimana cara backup data?</h3>
+  <p>
+    A: Bisa export dari Supabase dashboard → Database → Backups. Atau
+    <code>/reports/rab/[id]</code> → Download PDF per proyek.
+  </p>
+
+  <h2><span class="num">12.2</span>Troubleshooting</h2>
+
+  <table>
+    <thead><tr><th style="width: 40%;">Masalah</th><th>Solusi</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Login gagal / redirect error</td>
+        <td>Cek Google OAuth redirect URI sudah include domain. Hubungi super admin.</td>
+      </tr>
+      <tr>
+        <td>Task tidak muncul di Gantt</td>
+        <td>Pastikan task punya <code>start_date</code> + <code>duration</code>. Refresh page.</td>
+      </tr>
+      <tr>
+        <td>PDF RAB kosong / tidak generate</td>
+        <td>Cek sudah ada task dengan AHSP + volume. Pastikan tidak ada error di browser console.</td>
+      </tr>
+      <tr>
+        <td>Resource explosion tidak jalan</td>
+        <td>Klik "Recalc Resource" di toolbar Task Sheet. Cek AHSP komponen tidak kosong.</td>
+      </tr>
+      <tr>
+        <td>Layout rusak / UI error</td>
+        <td>Hard refresh (Ctrl+Shift+R). Kalau persist, hubungi super admin.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2><span class="num">12.3</span>Kontak Bantuan</h2>
+
+  <div class="callout success">
+    <div class="icon">✓</div>
+    <div>
+      <strong>Super Admin:</strong> engineringf@gmail.com<br>
+      <strong>Production URL:</strong> https://promanage-next.engineringf.workers.dev<br>
+      <strong>Dokumentasi repo:</strong> github.com/PengendaliDivisiInfra/promanage-next
+    </div>
+  </div>
+
+  <div style="margin-top: 60px; padding: 24px; background: linear-gradient(135deg, #059669, #0d9488); color: white; border-radius: 12px; text-align: center;">
+    <div style="font-size: 10pt; text-transform: uppercase; letter-spacing: 0.3em; opacity: 0.8; margin-bottom: 8px;">
+      Terima Kasih
+    </div>
+    <div style="font-size: 20pt; font-weight: 900; margin-bottom: 8px;">
+      Divisi Infrastruktur
+    </div>
+    <div style="font-size: 10pt; opacity: 0.9;">
+      ProManage v1.0 — © 2026
+    </div>
+  </div>
+
+  <div style="margin-top: 24px; text-align: center; font-size: 8pt; color: #94a3b8;">
+    Dokumen ini bersifat internal — Divisi Infrastruktur<br>
+    Standar SE DJBK No. 47/SE/Dk/2026 · Session 38 CLOSE
+  </div>
+</div>
+
+</body>
+</html>

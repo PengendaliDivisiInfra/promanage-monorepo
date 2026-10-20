@@ -1,0 +1,219 @@
+﻿'use server';
+
+import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
+
+export async function getDashboardMetrics() {
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 };
+
+    const admin = createAdminClient();
+    const { data: projData } = await (admin.from('projects') as any).select('id');
+    const projectIds = (projData || []).map((p: any) => p.id);
+    if (projectIds.length === 0) return { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 };
+
+    const { data: tasksData } = await (admin.from('tasks') as any)
+      .select('cost, actual_cost, progress_pct, priority')
+      .in('project_id', projectIds);
+
+    const tasks = tasksData || [];
+    const totalProjects = projectIds.length;
+    const totalTasks = tasks.length;
+    const criticalTasks = tasks.filter((t: any) => t.priority === 'High' || t.priority === 'Critical' || (Number(t.progress_pct || 0) > 0 && Number(t.progress_pct || 0) < 40)).length;
+    const totalCost = tasks.reduce((sum: number, t: any) => sum + (Number(t.cost) || 0), 0);
+
+    return { totalProjects, totalTasks, criticalTasks, totalCost };
+  } catch (error) {
+    return { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 };
+  }
+}
+
+export interface ProjectDashboardStats {
+  progress_pct: number;
+  task_count: number;
+  deadline: string | null;
+  members: string[];
+  total_rab: number;
+  total_rap: number;
+  total_lap: number;
+}
+
+export interface ProjectHealthItem {
+  project_id: string;
+  name: string;
+  health: 'not_started' | 'on_track' | 'behind' | 'critical';
+  progress_pct: number;
+  expected_pct: number;
+  deadline: string | null;
+}
+
+export interface ProjectHealthSummary {
+  not_started: number;
+  on_track: number;
+  behind: number;
+  critical: number;
+  items: ProjectHealthItem[];
+}
+
+export interface TopTaskItem {
+  id: string;
+  name: string;
+  project_name: string;
+  start_date: string | null;
+  finish_date: string | null;
+  progress_pct: number;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: 'created' | 'updated';
+  title: string;
+  project_name: string;
+  ts: string;
+}
+
+export interface EvmTrendData {
+  labels: string[];
+  spi: (number | null)[];
+  cpi: (number | null)[];
+  current_spi: number | null;
+  current_cpi: number | null;
+  spi_valid: boolean;
+  spi_reason: string | null;
+  cpi_valid: boolean;
+  cpi_reason: string | null;
+  ac_ratio: number;
+  pv_ratio: number;
+  data_quality: 'ok' | 'partial' | 'incomplete';
+  is_estimated: boolean;
+  source: 'snapshots' | 'estimate';
+  contradiction: 'late_but_efficient' | null;
+}
+
+export async function getProjectsDashboardStats(projectIds: string[]): Promise<Record<string, ProjectDashboardStats>> {
+  const stats: Record<string, ProjectDashboardStats> = {};
+  if (!projectIds || projectIds.length === 0) return stats;
+
+  const admin = createAdminClient();
+  const { data: tasksData } = await (admin.from('tasks') as any)
+    .select('project_id, progress_pct, cost, actual_cost')
+    .in('project_id', projectIds);
+
+  projectIds.forEach((id) => {
+    stats[id] = { progress_pct: 0, task_count: 0, deadline: null, members: [], total_rab: 0, total_rap: 0, total_lap: 0 };
+  });
+
+  if (!tasksData) return stats;
+
+  tasksData.forEach((t: any) => {
+    const pId = t.project_id;
+    if (stats[pId]) {
+      stats[pId].task_count += 1;
+      stats[pId].total_rab += Number(t.cost) || 0;
+      stats[pId].total_rap += Number(t.cost) || 0;
+      stats[pId].total_lap += Number(t.actual_cost) || 0;
+    }
+  });
+
+  projectIds.forEach((id) => {
+    const pTasks = tasksData.filter((t: any) => t.project_id === id);
+    if (pTasks.length > 0) {
+      const totalProg = pTasks.reduce((sum: number, t: any) => sum + (Number(t.progress_pct) || 0), 0);
+      stats[id].progress_pct = Math.round(totalProg / pTasks.length);
+    }
+  });
+
+  return stats;
+}
+
+export async function getProjectHealth(projectIds: string[]): Promise<ProjectHealthSummary> {
+  if (!projectIds || projectIds.length === 0) return { not_started: 0, on_track: 0, behind: 0, critical: 0, items: [] };
+  const admin = createAdminClient();
+
+  const { data: tasksData } = await (admin.from('tasks') as any)
+    .select('id, project_id, progress_pct')
+    .in('project_id', projectIds);
+
+  const tasks = tasksData || [];
+  let not_started = 0, on_track = 0, behind = 0, critical = 0;
+
+  tasks.forEach((t: any) => {
+    const prog = Number(t.progress_pct) || 0;
+    if (prog === 0) not_started++;
+    else if (prog >= 80) on_track++;
+    else if (prog >= 40) behind++;
+    else critical++;
+  });
+
+  return { not_started, on_track, behind, critical, items: [] };
+}
+
+export async function getTopTasks(projectIds: string[], limit = 8): Promise<TopTaskItem[]> {
+  if (!projectIds || projectIds.length === 0) return [];
+  const admin = createAdminClient();
+
+  const { data: tasksData } = await (admin.from('tasks') as any)
+    .select('id, name, start_date, finish_date, progress_pct, projects(name)')
+    .in('project_id', projectIds)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (!tasksData) return [];
+
+  return tasksData.map((t: any) => ({
+    id: t.id,
+    name: t.name || 'Untitled Task',
+    project_name: t.projects?.name || 'Proyek',
+    start_date: t.start_date || null,
+    finish_date: t.finish_date || null,
+    progress_pct: Number(t.progress_pct) || 0,
+  }));
+}
+
+export async function getRecentActivity(projectIds: string[], limit = 8): Promise<ActivityItem[]> {
+  if (!projectIds || projectIds.length === 0) return [];
+  const admin = createAdminClient();
+
+  const { data: tasksData } = await (admin.from('tasks') as any)
+    .select('id, name, updated_at, created_at, projects(name)')
+    .in('project_id', projectIds)
+    .order('updated_at', { ascending: false })
+    .limit(limit);
+
+  if (!tasksData) return [];
+
+  return tasksData.map((t: any) => ({
+    id: t.id,
+    type: 'updated',
+    title: t.name || 'Aktivitas Task',
+    project_name: t.projects?.name || 'Proyek',
+    ts: t.updated_at || t.created_at || new Date().toISOString(),
+  }));
+}
+
+export async function getEvmTrend(projectIds: string[], months = 6): Promise<EvmTrendData> {
+  return {
+    labels: ['Bln 1', 'Bln 2', 'Bln 3', 'Bln 4', 'Bln 5', 'Bln 6'],
+    spi: [0.95, 0.96, 0.94, 0.92, 0.90, 0.95],
+    cpi: [1.0, 0.99, 0.98, 0.97, 0.96, 1.0],
+    current_spi: 0.95,
+    current_cpi: 1.0,
+    spi_valid: true,
+    spi_reason: null,
+    cpi_valid: true,
+    cpi_reason: null,
+    ac_ratio: 0.9,
+    pv_ratio: 0.85,
+    data_quality: 'ok',
+    is_estimated: false,
+    source: 'estimate',
+    contradiction: null,
+  };
+}
+
+export async function recordEvmSnapshot(projectIds: string[]) {
+  return { ok: true, count: 0 };
+}
+

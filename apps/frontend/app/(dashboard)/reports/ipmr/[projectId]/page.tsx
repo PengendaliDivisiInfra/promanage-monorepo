@@ -1,0 +1,213 @@
+﻿export const revalidate = 300;
+// dynamic force-dynamic removed for ISR
+
+import { Suspense } from 'react';
+import { notFound } from 'next/navigation'; 
+import Link from 'next/link';
+import { ChevronLeft, ShieldAlert, CheckCircle2 } from 'lucide-react';
+import { getCurrentProject } from '@/lib/supabase/project';
+import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
+import { PageHeader } from '@/components/shared/page-header';
+import { humanizeIndexReason } from '@/lib/ipmr/format-utils';
+import { IpmrExportButtons } from '@/components/reports/IpmrExportButtons';
+
+export default async function IpmrProjectPage({
+  params,
+}: {
+  params: Promise<{ projectId: string }>;
+}) {
+  const { projectId } = await params;
+
+  const data = await buildWbsPerformanceData(projectId);
+  if (!data) notFound();
+
+  const fmtRp = (n: number) =>
+    'Rp ' + Math.round(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+  const fmtRibuan = (n: number) =>
+    Math.round(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+  const fmtIdx = (v: number | null) => (v === null ? '--' : v.toFixed(3));
+
+  const spiColor = (v: number | null) => {
+    if (v === null) return 'text-muted-foreground';
+    if (v >= 0.95 && v <= 1.05) return 'text-emerald-600';
+    if (v >= 0.85) return 'text-amber-600';
+    return 'text-red-600';
+  };
+
+  const cpiColor = spiColor;
+
+  const watermarkStyle: Record<string, string> = {
+    DRAFT: 'border-slate-300 bg-slate-100 text-slate-700',
+    APPROVED: 'border-emerald-300 bg-emerald-50 text-emerald-700',
+    UNVERIFIED_COST_DATA: 'border-amber-300 bg-amber-50 text-amber-800',
+  };
+
+  const qualityLabel: Record<string, string> = {
+    estimate: 'Estimasi (data terbatas)',
+    partial: 'Parsial (snapshot)',
+    complete: 'Lengkap',
+  };
+
+  return (
+    <div className="container mx-auto max-w-7xl space-y-6 px-4 py-6">
+      <div>
+        <Link
+          href="/reports/ipmr"
+          className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <ChevronLeft className="h-3 w-3" /> Kembali ke daftar
+        </Link>
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <PageHeader
+            title="Format 1 -- WBS Performance Report"
+            description={data.project.name + ' - [' + data.project.code + '] - Periode ' + data.meta.period_label}
+          />
+          <div className="shrink-0">
+            {/* BUNGKUS DENGAN SUSPENSE SEPERTI INI */}
+            <Suspense fallback={<div className="h-8 w-24 bg-gray-200 animate-pulse rounded" />}>
+            <IpmrExportButtons data={data} />
+            </Suspense>
+          </div>
+        </div>
+      </div>
+
+      <div className={'flex items-start gap-3 rounded-lg border p-3 text-xs ' + (watermarkStyle[data.meta.watermark] || watermarkStyle.DRAFT)}>
+        {data.meta.watermark === 'APPROVED' ? (
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+        ) : (
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+        )}
+        <div>
+          <p className="font-medium">Status: {data.meta.watermark.replace(/_/g, ' ')}</p>
+          {data.meta.watermark_reason && (
+            <p className="mt-0.5">{data.meta.watermark_reason}</p>
+          )}
+          <p className="mt-1 text-[10px] opacity-70">
+            Data quality: {qualityLabel[data.meta.data_quality]} - Health: {data.meta.project_health.replace(/_/g, ' ')}
+          </p>
+        </div>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-4">
+        <Stat label="BAC" value={fmtRp(data.totals.bac)} sub="Budget at Completion" />
+        <Stat label="PV" value={fmtRp(data.totals.pv)} sub="Planned Value" />
+        <Stat label="EV" value={fmtRp(data.totals.ev)} sub="Earned Value" />
+        <Stat label="AC" value={fmtRp(data.totals.ac)} sub="Actual Cost" />
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-4">
+        <Stat
+          label="SV"
+          value={fmtRp(data.totals.sv)}
+          sub={data.totals.sv >= 0 ? 'Ahead of schedule' : 'Behind schedule'}
+          valueColor={data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600'}
+        />
+        <Stat
+          label="CV"
+          value={fmtRp(data.totals.cv)}
+          sub={data.totals.cv >= 0 ? 'Under budget' : 'Over budget'}
+          valueColor={data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600'}
+        />
+        <Stat
+          label="SPI"
+          value={fmtIdx(data.totals.spi)}
+          sub={data.totals.spi_valid ? 'Schedule Performance Index' : humanizeIndexReason(data.totals.spi_reason)}
+          valueColor={spiColor(data.totals.spi)}
+        />
+        <Stat
+          label="CPI"
+          value={fmtIdx(data.totals.cpi)}
+          sub={data.totals.cpi_valid ? 'Cost Performance Index' : humanizeIndexReason(data.totals.cpi_reason)}
+          valueColor={cpiColor(data.totals.cpi)}
+        />
+      </div>
+
+      <div className="overflow-hidden rounded-lg border bg-white">
+        <div className="border-b bg-gray-50 px-4 py-2">
+          <h3 className="text-sm font-semibold">Rincian per WBS</h3>
+          <p className="text-[10px] text-muted-foreground">
+            {data.rows.length} baris - {data.rows.filter((r) => !r.is_summary).length} leaf task
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead className="border-b bg-gray-50 text-[10px] uppercase tracking-wide">
+              <tr>
+                <th className="w-16 px-2 py-2 text-left font-semibold">WBS</th>
+                <th className="px-2 py-2 text-left font-semibold">Uraian Pekerjaan</th>
+                <th className="w-24 px-2 py-2 text-right font-semibold">BAC</th>
+                <th className="w-24 px-2 py-2 text-right font-semibold">PV</th>
+                <th className="w-24 px-2 py-2 text-right font-semibold">EV</th>
+                <th className="w-24 px-2 py-2 text-right font-semibold">AC</th>
+                <th className="w-20 px-2 py-2 text-right font-semibold">SV</th>
+                <th className="w-20 px-2 py-2 text-right font-semibold">CV</th>
+                <th className="w-14 px-2 py-2 text-right font-semibold">SPI</th>
+                <th className="w-14 px-2 py-2 text-right font-semibold">CPI</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((r, idx) => {
+                const indent = (r.outline_level - 1) * 12;
+                const rowBg = r.is_summary ? 'bg-blue-50/40 font-semibold' : 'hover:bg-slate-50';
+                return (
+                  <tr key={r.id + '-' + idx} className={'border-b last:border-0 ' + rowBg}>
+                    <td className="px-2 py-1.5 font-mono text-[10px] text-blue-700">{r.wbs || '-'}</td>
+                    <td className="px-2 py-1.5" style={{ paddingLeft: 8 + indent }}>{r.name}</td>
+                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.bac)}</td>
+                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.pv)}</td>
+                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ev)}</td>
+                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ac)}</td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + (r.sv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                      {fmtRibuan(r.sv)}
+                    </td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + (r.cv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                      {fmtRibuan(r.cv)}
+                    </td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + spiColor(r.spi)}>{fmtIdx(r.spi)}</td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + cpiColor(r.cpi)}>{fmtIdx(r.cpi)}</td>
+                  </tr>
+                );
+              })}
+              <tr className="border-t-2 border-slate-300 bg-slate-100 font-semibold">
+                <td colSpan={2} className="px-2 py-2 text-right">TOTAL</td>
+                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.bac)}</td>
+                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.pv)}</td>
+                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ev)}</td>
+                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ac)}</td>
+                <td className={'px-2 py-2 text-right font-mono ' + (data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                  {fmtRibuan(data.totals.sv)}
+                </td>
+                <td className={'px-2 py-2 text-right font-mono ' + (data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                  {fmtRibuan(data.totals.cv)}
+                </td>
+                <td className={'px-2 py-2 text-right font-mono ' + spiColor(data.totals.spi)}>{fmtIdx(data.totals.spi)}</td>
+                <td className={'px-2 py-2 text-right font-mono ' + cpiColor(data.totals.cpi)}>{fmtIdx(data.totals.cpi)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  sub,
+  valueColor,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+  valueColor?: string;
+}) {
+  return (
+    <div className="rounded-lg border bg-card p-3">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className={'mt-1 text-base font-bold ' + (valueColor || '')}>{value}</p>
+      {sub && <p className="mt-0.5 text-[10px] text-muted-foreground">{sub}</p>}
+    </div>
+  );
+}
