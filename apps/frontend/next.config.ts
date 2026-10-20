@@ -3,24 +3,25 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   images: {
-    unoptimized: true, }, 
+    unoptimized: true, 
+  }, 
 
+  // Catatan: ignoreBuildErrors sebaiknya dihapus nanti jika error TS sudah beres (Sesuai HANDOFF.md)
   typescript: { ignoreBuildErrors: true },
   
-      transpilePackages: [
-      'lucide-react', 
-      '@base-ui/react', 
-      '@base-ui-components/react',
-      '@tanstack/react-table',
-      'chart.js',              
-      'react-chartjs-2',
-      'date-fns'
+  transpilePackages: [
+    'lucide-react', 
+    '@base-ui/react', 
+    '@base-ui-components/react',
+    '@tanstack/react-table',
+    'chart.js',              
+    'react-chartjs-2',
+    'date-fns'
   ],
-  serverExternalPackages: ['xlsx', 'exceljs', 'jspdf', 'jspdf-autotable'],
+  
+  // Hanya dideklarasikan satu kali
   serverExternalPackages: ['xlsx', 'exceljs', 'jspdf', 'jspdf-autotable'],
 
-
-  // Disable Next.js Router Cache (RSC client cache) -- penting untuk app realtime
   experimental: {
     staleTimes: {
       dynamic: 0,
@@ -34,12 +35,10 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
-        // CACHE HALAMAN STATIS: Menghemat CPU Worker secara drastis
         source: "/(calculator|hsd|resources)/:path*",
         headers: [{ key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" }],
       },
       {
-        // Halaman dinamis (dashboard) tetap no-store
         source: "/:path*",
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
@@ -48,27 +47,15 @@ const nextConfig: NextConfig = {
 };
 
 export default withSentryConfig(nextConfig, {
-  org: process.env.pengendali-infra,
-  project: process.env.promanage-next,
-  authToken: process.env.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,
+  org: "pengendali-infra",       // String langsung, bukan process.env
+  project: "promanage-next",    // Sesuaikan dengan nama proyek di dashboard Sentry
+  authToken: process.env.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, // Gunakan env var standar
   silent: !process.env.CI,
   widenClientFileUpload: true,
   hideSourceMaps: true,
   disableLogger: true,
-
-  disable: true, 
-  
+  // HAPUS 'disable: true' agar Sentry aktif
   sourcemaps: {
-    disable: true,
     deleteSourcemapsAfterUpload: true,
   },
 });
-
-
-
-
-
-
-
-
-
