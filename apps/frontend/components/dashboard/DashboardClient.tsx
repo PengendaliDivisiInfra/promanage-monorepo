@@ -15,6 +15,7 @@ import { EvmTrendChart } from '@/components/dashboard/EvmTrendChart';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
 
 export function DashboardClient() {
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -68,24 +69,30 @@ export function DashboardClient() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <RoleBanner role={role || 'member'} />
-          <ScopeToggle />
-        <Link href="/settings/projects/new">
+          
+          {/* Scope Toggle terhubung dengan state */}
+          <ScopeToggle value={viewMode} onChange={setViewMode} />
+          
+          <Link href="/settings/projects/new">
             <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
         </div>
       </div>
 
-      <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
-        <div className="flex items-start gap-3">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-          <div>
-            <p className="font-medium text-blue-900">Portfolio View - konsolidasi multi-proyek</p>
-            <p className="mt-0.5 text-blue-800">
-              Anda sedang melihat agregat <strong>{projects?.length || 0} proyek</strong>.
-            </p>
+      {/* Kotak Biru dibungkus dengan kondisi viewMode */}
+      {viewMode === 'portfolio' && (
+        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
+          <div className="flex items-start gap-3">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+            <div>
+              <p className="font-medium text-blue-900">Portfolio View - konsolidasi multi-proyek</p>
+              <p className="mt-0.5 text-blue-800">
+                Anda sedang melihat agregat <strong>{projects?.length || 0} proyek</strong>.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
@@ -208,4 +215,3 @@ export function DashboardClient() {
     </div>
   );
 }
-
