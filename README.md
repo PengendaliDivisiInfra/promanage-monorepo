@@ -1,4 +1,4 @@
-# ðŸ—ï¸ ProManage - Integrated Project Management System
+# ProManage - Integrated Project Management System
 
 ![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=for-the-badge&logo=Cloudflare&logoColor=white)
@@ -7,26 +7,26 @@
 
 ProManage adalah platform manajemen proyek konstruksi Sumber Daya Air (SDA) yang modern. Sistem ini menggunakan arsitektur **Decoupled Monorepo** yang memisahkan Frontend (Vercel) dan Backend (Cloudflare).
 
-## ðŸ›ï¸ Arsitektur Sistem
+## Arsitektur Sistem
 - **Frontend**: Next.js 16 (React) di **Vercel**. Menangani UI/UX, SSR, dan *Client-side routing*.
 - **Backend**: **Cloudflare Workers** (Edge API). Menangani logika data dan *caching*.
 - **Database & Auth**: **Supabase** (PostgreSQL Tokyo).
 - **Error Tracking**: **Sentry** (Terpisah untuk FE & BE).
 
-## ðŸ“ Struktur Repositori
+## Struktur Repositori
 ```text
 promanage-monorepo/
-â”œâ”€â”€ apps/
-â”‚   â”œâ”€â”€ frontend/       # Aplikasi Next.js (Vercel)
-â”‚   â””â”€â”€ backend/        # Cloudflare Worker (API Gateway)
-â”œâ”€â”€ pnpm-workspace.yaml # Konfigurasi Monorepo
-â”œâ”€â”€ package.json        # Root package
-â””â”€â”€ HANDOFF.md          # Dokumentasi status & backlog
+├── apps/
+│   ├── frontend/       # Aplikasi Next.js (Vercel)
+│   └── backend/        # Cloudflare Worker (API Gateway)
+├── pnpm-workspace.yaml # Konfigurasi Monorepo
+├── package.json        # Root package
+└── HANDOFF.md          # Dokumentasi status & backlog
 ```
 
 ---
 
-## ðŸ’» Panduan Development (Windows / PowerShell)
+## Panduan Development (Windows / PowerShell)
 
 ### Prasyarat
 Pastikan Anda sudah menginstal **Node.js v20+**, **pnpm**, dan **Wrangler CLI**.
@@ -72,7 +72,7 @@ Akses di `http://localhost:8787`.
 
 ---
 
-## â˜ï¸ Panduan Deployment
+## Panduan Deployment
 
 ### 1. Frontend (Vercel) - Otomatis
 Setiap kali Anda melakukan `git push origin main`, Vercel akan otomatis melakukan *build* dan *deploy* (karena Root Directory diatur ke `apps/frontend`).
@@ -86,9 +86,7 @@ wrangler deploy
 
 ---
 
-## ðŸš‘ Troubleshooting (Panduan Perbaikan Error)
-
-Berikut adalah error yang pernah terjadi saat migrasi dan cara memperbaikinya:
+## Troubleshooting (Panduan Perbaikan Error)
 
 ### 1. Error: SyntaxError: Unexpected token (Karakter BOM)
 * **Penyebab**: File `.json` atau `.css` dibuat menggunakan PowerShell `Set-Content` yang menyisipkan karakter BOM (Byte Order Mark).
@@ -111,4 +109,4 @@ Berikut adalah error yang pernah terjadi saat migrasi dan cara memperbaikinya:
 * **Solusi**: Buka Supabase -> Authentication -> URL Configuration. Ubah *Site URL* menjadi `https://promanage-frontend.vercel.app`.
 
 ---
-*Dikembangkan dan dipelihara oleh Divisi Infrastruktur.*
+Dikembangkan dan dipelihara oleh Divisi Infrastruktur.
