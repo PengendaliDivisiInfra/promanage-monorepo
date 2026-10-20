@@ -24,7 +24,6 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: true,
   widenClientFileUpload: true,
-  disableLogger: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
   // MENCEGAH BUILD GAGAL JIKA TOKEN SENTRY BERMASALAH
   errorHandler: (err) => console.warn("Sentry Build Warning:", err.message),

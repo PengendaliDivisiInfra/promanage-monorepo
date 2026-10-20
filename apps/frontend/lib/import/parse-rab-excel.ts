@@ -1,7 +1,7 @@
 import * as XLSX from 'xlsx';
 // ============================================================================
 // PARSER RAB EXCEL -> ParsedRABRow[]
-// Fase 8.f â€” auto-detect sheet utama + deteksi hierarki via dots
+// Fase 8.f Ã¢â‚¬â€ auto-detect sheet utama + deteksi hierarki via dots
 // ============================================================================
 
 import type { ParsedRABRow, ParsedRABResult } from './types';
@@ -119,7 +119,7 @@ function findMainSheet(wb: XLSX.WorkBook): { name: string; rows: any[][] } | nul
 /**
  * Parse Excel RAB -> ParsedRABResult
  */
-export async function parseRABExcel(buffer: ArrayBuffer): ParsedRABResult {
+export async function parseRABExcel(buffer: ArrayBuffer): Promise<ParsedRABResult> {
   const errors: string[] = [];
   const warnings: string[] = [];
 
@@ -208,7 +208,7 @@ export async function parseRABExcel(buffer: ArrayBuffer): ParsedRABResult {
     // Harga satuan H (idx 7)
     const harga_satuan = parseNumber(r[7]);
 
-    // Pajak % I (idx 8) â€” biasanya 11
+    // Pajak % I (idx 8) Ã¢â‚¬â€ biasanya 11
     const pajak_pct = parseNumber(r[8]);
 
     // Harga + Pajak J (idx 9)
