@@ -1,7 +1,7 @@
 'use client';
 import { ScopeToggle } from './ScopeToggle';
 
-import { useState, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,8 +15,6 @@ import { EvmTrendChart } from '@/components/dashboard/EvmTrendChart';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
 
 export function DashboardClient() {
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>('portfolio');
-
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -35,7 +33,6 @@ export function DashboardClient() {
 
   if (loading) {
     return (
-      {viewMode === 'portfolio' && (
       <div className="flex h-96 w-full items-center justify-center gap-2 text-muted-foreground">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
         <span>Memuat data dashboard...</span>
@@ -71,7 +68,7 @@ export function DashboardClient() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <RoleBanner role={role || 'member'} />
-          <ScopeToggle value={viewMode} onChange={setViewMode} />
+          <ScopeToggle />
         <Link href="/settings/projects/new">
             <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
           </Link>
@@ -88,7 +85,6 @@ export function DashboardClient() {
             </p>
           </div>
         </div>
-  )}
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
