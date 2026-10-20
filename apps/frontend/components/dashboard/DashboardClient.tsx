@@ -16,14 +16,12 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // Default state: Jika ada projectId, masuk mode 'project'. Jika tidak, 'portfolio'.
   const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
     projectId ? 'project' : 'portfolio'
   );
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  // LOGIKA KUNCI: Setiap kali projectId berubah (ganti Topbar), paksa masuk mode 'project'
   useEffect(() => {
     if (projectId) {
       setViewMode('project');
@@ -34,7 +32,6 @@ export function DashboardClient({ projectId }: Props) {
     setLoading(true);
     const isProjectMode = viewMode === 'project';
 
-    // Jika mode 'project' tapi tidak ada projectId, tampilkan data kosong
     if (isProjectMode && !projectId) {
       setData({
         user: { email: 'Admin', id: '1' }, role: 'super_admin',
@@ -53,7 +50,6 @@ export function DashboardClient({ projectId }: Props) {
       ? `/api/dashboard?projectId=${projectId}` 
       : '/api/dashboard';
 
-    // cache: 'no-store' memastikan data selalu fresh dari Supabase
     fetch(url, { cache: 'no-store' })
       .then((res) => res.json())
       .then((resData) => {
@@ -94,6 +90,9 @@ export function DashboardClient({ projectId }: Props) {
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
 
+  // Ambil nama proyek aktif (jika dalam mode project)
+  const activeProjectName = projects?.[0]?.name || 'Proyek Terpilih';
+
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -129,19 +128,29 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       </div>
 
-      {viewMode === 'portfolio' && (
-        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
-          <div className="flex items-start gap-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-            <div>
-              <p className="font-medium text-blue-900">Portfolio View - konsolidasi multi-proyek</p>
-              <p className="mt-0.5 text-blue-800">
-                Anda sedang melihat agregat <strong>{projects?.length || 0} proyek</strong>.
-              </p>
-            </div>
+      {/* BANNER INFO DINAMIS (Selalu Tampil) */}
+      <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
+        <div className="flex items-start gap-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+          <div>
+            {viewMode === 'portfolio' ? (
+              <>
+                <p className="font-medium text-blue-900">Portfolio View - konsolidasi multi-proyek</p>
+                <p className="mt-0.5 text-blue-800">
+                  Anda sedang melihat agregat <strong>{projects?.length || 0} proyek</strong>.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-medium text-blue-900">Project View - Data Spesifik</p>
+                <p className="mt-0.5 text-blue-800">
+                  Anda sedang melihat data untuk proyek: <strong>{activeProjectName}</strong>.
+                </p>
+              </>
+            )}
           </div>
         </div>
-      )}
+      </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="pm-kpi-card">
