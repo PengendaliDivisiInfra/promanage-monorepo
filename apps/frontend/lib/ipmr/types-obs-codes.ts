@@ -10,6 +10,7 @@ export interface ObsTaskRow {
   is_summary: boolean;
   obs_code: string | null;
   obs_name: string | null;
+  cam_name: string | null; // <--- Tambahan untuk ANSI-EIA-748
 }
 
 export interface DistinctObsCode {
@@ -23,6 +24,7 @@ export interface BulkAssignInput {
   task_ids: string[];
   obs_code: string;
   obs_name: string | null;
+  cam_name: string | null; // <--- Tambahan untuk ANSI-EIA-748
 }
 
 export interface ObsAssignStats {

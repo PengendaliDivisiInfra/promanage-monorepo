@@ -3,6 +3,7 @@ import type { WbsHealth, WbsPerformanceTotals, WbsPerformanceMeta } from './type
 export interface ObsReportRow {
   obs_code: string;
   obs_name: string;
+  cam_name: string | null;
   task_count: number;
   bac: number;
   pv: number;

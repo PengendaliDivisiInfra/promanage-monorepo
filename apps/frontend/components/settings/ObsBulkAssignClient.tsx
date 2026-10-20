@@ -19,6 +19,7 @@ interface Props {
 interface RecentCode {
   code: string;
   name: string;
+  cam?: string;
 }
 
 // Recent codes di-scope per project supaya tidak bocor antar project
@@ -31,6 +32,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
   const [filterAssigned, setFilterAssigned] = useState<'all' | 'assigned' | 'unassigned'>('all');
   const [obsCode, setObsCode] = useState('');
   const [obsName, setObsName] = useState('');
+  const [camName, setCamName] = useState<string>('');
   const [busy, setBusy] = useState(false);
 
   // Recent codes dari localStorage
@@ -52,7 +54,8 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
         const matchWbs = (t.wbs || '').toLowerCase().includes(s);
         const matchName = t.name.toLowerCase().includes(s);
         const matchObs = (t.obs_code || '').toLowerCase().includes(s);
-        if (!matchWbs && !matchName && !matchObs) return false;
+        const matchCam = (t.cam_name || '').toLowerCase().includes(s);
+        if (!matchWbs && !matchName && !matchObs && !matchCam) return false;
       }
       return true;
     });
@@ -105,6 +108,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
 
     const code = obsCode.trim();
     const name = obsName.trim();
+    const cam = camName.trim();
 
     startTransition(async () => {
       const res = await bulkAssignObs({
@@ -112,12 +116,13 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
         task_ids: Array.from(selected),
         obs_code: code,
         obs_name: name || null,
+        cam_name: cam || null,
       });
       if (res.ok) {
         toast.success(res.updated + ' task berhasil di-assign ke OBS ' + code);
         // Save to recent
         const newRecent: RecentCode[] = [
-          { code, name },
+          { code, name, cam },
           ...recent.filter((r) => r.code !== code),
         ].slice(0, 8);
         setRecent(newRecent);
@@ -125,6 +130,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
         setSelected(new Set());
         setObsCode('');
         setObsName('');
+        setCamName('');
         window.location.reload();
       } else {
         toast.error(res.error || 'Gagal assign');
@@ -158,6 +164,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
   const useRecent = (r: RecentCode) => {
     setObsCode(r.code);
     setObsName(r.name || '');
+    setCamName(r.cam || '');
   };
 
   const useDistinct = (d: DistinctObsCode) => {
@@ -180,7 +187,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
           <div>
             <p className="font-medium">Ada {stats.unassigned} task belum punya OBS Code</p>
             <p className="mt-0.5">
-              Format 2 OBS akan menampilkan bucket <strong>UNASSIGNED</strong> selama task ini belum di-tag.
+              Format 2 OBS akan menampilkan bucket <strong>UNASSIGNED (ERR-99)</strong> selama task ini belum di-tag.
               Gunakan bulk-assign di bawah untuk mengelompokkan per divisi/fungsi/subkontraktor.
             </p>
           </div>
@@ -197,7 +204,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
           </span>
         </div>
 
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-3">
           <div>
             <label className="mb-1 block text-[11px] font-semibold uppercase text-muted-foreground">
               OBS Code <span className="text-red-500">*</span>
@@ -206,13 +213,10 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
               type="text"
               value={obsCode}
               onChange={(e) => setObsCode(e.target.value.toUpperCase())}
-              placeholder="Contoh: DIV-01, SUBKON-A, PEKERJAAN_TANAH"
+              placeholder="Contoh: DIV-01"
               maxLength={50}
               className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs font-mono focus:border-blue-500 focus:outline-none"
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">
-              Huruf kapital, tanpa spasi. Digunakan untuk grouping di Format 2.
-            </p>
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-semibold uppercase text-muted-foreground">
@@ -226,9 +230,19 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
               maxLength={100}
               className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
             />
-            <p className="mt-1 text-[10px] text-muted-foreground">
-              Nama tampilan. Fallback ke OBS Code kalau kosong.
-            </p>
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-semibold uppercase text-muted-foreground">
+              CAM Name (opsional)
+            </label>
+            <input
+              type="text"
+              value={camName}
+              onChange={(e) => setCamName(e.target.value)}
+              placeholder="Contoh: Ir. Budi Santoso"
+              maxLength={100}
+              className="w-full rounded border border-slate-300 px-2 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+            />
           </div>
         </div>
 
@@ -306,7 +320,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari WBS, nama task, atau OBS code..."
+              placeholder="Cari WBS, nama task, OBS code, atau CAM..."
               className="w-full rounded border border-slate-300 py-1.5 pl-7 pr-2 text-xs focus:border-blue-500 focus:outline-none"
             />
             {search && (
@@ -366,16 +380,17 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
             <thead className="sticky top-0 z-10 border-b bg-gray-50 text-[10px] uppercase tracking-wide">
               <tr>
                 <th className="w-10 px-2 py-2 text-left font-semibold">-</th>
-                <th className="w-20 px-2 py-2 text-left font-semibold">WBS</th>
+                <th className="w-16 px-2 py-2 text-left font-semibold">WBS</th>
                 <th className="px-2 py-2 text-left font-semibold">Nama Task</th>
-                <th className="w-32 px-2 py-2 text-left font-semibold">OBS Code</th>
-                <th className="w-48 px-2 py-2 text-left font-semibold">Nama OBS</th>
+                <th className="w-28 px-2 py-2 text-left font-semibold">OBS Code</th>
+                <th className="w-40 px-2 py-2 text-left font-semibold">Nama OBS</th>
+                <th className="w-40 px-2 py-2 text-left font-semibold">CAM Name</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
                     Tidak ada task yang sesuai filter
                   </td>
                 </tr>
@@ -414,6 +429,9 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
                       </td>
                       <td className="px-2 py-1.5 text-[11px] text-muted-foreground">
                         {t.obs_name || <span className="italic opacity-60">-</span>}
+                      </td>
+                      <td className="px-2 py-1.5 text-[11px] text-muted-foreground">
+                        {t.cam_name || <span className="italic opacity-60">-</span>}
                       </td>
                     </tr>
                   );

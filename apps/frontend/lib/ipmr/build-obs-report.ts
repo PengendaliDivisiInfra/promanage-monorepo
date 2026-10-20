@@ -8,8 +8,8 @@ import {
   computePv,
 } from './evm-utils';
 
-const UNASSIGNED_CODE = 'UNASSIGNED';
-const UNASSIGNED_NAME = 'Belum Ditentukan';
+const UNASSIGNED_CODE = 'ERR-99';
+const UNASSIGNED_NAME = 'UNASSIGNED BUCKET (System Orphan)';
 
 export async function buildObsReportData(
   projectId: string
@@ -25,7 +25,7 @@ export async function buildObsReportData(
     if (!project) return null;
 
     const { data: tasks } = await (admin.from('tasks') as any)
-      .select('id, cost, actual_cost, progress_pct, start_date, finish_date, is_summary, obs_code, obs_name')
+      .select('id, cost, actual_cost, progress_pct, start_date, finish_date, is_summary, obs_code, obs_name, cam_name')
       .eq('project_id', projectId);
 
     let company: any = { name: null, address: null, phone: null, email: null, logo_url: null };
@@ -46,6 +46,7 @@ export async function buildObsReportData(
     interface Bucket {
       obs_code: string;
       obs_name: string;
+      cam_name: string | null;
       task_count: number;
       bac: number;
       pv: number;
@@ -69,6 +70,7 @@ export async function buildObsReportData(
       const b = buckets.get(code) || {
         obs_code: code,
         obs_name: name,
+        cam_name: t.cam_name || null,
         task_count: 0,
         bac: 0,
         pv: 0,
@@ -105,6 +107,7 @@ export async function buildObsReportData(
         return {
           obs_code: b.obs_code,
           obs_name: b.obs_name,
+          cam_name: b.cam_name,
           task_count: b.task_count,
           bac: b.bac,
           pv: b.pv,

@@ -99,6 +99,7 @@ export async function bulkAssignObs(
       .update({
         obs_code: code,
         obs_name: name || null,
+        cam_name: input.cam_name,
         updated_at: new Date().toISOString(),
       })
       .in('id', input.task_ids)
@@ -140,6 +141,7 @@ export async function clearObsFromTasks(
       .update({
         obs_code: null,
         obs_name: null,
+        cam_name: null,
         updated_at: new Date().toISOString(),
       })
       .in('id', taskIds)
