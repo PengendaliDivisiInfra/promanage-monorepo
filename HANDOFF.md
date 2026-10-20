@@ -1,28 +1,28 @@
 # HANDOFF - ProManage (Monorepo Architecture)
 
-**Last updated: 2026-10-21 (Session 43 - Real EVM, Data Restore, UI Polish)**
+**Last updated: 2026-10-21 (Session 43 - Enterprise Caching & Strict TypeScript)**
 
 ## ARSITEKTUR BARU (DECOUPLED)
 - **Frontend & UI**: Vercel (`promanage-frontend.vercel.app`)
 - **Backend API Gateway**: Cloudflare Workers (`promanage-api-gateway.engineringf.workers.dev`)
 - **Database & Auth**: Supabase Tokyo (`rqthayjldcajucennjyt`)
+- **Caching Layer**: Cloudflare KV (`PROMANAGE_CACHE`) untuk data statis (AHSP/HSD)
 - **Error Tracking**: Sentry (Terpisah: FE & BE)
 
-## PRODUCTION STATUS
+## STATUS PRODUCTION
 | Item | Value |
 |------|-------|
-| URL Frontend | https://promanage-frontend.vercel.app |
-| URL API Gateway | https://promanage-api-gateway.engineringf.workers.dev |
+| Frontend | ✅ Vercel (Ready) |
+| Backend API | ✅ Cloudflare Worker (Live) |
 | Dashboard Toggle | ✅ FIXED (Server-side cookie + Inline State) |
-| OBS & CAM | ✅ LIVE (NDIA / ANSI-EIA-748 Compliant) |
 | EVM Chart | ✅ REAL DATA (Source: evm_snapshots) |
-| Data Tasks | ✅ Restored (Injected via SQL for testing) |
+| TypeScript Build | ✅ STRICT (ignoreBuildErrors: false) |
+| Sentry | ✅ ACTIVE (Fail-safe DSN) |
+| **KV Caching** | ✅ **ACTIVE (X-Cache-Status: HIT)** |
 
-## ATURAN DEPLOY (MONOREPO - STEP BY STEP POWERSHELL)
-Struktur folder: `/apps/frontend` (Vercel) dan `/apps/backend` (Cloudflare Worker).
+## ATURAN DEPLOY (MONOREPO)
 
 ### Deploy Frontend (Vercel)
-Vercel terhubung otomatis ke GitHub. Cukup push perubahan dari lokal:
 ```powershell
 cd D:\Projects\promanage-monorepo
 git add .
@@ -31,13 +31,18 @@ git push origin main
 ```
 
 ### Deploy Backend (Cloudflare)
-Jika ada perubahan logika di folder `apps/backend`, deploy manual via Wrangler:
 ```powershell
 cd D:\Projects\promanage-monorepo\apps\backend
 wrangler deploy
 ```
 
+## CATATAN PENTING DEVELOPER
+1. **KV Cache Invalidation**: Jika ada perubahan data di tabel master (AHSP/HSD), cache KV harus dihapus manual agar data baru muncul.
+   ```powershell
+   wrangler kv key delete "master_ahsp_all" --binding=PROMANAGE_CACHE --remote
+   ```
+2. **Supabase Custom Fetch**: Selalu gunakan custom `fetch` saat inisialisasi `supabase-js` di Cloudflare Workers untuk menghindari error parameter `cache`.
+
 ## BACKLOG (Pekerjaan Selanjutnya)
-1. **Implementasi Portofolio Riil**: Koneksi ke API terpisah untuk multi-proyek.
-2. **Aktivasi Sentry**: Ubah `disable: true` menjadi `false` di `next.config.ts`.
-3. **Cleanup TypeScript**: Hapus `ignoreBuildErrors: true` di `next.config.ts`.
+1. **Implementasi Caching Lain**: Terapkan KV caching untuk tabel `master_hsd` dan data statis lainnya.
+2. **Cleanup**: Hapus file *testing* yang tidak terpakai jika sudah tidak diperlukan.
