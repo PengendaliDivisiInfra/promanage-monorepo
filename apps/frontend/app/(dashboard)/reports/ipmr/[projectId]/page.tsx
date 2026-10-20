@@ -1,4 +1,4 @@
-﻿export const revalidate = 300;
+export const revalidate = 300;
 // dynamic force-dynamic removed for ISR
 
 import { Suspense } from 'react';
@@ -10,6 +10,7 @@ import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
 import { PageHeader } from '@/components/shared/page-header';
 import { humanizeIndexReason } from '@/lib/ipmr/format-utils';
 import { IpmrExportButtons } from '@/components/reports/IpmrExportButtons';
+import { IpmrTabs } from '@/components/reports/IpmrTabs';
 
 export default async function IpmrProjectPage({
   params,
@@ -70,6 +71,8 @@ export default async function IpmrProjectPage({
           </div>
         </div>
       </div>
+
+      <IpmrTabs projectId={projectId} />
 
       <div className={'flex items-start gap-3 rounded-lg border p-3 text-xs ' + (watermarkStyle[data.meta.watermark] || watermarkStyle.DRAFT)}>
         {data.meta.watermark === 'APPROVED' ? (
