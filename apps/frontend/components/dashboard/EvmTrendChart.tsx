@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   Chart as ChartJS,
@@ -138,7 +138,7 @@ export function EvmTrendChart({ data }: EvmTrendChartProps) {
         callbacks: {
           label: (ctx) => {
             const v = ctx.raw;
-            if (v === null || v === undefined) return ctx.dataset.label + ': â€”';
+            if (v === null || v === undefined) return ctx.dataset.label + ': -';
             return ctx.dataset.label + ': ' + Number(v).toFixed(3);
           },
         },
@@ -217,7 +217,7 @@ export function EvmTrendChart({ data }: EvmTrendChartProps) {
               {data.current_spi.toFixed(3)}
             </span>
           ) : (
-            <span className="font-semibold text-muted-foreground">â€”</span>
+            <span className="font-semibold text-muted-foreground">-</span>
           )}
         </div>
         <div>
@@ -233,7 +233,7 @@ export function EvmTrendChart({ data }: EvmTrendChartProps) {
               )}
             </span>
           ) : (
-            <span className="font-semibold text-muted-foreground">â€”</span>
+            <span className="font-semibold text-muted-foreground">-</span>
           )}
         </div>
         <QualityBadge data={data} />

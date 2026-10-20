@@ -16,11 +16,22 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
-    projectId ? 'project' : 'portfolio'
-  );
+  // Simpan pilihan user di localStorage agar tidak reset saat Topbar diganti
+  const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('pm_dashboard_view_mode');
+      if (saved === 'portfolio' || saved === 'project') return saved;
+    }
+    return projectId ? 'project' : 'portfolio';
+  });
+
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+
+  const handleToggle = (mode: 'portfolio' | 'project') => {
+    setViewMode(mode);
+    localStorage.setItem('pm_dashboard_view_mode', mode);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -93,10 +104,10 @@ export function DashboardClient({ projectId }: Props) {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           
-          {/* --- TOGGLE UI LANGSUNG DI SINI (PENGGANTI ScopeToggle) --- */}
+          {/* TOGGLE UI */}
           <div className="flex items-center rounded-md border bg-muted p-1">
             <button
-              onClick={() => setViewMode('portfolio')}
+              onClick={() => handleToggle('portfolio')}
               className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'portfolio' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
               }`}
@@ -104,7 +115,7 @@ export function DashboardClient({ projectId }: Props) {
               Semua Proyek
             </button>
             <button
-              onClick={() => setViewMode('project')}
+              onClick={() => handleToggle('project')}
               className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
                 viewMode === 'project' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:bg-gray-200'
               }`}
@@ -112,7 +123,6 @@ export function DashboardClient({ projectId }: Props) {
               Proyek Aktif
             </button>
           </div>
-          {/* ----------------------------------------------------------- */}
 
           <Link href="/settings/projects/new">
             <Button className="gap-1"><Plus className="h-4 w-4" /> Proyek Baru</Button>
