@@ -43,27 +43,27 @@ pnpm install
 ```
 
 ### 2. Menjalankan Frontend (Next.js)
-Frontend membutuhkan Environment Variables. Buat file `apps/frontend/.env.local` dan isi:
+Buat file `apps/frontend/.env.local` dan isi Environment Variables:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://rqthayjldcajucennjyt.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
 NEXT_PUBLIC_API_GATEWAY_URL=http://localhost:8787
 ```
-Jalankan server lokal:
+Jalankan server lokal via PowerShell:
 ```powershell
 pnpm --filter frontend dev
 ```
 Akses di `http://localhost:3000`.
 
 ### 3. Menjalankan Backend (Cloudflare Worker)
-Buat file `apps/backend/.dev.vars` dan isi dengan:
+Buat file `apps/backend/.dev.vars` dan isi:
 ```env
 SUPABASE_URL=https://rqthayjldcajucennjyt.supabase.co
 SUPABASE_ANON_KEY=eyJ...
 SENTRY_DSN=https://...
 API_GATEWAY_URL=http://localhost:8787
 ```
-Jalankan server Worker lokal:
+Jalankan server Worker lokal via PowerShell:
 ```powershell
 cd apps/backend
 wrangler dev
@@ -72,41 +72,58 @@ Akses di `http://localhost:8787`.
 
 ---
 
-## Panduan Deployment
+## Panduan Deployment (Step-by-Step)
 
-### 1. Frontend (Vercel) - Otomatis
-Setiap kali Anda melakukan `git push origin main`, Vercel akan otomatis melakukan *build* dan *deploy* (karena Root Directory diatur ke `apps/frontend`).
-
-### 2. Backend (Cloudflare) - Manual
-Jika ada perubahan logika di folder `apps/backend`, Anda harus deploy manual:
+### 1. Frontend (Vercel) - Otomatis via GitHub
+Setiap kali Anda melakukan `git push` ke branch `main`, Vercel akan otomatis melakukan *build* dan *deploy*.
 ```powershell
-cd apps/backend
+cd D:\Projects\promanage-monorepo
+git add .
+git commit -m "pesan commit"
+git push origin main
+```
+
+### 2. Backend (Cloudflare) - Manual via Wrangler
+Jika ada perubahan logika di folder `apps/backend`, deploy manual:
+```powershell
+cd D:\Projects\promanage-monorepo\apps\backend
 wrangler deploy
 ```
 
 ---
 
-## Troubleshooting (Panduan Perbaikan Error)
+## Troubleshooting (Panduan Perbaikan Error via PowerShell)
 
 ### 1. Error: SyntaxError: Unexpected token (Karakter BOM)
-* **Penyebab**: File `.json` atau `.css` dibuat menggunakan PowerShell `Set-Content` yang menyisipkan karakter BOM (Byte Order Mark).
-* **Solusi**: Jangan gunakan `Set-Content`. Gunakan `[System.IO.File]::WriteAllText` dengan UTF8Encoding tanpa BOM.
+* **Penyebab**: File `.json` atau `.css` memiliki karakter BOM tak terlihat yang merusak Next.js.
+* **Solusi**: Gunakan skrip PowerShell khusus untuk menulis ulang file tanpa BOM:
+```powershell
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText("$PWD\package.json", $content, $utf8NoBom)
+```
 
 ### 2. Error: Export getCoreRowModel does not exist
-* **Penyebab**: Versi `@tanstack/react-table` yang terinstal adalah v9, sedangkan kode menggunakan API v8.
-* **Solusi**: Jalankan `pnpm add @tanstack/react-table@8.21.2 -E` di folder `apps/frontend`.
+* **Penyebab**: Versi `@tanstack/react-table` salah (v9).
+* **Solusi**: Downgrade via PowerShell:
+```powershell
+cd apps/frontend
+pnpm add @tanstack/react-table@8.21.2 -E
+```
 
 ### 3. Error: Cannot resolve shadcn/tailwind.css
-* **Penyebab**: Terdapat baris `@import "shadcn/tailwind.css";` di `globals.css` yang tidak valid.
-* **Solusi**: Hapus baris tersebut dan ganti dengan `@import "tailwindcss";`.
+* **Penyebab**: Baris import tidak valid di `globals.css`.
+* **Solusi**: Hapus baris tersebut dan ganti dengan `@import "tailwindcss";` (gunakan VS Code).
 
-### 4. Error: Supabase Admin Client Error: Missing URL or API Key
-* **Penyebab**: File Server Action membutuhkan `SUPABASE_SERVICE_ROLE_KEY`.
-* **Solusi**: Tambahkan ENV `SUPABASE_SERVICE_ROLE_KEY` di dashboard Vercel (Settings -> Environment Variables).
+### 4. Error: Karakter Mojibake (ðŸ“) pada Teks UI
+* **Penyebab**: Karakter Emoji rusak akibat perbedaan encoding (UTF-8 vs ANSI).
+* **Solusi**: Gunakan PowerShell Regex untuk menghapus blok karakter rusak:
+```powershell
+$content = $content -replace '\{isSum && <span>.*?</span>\}', ''
+```
 
 ### 5. Error: Login Gagal / Redirect ke Domain Lama
 * **Penyebab**: Konfigurasi Supabase Auth masih mengarah ke domain Cloudflare lama.
 * **Solusi**: Buka Supabase -> Authentication -> URL Configuration. Ubah *Site URL* menjadi `https://promanage-frontend.vercel.app`.
 
 ---
-Dikembangkan dan dipelihara oleh Divisi Infrastruktur.
+*Dikembangkan dan dipelihara oleh Divisi Infrastruktur.*
