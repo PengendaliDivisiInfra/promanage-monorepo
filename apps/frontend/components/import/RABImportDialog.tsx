@@ -67,7 +67,7 @@ export function RABImportDialog({ projectId, masterAHSP, onSuccess }: Props) {
     setFileName(file.name);
     try {
       const buffer = await file.arrayBuffer();
-      const result = parseRABExcel(buffer);
+      const result = await parseRABExcel(buffer);
       setParsed(result);
       if (result.errors.length > 0) {
         toast.error(result.errors[0]);
@@ -140,7 +140,7 @@ export function RABImportDialog({ projectId, masterAHSP, onSuccess }: Props) {
                   onClick={() => setOpen(false)}
                   disabled={isPending}
                   className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-                >×</button>
+                >Ã—</button>
                 </div>
               </div>
 
@@ -271,7 +271,7 @@ export function RABImportDialog({ projectId, masterAHSP, onSuccess }: Props) {
                                     {m.ahsp_code} ({Math.round(m.confidence * 100)}%)
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] text-gray-400">—</span>
+                                  <span className="text-[10px] text-gray-400">â€”</span>
                                 )}
                               </td>
                             </tr>
