@@ -23,12 +23,27 @@ export function DashboardClient({ projectId }: Props) {
 
   useEffect(() => {
     setLoading(true);
-    
-    // JIKA mode 'project', kirim projectId. JIKA mode 'portfolio', jangan kirim.
     const isProjectMode = viewMode === 'project';
-    const url = (isProjectMode && projectId) 
+
+    // Jika mode 'project' tapi projectId kosong, jangan fetch semua data.
+    // Tampilkan data kosong agar tidak misleading.
+    if (isProjectMode && !projectId) {
+      setData({
+        user: { email: 'Admin', id: '1' }, role: 'super_admin',
+        metrics: { totalProjects: 0, totalTasks: 0, criticalTasks: 0, totalCost: 0 },
+        health: { not_started: 0, on_track: 0, behind: 0, critical: 0 },
+        stats: {}, totalRab: 0, totalRap: 0, totalLap: 0,
+        topTasks: [], activity: [],
+        evmTrend: { labels: [], spi: [], cpi: [], current_spi: null, current_cpi: null, spi_valid: false, spi_reason: 'no_project', cpi_valid: false, cpi_reason: 'no_project', ac_ratio: 0, pv_ratio: 0, data_quality: 'incomplete', is_estimated: false, source: 'snapshots', contradiction: null },
+        projects: []
+      });
+      setLoading(false);
+      return;
+    }
+
+    const url = isProjectMode 
       ? `/api/dashboard?projectId=${projectId}` 
-      : '/api/dashboard'; // Portfolio mengambil semua proyek
+      : '/api/dashboard';
 
     fetch(url)
       .then((res) => res.json())
@@ -40,8 +55,8 @@ export function DashboardClient({ projectId }: Props) {
         console.error('Failed to load dashboard:', err);
         setLoading(false);
       });
-  }, [projectId, viewMode]); // Tambahkan viewMode agar fetch ulang saat toggle diklik
-  
+  }, [projectId, viewMode]); 
+    
   if (loading) {
     return (
       <div className="flex h-96 w-full items-center justify-center gap-2 text-muted-foreground">

@@ -18,6 +18,9 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const projectId = searchParams.get('projectId');
 
+    // LOG DEBUG: Cek di terminal Vercel apakah projectId masuk
+    console.log('[API Dashboard] projectId received:', projectId);
+
     const admin = createAdminClient();
 
     // 2. FILTER QUERY BERDASARKAN projectId (ditambahkan)
@@ -29,7 +32,13 @@ export async function GET(request: Request) {
     }
     // Jika tidak ada projectId (Portfolio View), ambil semua proyek
 
-    const { data: projList } = await query;
+    const { data: projList, error: projError } = await query;
+
+    // LOG DEBUG: Cek jumlah proyek yang ditarik dari database
+    console.log('[API Dashboard] Projects found:', projList?.length || 0);
+
+    if (projError) throw projError;
+
     const projectIds = (projList || []).map((p: any) => p.id);
 
     // 3. Jalankan semua query secara paralel
