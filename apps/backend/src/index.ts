@@ -7,6 +7,7 @@ interface Env {
   SUPABASE_ANON_KEY: string;
   SENTRY_DSN: string;
   CF_VERSION_METADATA: { id: string };
+  PROMANAGE_CACHE: KVNamespace; // Binding KV ditambahkan di sini
 }
 
 export default Sentry.withSentry(
@@ -26,22 +27,59 @@ export default Sentry.withSentry(
       }
 
       try {
-        // Inisialisasi Supabase Client (Edge Compatible)
+        const url = new URL(request.url);
         const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
 
-        const url = new URL(request.url);
-        
-        // Contoh Endpoint API Gateway
-        if (url.pathname === "/api/health") {
-          const { data, error } = await supabase.from('projects').select('count', { count: 'exact', head: true });
+        // ============================================================
+        // ENDPOINT: GET /api/master/ahsp (DENGAN CACHING)
+        // ============================================================
+        if (url.pathname === "/api/master/ahsp" && request.method === "GET") {
+          const cacheKey = "master_ahsp_all";
           
+          // 1. Coba ambil dari KV Cache
+          let cachedData = await env.PROMANAGE_CACHE.get(cacheKey, { type: "json" });
+          
+          if (cachedData) {
+            return new Response(JSON.stringify(cachedData), {
+              status: 200,
+              headers: { 
+                ...corsHeaders, 
+                "Content-Type": "application/json",
+                "X-Cache-Status": "HIT" // Debug header
+              },
+            });
+          }
+
+          // 2. Jika tidak ada (Cache Miss), ambil dari Supabase
+          const { data, error } = await supabase
+            .from('master_ahsp')
+            .select('*')
+            .eq('is_master', true);
+
           if (error) throw error;
 
-          return new Response(JSON.stringify({ 
-            status: "ok", 
-            message: "API Gateway is running!", 
-            project_count: data 
-          }), {
+          // 3. Simpan ke KV (TTL 1 Jam)
+          ctx.waitUntil(
+            env.PROMANAGE_CACHE.put(cacheKey, JSON.stringify(data), {
+              expirationTtl: 3600, 
+            })
+          );
+
+          return new Response(JSON.stringify(data), {
+            status: 200,
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "X-Cache-Status": "MISS" // Debug header
+            },
+          });
+        }
+
+        // ============================================================
+        // ENDPOINT: GET /api/health
+        // ============================================================
+        if (url.pathname === "/api/health") {
+          return new Response(JSON.stringify({ status: "ok", message: "Gateway is healthy" }), {
             status: 200,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
@@ -54,7 +92,6 @@ export default Sentry.withSentry(
         });
 
       } catch (error) {
-        // Sentry akan menangkap error ini secara otomatis
         Sentry.captureException(error);
         return new Response(JSON.stringify({ error: "Internal Server Error" }), { 
           status: 500, 
