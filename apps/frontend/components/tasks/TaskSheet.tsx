@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -255,8 +255,8 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const isCrit = task.is_critical && !isSum;
         return (
           <div className={cn('flex items-center gap-1.5', isSum && 'font-semibold', isCrit && 'text-red-700')} style={{ paddingLeft: `${indent}px` }} title={task.name}>
-            {isSum && <span>ðŸ“</span>}
-            {isMS && <span>ðŸ’Ž</span>}
+            
+            
             <div className="flex-1 min-w-0">
               <EditableTextCell
                 taskId={task.id}
