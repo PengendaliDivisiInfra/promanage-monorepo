@@ -80,3 +80,84 @@ ext/dynamic.
 - [x] **Dynamic Imports**: GanttChart & EVMClient sudah di-wrap dengan `next/dynamic` (ssr: false) -> Vercel Build SUCCESS.
 - [ ] **Automated RLS Test**: Playwright test script sudah dibuat di `tests/rls.spec.ts` (Menunggu konfigurasi akun dummy).
 - [ ] **GitHub Actions**: Belum disetup.
+
+
+# HANDOFF - ProManage (Monorepo Architecture)
+
+**Last updated: 2026-10-24 (Session 44 - EVM Refactor, KV Cache HSD, & RLS Test Setup)**
+
+## ARSITEKTUR BARU (DECOUPLED)
+- **Frontend & UI**: Vercel (`promanage-frontend.vercel.app`)
+- **Backend API Gateway**: Cloudflare Workers (`promanage-api-gateway.engineringf.workers.dev`)
+- **Database & Auth**: Supabase Tokyo (`rqthayjldcajucennjyt`)
+- **Caching Layer**: Cloudflare KV (`PROMANAGE_CACHE`) untuk data statis (AHSP/HSD)
+- **Error Tracking**: Sentry (Terpisah: FE & BE)
+
+## STATUS PRODUCTION
+| Item | Value |
+|------|-------|
+| Frontend | ✅ Vercel (Ready) |
+| Backend API | ✅ Cloudflare Worker (Live) |
+| Dashboard Toggle | ✅ FIXED (Server-side cookie + Inline State) |
+| EVM Chart | ✅ REAL DATA & CAPPED (Max Y-Axis: 1.5) |
+| TypeScript Build | ✅ STRICT (ignoreBuildErrors: false) |
+| Sentry | ✅ ACTIVE (Fail-safe DSN) |
+| **KV Caching** | ✅ **ACTIVE (master_ahsp & master_hsd)** |
+
+## ATURAN DEPLOY (MONOREPO)
+
+### Deploy Frontend (Vercel)
+```powershell
+cd D:\Projects\promanage-monorepo
+git add .
+git commit -m "feat: deskripsi perubahan"
+git push origin main
+
+cd D:\Projects\promanage-monorepo\apps\backend
+npx wrangler deploy
+
+CATATAN PENTING DEVELOPER (JANGAN DIUBAH SEMBARANGAN)
+KV Cache Invalidation: Jika ada perubahan data di tabel master (AHSP/HSD), cache KV harus dihapus manual agar data baru muncul.
+
+powershell
+wrangler kv key delete "master_ahsp_all" --binding=PROMANAGE_CACHE --remote
+wrangler kv key delete "master_hsd_all" --binding=PROMANAGE_CACHE --remote
+Supabase Custom Fetch: Selalu gunakan custom fetch saat inisialisasi supabase-js di Cloudflare Workers untuk menghindari error parameter cache.
+
+EVM CPI Sanity Check (FINAL REFACTOR): Di apps/frontend/src/app/actions/evm.ts & dashboard.ts, terdapat validasi isAcValid (Batas minimum AC = 1% dari total RAP/BAC). Ini mencegah error Division by Zero (CPI 3051) saat proyek baru berjalan dan AC belum terisi penuh. Jangan hapus logika ini.
+
+Dynamic Imports: Gantt & EVM menggunakan Client Components. Jangan gunakan next/dynamic dengan ssr: false di dalam file page.tsx (Server Component) karena akan merusak build Vercel. Lakukan dynamic import di dalam file *-Client.tsx atau *-Shell.tsx.
+
+ROADMAP & BACKLOG (Pekerjaan Selanjutnya)
+🎯 Sprint 1: Penyelesaian UI & Fitur Analitik
+Implementasi Grafik Kurva S (S-Curve):
+
+Saat ini di EVMClient.tsx masih berupa placeholder (kotak kosong).
+
+Tugas: Buat fungsi query di dashboard.ts untuk menarik data deret waktu (month_key, planned_pct, actual_pct) dari tabel evm_snapshots atau daily_progress, lalu render menggunakan Chart.js (Line Chart).
+
+Sinkronisasi Status Kesehatan Proyek:
+
+Saat ini donat "Kesehatan Proyek" di dashboard menghitung persentase jumlah task (Not Started, On Track, dll).
+
+Tugas: Sesuaikan logikanya agar memprioritaskan nilai SPI/CPI proyek secara keseluruhan (sesuai standar PMI) agar tidak kontradiktif dengan grafik EVM.
+
+🛡️ Sprint 2: Keamanan (Security)
+Penyelesaian Automated Test RLS (Playwright):
+
+Infrastruktur Playwright sudah terinstall di apps/frontend/tests/rls.spec.ts.
+
+Tugas: Buat 2 akun dummy di Supabase Auth, lalu masukkan email/password-nya ke dalam file test. Jalankan pnpm --filter frontend test:rls.
+
+MFA (Multi-Factor Authentication): Setup di Google Workspace / Supabase.
+
+Cloudflare WAF: Tuning rules OWASP.
+
+⚙️ Sprint 3: CI/CD & Otomatisasi
+GitHub Actions (Migrasi Database):
+
+Folder supabase/migrations sudah siap.
+
+Tugas: Buat file .github/workflows/supabase-migrations.yml agar setiap git push ke folder migrasi, database production otomatis ter-update (mencegah schema drift).
+
+Automated Backup: Setup cron job untuk backup database harian.
