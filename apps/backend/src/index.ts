@@ -7,7 +7,7 @@ interface Env {
   SUPABASE_ANON_KEY: string;
   SENTRY_DSN: string;
   CF_VERSION_METADATA: { id: string };
-  PROMANAGE_CACHE: KVNamespace; // Binding KV ditambahkan di sini
+  PROMANAGE_CACHE: KVNamespace;
 }
 
 export default Sentry.withSentry(
@@ -36,6 +36,48 @@ export default Sentry.withSentry(
         if (url.pathname === "/api/master/ahsp" && request.method === "GET") {
           const cacheKey = "master_ahsp_all";
           
+          let cachedData = await env.PROMANAGE_CACHE.get(cacheKey, { type: "json" });
+          
+          if (cachedData) {
+            return new Response(JSON.stringify(cachedData), {
+              status: 200,
+              headers: { 
+                ...corsHeaders, 
+                "Content-Type": "application/json",
+                "X-Cache-Status": "HIT"
+              },
+            });
+          }
+
+          const { data, error } = await supabase
+            .from('master_ahsp')
+            .select('*')
+            .eq('is_master', true);
+
+          if (error) throw error;
+
+          ctx.waitUntil(
+            env.PROMANAGE_CACHE.put(cacheKey, JSON.stringify(data), {
+              expirationTtl: 3600, 
+            })
+          );
+
+          return new Response(JSON.stringify(data), {
+            status: 200,
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "X-Cache-Status": "MISS"
+            },
+          });
+        }
+
+        // ============================================================
+        // ENDPOINT: GET /api/master/hsd (DENGAN CACHING) -- BARU
+        // ============================================================
+        if (url.pathname === "/api/master/hsd" && request.method === "GET") {
+          const cacheKey = "master_hsd_all";
+          
           // 1. Coba ambil dari KV Cache
           let cachedData = await env.PROMANAGE_CACHE.get(cacheKey, { type: "json" });
           
@@ -45,16 +87,16 @@ export default Sentry.withSentry(
               headers: { 
                 ...corsHeaders, 
                 "Content-Type": "application/json",
-                "X-Cache-Status": "HIT" // Debug header
+                "X-Cache-Status": "HIT"
               },
             });
           }
 
           // 2. Jika tidak ada (Cache Miss), ambil dari Supabase
+          // (Sesuaikan filter .eq jika HSD butuh filter khusus, misal .eq('is_active', true))
           const { data, error } = await supabase
-            .from('master_ahsp')
-            .select('*')
-            .eq('is_master', true);
+            .from('master_hsd')
+            .select('*'); 
 
           if (error) throw error;
 
@@ -70,7 +112,7 @@ export default Sentry.withSentry(
             headers: { 
               ...corsHeaders, 
               "Content-Type": "application/json",
-              "X-Cache-Status": "MISS" // Debug header
+              "X-Cache-Status": "MISS"
             },
           });
         }
