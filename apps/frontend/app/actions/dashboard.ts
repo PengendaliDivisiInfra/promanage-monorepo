@@ -264,7 +264,12 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
       const cpi = snaps.map((s: any) => {
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
-        return ac > 0 ? Number((ev / ac).toFixed(3)) : null;
+        
+        // 🚨 SANITY CHECK: Cegah CPI melonjak menjadi ribuan
+        // Jika AC sangat kecil (di bawah 20% EV), anggap belum valid (return null)
+        if (ac === 0 || ac < (ev * 0.2)) return null; 
+        
+        return Number((ev / ac).toFixed(3));
       });
 
       // Ambil nilai terbaru (index terakhir)
