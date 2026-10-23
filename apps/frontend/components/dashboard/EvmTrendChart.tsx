@@ -24,21 +24,6 @@ interface EvmTrendChartProps {
   data: EvmTrendData;
 }
 
-// Tight Y-range: hanya sedikit padding di atas/bawah data valid
-function computeTightRange(series: (number | null)[][]): { min: number; max: number } {
-  const valid: number[] = [];
-  series.forEach((arr) => arr.forEach((v) => { if (v !== null && !isNaN(v)) valid.push(v); }));
-  if (valid.length === 0) return { min: 0.8, max: 1.2 };
-  const lo = Math.min(...valid);
-  const hi = Math.max(...valid);
-  // Padding 5% dari rentang, minimum 0.02
-  const pad = Math.max(0.02, (hi - lo) * 0.05);
-  return {
-    min: Math.max(0, Math.round((lo - pad) * 100) / 100),
-    max: Math.round((hi + pad) * 100) / 100,
-  };
-}
-
 // Plugin: label nilai tepat di sebelah titik terakhir setiap garis
 const lastValueLabelPlugin = {
   id: 'lastValueLabel',
@@ -114,8 +99,6 @@ export function EvmTrendChart({ data }: EvmTrendChartProps) {
     });
   }
 
-  const yRange = computeTightRange([data?.spi || [], data?.cpi || []]);
-
   const chartData: ChartData<'line'> = {
     labels: data.labels,
     datasets,
@@ -146,12 +129,13 @@ export function EvmTrendChart({ data }: EvmTrendChartProps) {
     },
     scales: {
       y: {
-        min: yRange.min,
-        max: yRange.max,
+        // 🚨 PERBAIKAN: Capping Skala Y-Axis Standar PMI
+        min: 0, 
+        max: 1.5, 
         ticks: {
           font: { size: 10 },
           callback: (v) => Number(v).toFixed(2),
-          maxTicksLimit: 6,
+          stepSize: 0.25,
         },
         grid: { color: 'rgba(0,0,0,0.05)' },
       },

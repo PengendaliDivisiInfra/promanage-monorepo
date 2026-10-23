@@ -6,8 +6,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface EVMMetrics {
   bac: number; pv: number; ev: number; ac: number;
+  sv: number; cv: number; // Baru: Schedule & Cost Variance
   spi: number; cpi: number; eac: number; vac: number;
-  status: 'On Track' | 'Behind Schedule' | 'Ahead of Schedule' | 'Over Budget' | 'Under Budget' | 'No Data';
+  status: 'On Track' | 'Behind Schedule' | 'Ahead of Schedule' | 'Over Budget' | 'Under Budget' | 'No Data' | 'Critical Delay';
+  cpi_valid: boolean; // Flag untuk UI
 }
 
 export async function getCurrentUserEVMMetrics() {
@@ -29,7 +31,14 @@ export async function getCurrentUserEVMMetrics() {
 export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { bac: 0, pv: 0, ev: 0, ac: 0, spi: 0, cpi: 0, eac: 0, vac: 0, status: 'No Data' };
+  
+  const emptyResult: EVMMetrics = { 
+    bac: 0, pv: 0, ev: 0, ac: 0, sv: 0, cv: 0, 
+    spi: 0, cpi: 0, eac: 0, vac: 0, 
+    status: 'No Data', cpi_valid: false 
+  };
+
+  if (!user) return emptyResult;
 
   const adminClient = createAdminClient();
   const { data: tasks, error } = await (adminClient.from('tasks') as any)
@@ -37,7 +46,7 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
     .eq('project_id', projectId);
 
   if (error || !tasks || tasks.length === 0) {
-    return { bac: 0, pv: 0, ev: 0, ac: 0, spi: 0, cpi: 0, eac: 0, vac: 0, status: 'No Data' };
+    return emptyResult;
   }
 
   const bac = tasks.reduce((sum: number, t: any) => sum + (t.cost || 0), 0);
@@ -58,24 +67,36 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
     }
   });
 
-  const spi = pv > 0 ? ev / pv : 1;
-  const cpi = ac > 0 ? ev / ac : 1;
+  // 1. Perhitungan Nominal Variance (Standar Direktorat)
+  const sv = ev - pv;
+  const cv = ev - ac;
+
+  // 2. Sanity Check untuk AC (Mencegah CPI 3051)
+  // Jika AC sangat kecil dibanding EV (misal < 20%), anggap data cost belum lengkap
+  const isAcValid = ac > (ev * 0.2);
+  const cpi = isAcValid && ac > 0 ? ev / ac : 1; // Default netral jika invalid
+  const spi = pv > 0 ? ev / pv : 1; 
+
   const eac = cpi > 0 ? bac / cpi : bac;
   const vac = bac - eac;
 
+  // 3. Logika Status Kesehatan (PMI Standard)
   let status: EVMMetrics['status'] = 'On Track';
-  if (spi < 0.95) status = 'Behind Schedule';
+  if (spi < 0.85) status = 'Critical Delay';
+  else if (spi < 0.95) status = 'Behind Schedule';
   else if (spi > 1.05) status = 'Ahead of Schedule';
-  if (cpi < 0.95) status = 'Over Budget';
-  else if (cpi > 1.05) status = 'Under Budget';
+  
+  if (isAcValid) {
+    if (cpi < 0.95) status = 'Over Budget';
+    else if (cpi > 1.05) status = 'Under Budget';
+  }
 
-  return { bac, pv, ev, ac, spi, cpi, eac, vac, status };
+  return { bac, pv, ev, ac, sv, cv, spi, cpi, eac, vac, status, cpi_valid: isAcValid };
 }
+
 // ============================================================
 // Session 40B -- Executive Forecasting (Format 5)
-// Wrapper ke buildExecutiveForecastData (lib/ipmr)
 // ============================================================
-
 export async function getExecutiveForecasting(projectId: string) {
   const { buildExecutiveForecastData } = await import('@/lib/ipmr/build-executive-forecast');
   return buildExecutiveForecastData(projectId);
