@@ -6,10 +6,10 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface EVMMetrics {
   bac: number; pv: number; ev: number; ac: number;
-  sv: number; cv: number; // Baru: Schedule & Cost Variance
+  sv: number; cv: number; // Schedule & Cost Variance
   spi: number; cpi: number; eac: number; vac: number;
   status: 'On Track' | 'Behind Schedule' | 'Ahead of Schedule' | 'Over Budget' | 'Under Budget' | 'No Data' | 'Critical Delay';
-  cpi_valid: boolean; // Flag untuk UI
+  cpi_valid: boolean; // Flag untuk UI (menentukan N/A atau Angka)
 }
 
 export async function getCurrentUserEVMMetrics() {
@@ -67,25 +67,28 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
     }
   });
 
-  // 1. Perhitungan Nominal Variance (Standar Direktorat)
+  // 1. Perhitungan Nominal Variance
   const sv = ev - pv;
   const cv = ev - ac;
 
-  // 2. Sanity Check untuk AC (Mencegah CPI 3051)
-  // Jika AC sangat kecil dibanding EV (misal < 20%), anggap data cost belum lengkap
-  const isAcValid = ac > (ev * 0.2);
-  const cpi = isAcValid && ac > 0 ? ev / ac : 1; // Default netral jika invalid
+  // 2. FINAL REFACTOR: Batas Minimum AC adalah 1% dari BAC (RAP)
+  const minimumAcThreshold = bac * 0.01;
+  const isAcValid = ac >= minimumAcThreshold && ac > 0;
+  
+  // 3. Pencegahan Division by Zero
+  const cpi = isAcValid ? ev / ac : 1; // Set 1.0 (netral) jika belum valid
   const spi = pv > 0 ? ev / pv : 1; 
 
   const eac = cpi > 0 ? bac / cpi : bac;
   const vac = bac - eac;
 
-  // 3. Logika Status Kesehatan (PMI Standard)
+  // 4. Logika Status Kesehatan (PMI Standard)
   let status: EVMMetrics['status'] = 'On Track';
   if (spi < 0.85) status = 'Critical Delay';
   else if (spi < 0.95) status = 'Behind Schedule';
   else if (spi > 1.05) status = 'Ahead of Schedule';
   
+  // Override status budget HANYA jika data AC sudah valid
   if (isAcValid) {
     if (cpi < 0.95) status = 'Over Budget';
     else if (cpi > 1.05) status = 'Under Budget';

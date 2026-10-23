@@ -239,6 +239,13 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
 
   try {
     const admin = createAdminClient();
+
+    // 🚨 FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
+    const { data: tasks } = await (admin.from('tasks') as any)
+      .select('cost')
+      .in('project_id', projectIds);
+    const totalBac = (tasks || []).reduce((sum: number, t: any) => sum + (Number(t.cost) || 0), 0);
+    const minAcThreshold = totalBac * 0.01;
     
     // Query data asli dari tabel evm_snapshots
     const { data: snaps } = await (admin.from('evm_snapshots') as any)
@@ -265,9 +272,9 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
         
-        // 🚨 SANITY CHECK: Cegah CPI melonjak menjadi ribuan
-        // Jika AC sangat kecil (di bawah 20% EV), anggap belum valid (return null)
-        if (ac === 0 || ac < (ev * 0.2)) return null; 
+        // 🚨 FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
+        // Jika AC == 0 atau AC masih di bawah batas minimum (misal Rp 90.000 vs Rp 6.4 Miliar)
+        if (ac === 0 || ac < minAcThreshold) return null; 
         
         return Number((ev / ac).toFixed(3));
       });
