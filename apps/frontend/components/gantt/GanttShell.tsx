@@ -2,7 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import { getTasksByProjectAction } from '@/app/actions/tasks';
-import { GanttChart } from './GanttChart';
+import dynamic from 'next/dynamic';
+
+// DYNAMIC IMPORT untuk GanttChart
+const GanttChart = dynamic(() => import('./GanttChart').then((mod) => mod.GanttChart), {
+  ssr: false,
+  loading: () => (
+    <div className="h-96 flex items-center justify-center border rounded-lg bg-muted/20 text-sm animate-pulse">
+      Menyiapkan visualisasi jadwal...
+    </div>
+  ),
+});
 
 interface Props {
   projectId: string;

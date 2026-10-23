@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:rls": "playwright test tests/rls.spec.ts"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-rc.0",

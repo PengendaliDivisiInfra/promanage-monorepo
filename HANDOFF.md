@@ -72,3 +72,11 @@ ext/dynamic.
 ### 4. Keandalan Sistem & Monitoring
 - [x] **Aktivasi Sentry**: Fail-safe DSN terpasang, FE & BE tracking berjalan.
 - [ ] **Migrasi DB (CI/CD)**: Folder supabase/migrations siap, **GitHub Actions belum disetup**.
+
+**Last updated: 2026-10-23 (Session 44 - KV Cache HSD & Frontend Optimization)**
+
+## PROGRESS UPDATE (Session 44)
+- [x] **KV Caching HSD**: Endpoint `/api/master/hsd` berhasil di-deploy dengan Cloudflare KV Cache.
+- [x] **Dynamic Imports**: GanttChart & EVMClient sudah di-wrap dengan `next/dynamic` (ssr: false) -> Vercel Build SUCCESS.
+- [ ] **Automated RLS Test**: Playwright test script sudah dibuat di `tests/rls.spec.ts` (Menunggu konfigurasi akun dummy).
+- [ ] **GitHub Actions**: Belum disetup.

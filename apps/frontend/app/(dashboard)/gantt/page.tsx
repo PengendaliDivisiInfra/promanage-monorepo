@@ -1,6 +1,16 @@
 import { getCurrentProject } from '@/lib/supabase/project';
 import { PageHeader } from '@/components/shared/page-header';
-import GanttShell from '@/components/gantt/GanttShell';
+import dynamic from 'next/dynamic';
+
+// DYNAMIC IMPORT: Memuat GanttShell hanya di client-side
+const GanttShell = dynamic(() => import('@/components/gantt/GanttShell'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-96 flex items-center justify-center border rounded-lg bg-muted/20 text-sm animate-pulse">
+      Memuat Gantt Chart...
+    </div>
+  ),
+});
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
