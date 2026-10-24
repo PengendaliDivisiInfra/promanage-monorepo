@@ -1,0 +1,40 @@
+name: ProManage Database Backup
+
+on:
+  schedule:
+    # Berjalan setiap hari jam 18:00 UTC (01:00 AM WIB)
+    - cron: '0 18 * * *'
+  workflow_dispatch: # Memungkinkan Anda menjalankan backup secara manual lewat tombol
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL Client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Create Backup Directory
+        run: mkdir -p backups
+
+      - name: Run pg_dump
+        env:
+          # Mengambil password dari GitHub Secrets (bukan hardcode)
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+          FILENAME="cloud_backup_${TIMESTAMP}.dump"
+          echo "Memulai backup ke $FILENAME..."
+          pg_dump --dbname="$DB_URL" --format=custom --no-owner --no-privileges --file="backups/$FILENAME"
+          echo "Backup selesai."
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: backups/
+          retention-days: 7 # File backup disimpan di GitHub selama 7 hari
