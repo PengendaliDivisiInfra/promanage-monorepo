@@ -6,7 +6,6 @@ import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExportButton } from '@/components/shared/ExportButton';
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target, AlertTriangle } from 'lucide-react';
-import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { ssr: false });

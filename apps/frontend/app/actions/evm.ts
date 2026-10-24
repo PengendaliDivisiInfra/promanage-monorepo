@@ -104,3 +104,20 @@ export async function getExecutiveForecasting(projectId: string) {
   const { buildExecutiveForecastData } = await import('@/lib/ipmr/build-executive-forecast');
   return buildExecutiveForecastData(projectId);
 }
+export async function getProjectSCurveData(projectId: string) {
+  const adminClient = createAdminClient();
+  const { data: snaps } = await adminClient
+    .from('evm_snapshots')
+    .select('month_key, ev, pv, bac')
+    .eq('project_id', projectId)
+    .order('month_key', { ascending: true })
+    .limit(24);
+
+  if (!snaps || snaps.length === 0) return [];
+
+  return snaps.map((s: any) => ({
+    month: s.month_key,
+    plannedPct: s.bac > 0 ? Number(((Number(s.pv) / Number(s.bac)) * 100).toFixed(2)) : 0,
+    actualPct: s.bac > 0 ? Number(((Number(s.ev) / Number(s.bac)) * 100).toFixed(2)) : 0,
+  }));
+}
