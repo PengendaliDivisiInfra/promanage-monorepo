@@ -118,6 +118,8 @@ export async function getExecutiveForecasting(projectId: string) {
 }
 export async function getProjectSCurveData(projectId: string) {
   const adminClient = createAdminClient();
+  
+  // 1. Coba ambil dari snapshot (data historis yang sudah di-freeze)
   const { data: snaps } = await adminClient
     .from('evm_snapshots')
     .select('month_key, ev, pv, bac')
@@ -125,11 +127,86 @@ export async function getProjectSCurveData(projectId: string) {
     .order('month_key', { ascending: true })
     .limit(24);
 
-  if (!snaps || snaps.length === 0) return [];
+  if (snaps && snaps.length > 0) {
+    return snaps.map((s: any) => ({
+      month: s.month_key,
+      plannedPct: s.bac > 0 ? Number(((Number(s.pv) / Number(s.bac)) * 100).toFixed(2)) : 0,
+      actualPct: s.bac > 0 ? Number(((Number(s.ev) / Number(s.bac)) * 100).toFixed(2)) : 0,
+    }));
+  }
 
-  return snaps.map((s: any) => ({
-    month: s.month_key,
-    plannedPct: s.bac > 0 ? Number(((Number(s.pv) / Number(s.bac)) * 100).toFixed(2)) : 0,
-    actualPct: s.bac > 0 ? Number(((Number(s.ev) / Number(s.bac)) * 100).toFixed(2)) : 0,
-  }));
+  // 2. Fallback: Jika snapshot kosong, hitung dinamis dari tabel tasks
+  try {
+    const { data: tasks } = await adminClient
+      .from('tasks')
+      .select('start_date, finish_date, progress_pct')
+      .eq('project_id', projectId)
+      .not('start_date', 'is', null)
+      .not('finish_date', 'is', null);
+
+    if (!tasks || tasks.length === 0) return [];
+
+    // Cari tanggal paling awal dan paling akhir
+    let minDate = new Date(tasks[0].start_date);
+    let maxDate = new Date(tasks[0].finish_date);
+    tasks.forEach((t: any) => {
+      const s = new Date(t.start_date);
+      const f = new Date(t.finish_date);
+      if (s < minDate) minDate = s;
+      if (f > maxDate) maxDate = f;
+    });
+
+    const months: string[] = [];
+    const current = new Date(minDate.getFullYear(), minDate.getMonth(), 1);
+    const end = new Date(maxDate.getFullYear(), maxDate.getMonth(), 1);
+    
+    while (current <= end) {
+      const yyyy = current.getFullYear();
+      const mm = String(current.getMonth() + 1).padStart(2, '0');
+      months.push(yyyy + '-' + mm);
+      current.setMonth(current.getMonth() + 1);
+    }
+
+    // Hitung estimasi Planned & Actual per bulan
+    const totalTasks = tasks.length;
+    let result = months.map(m => ({ month: m, planned: 0, actual: 0 }));
+
+    tasks.forEach((t: any) => {
+      const startM = t.start_date.substring(0, 7);
+      const finishM = t.finish_date.substring(0, 7);
+      const prog = Number(t.progress_pct) || 0;
+
+      result = result.map(r => {
+        let isPlanned = false;
+        if (r.month >= startM && r.month <= finishM) isPlanned = true;
+        
+        // Asumsi distribusi linear untuk actual sederhana
+        let isActual = false;
+        if (prog > 0 && r.month >= startM && r.month <= finishM) isActual = true;
+
+        return {
+          month: r.month,
+          planned: r.planned + (isPlanned ? (100 / totalTasks) : 0),
+          actual: r.actual + (isActual ? ((100 / totalTasks) * (prog / 100)) : 0)
+        };
+      });
+    });
+
+    // Akumulasi (Cumulative)
+    let cumPlanned = 0;
+    let cumActual = 0;
+    return result.map(r => {
+      cumPlanned += r.planned;
+      cumActual += r.actual;
+      return {
+        month: r.month,
+        plannedPct: Math.min(100, Number(cumPlanned.toFixed(2))),
+        actualPct: Math.min(100, Number(cumActual.toFixed(2)))
+      };
+    });
+
+  } catch (err) {
+    console.error('[getProjectSCurveData Fallback Error]', err);
+    return [];
+  }
 }
