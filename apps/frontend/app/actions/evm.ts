@@ -12,7 +12,7 @@ export interface EVMMetrics {
   cpi_valid: boolean; // Flag untuk UI (menentukan N/A atau Angka)
 }
 
-export async function getCurrentUserEVMMetrics() {
+export async function getCurrentUserEVMMetrics(targetProjectId?: string) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
@@ -21,11 +21,22 @@ export async function getCurrentUserEVMMetrics() {
   const { data: profile } = await (adminClient.from('profiles') as any).select('org_id').eq('id', user.id).single();
   if (!profile?.org_id) return null;
 
-  const project = await getCurrentProject();
-  if (!project) return null;
+  let projectId: string;
+  let projectName = '';
 
-  const metrics = await getEVMMetrics(project.id);
-  return { ...metrics, projectName: project.name };
+  if (!targetProjectId) {
+    const project = await getCurrentProject();
+    if (!project) return null;
+    projectId = project.id;
+    projectName = project.name;
+  } else {
+    projectId = targetProjectId; // Disini dipastikan string
+    const { data: proj } = await (adminClient.from('projects') as any).select('name').eq('id', projectId).single();
+    projectName = proj?.name || 'Unknown Project';
+  }
+
+  const metrics = await getEVMMetrics(projectId);
+  return { ...metrics, projectName };
 }
 
 export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
