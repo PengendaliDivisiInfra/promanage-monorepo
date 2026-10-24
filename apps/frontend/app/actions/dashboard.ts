@@ -240,7 +240,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
   try {
     const admin = createAdminClient();
 
-    // 🚨 FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
+    // Ã°Å¸Å¡Â¨ FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
     const { data: tasks } = await (admin.from('tasks') as any)
       .select('cost')
       .in('project_id', projectIds);
@@ -272,7 +272,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
         
-        // 🚨 FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
+        // Ã°Å¸Å¡Â¨ FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
         // Jika AC == 0 atau AC masih di bawah batas minimum (misal Rp 90.000 vs Rp 6.4 Miliar)
         if (ac === 0 || ac < minAcThreshold) return null; 
         

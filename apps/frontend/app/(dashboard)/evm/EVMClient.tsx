@@ -5,14 +5,11 @@ import { getCurrentUserEVMMetrics, getProjectSCurveData } from '@/app/actions/ev
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExportButton } from '@/components/shared/ExportButton';
-<<<<<<< HEAD
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target, AlertTriangle } from 'lucide-react';
-=======
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
 const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { ssr: false });
->>>>>>> 6d6759c (feat(evm): implement S-Curve line chart using chart.js)
 
 interface Props {
   projectId: string;
@@ -82,7 +79,6 @@ export default function EVMClient({ projectId }: Props) {
         <MetricCard label="Actual Cost (AC)" value={formatCurrency(metrics.ac)} icon={TrendingDown} />
       </div>
 
-<<<<<<< HEAD
       {/* BARIS 2: Indeks & Variance */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard 
@@ -102,7 +98,6 @@ export default function EVMClient({ projectId }: Props) {
       </div>
 
       {/* BARIS 3: Status & EAC */}
-=======
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium">S-Curve Progress (%)</CardTitle>
@@ -112,7 +107,6 @@ export default function EVMClient({ projectId }: Props) {
         </CardContent>
       </Card>
 
->>>>>>> 6d6759c (feat(evm): implement S-Curve line chart using chart.js)
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="EAC" value={formatCurrency(metrics.eac)} icon={DollarSign} />
         <MetricCard label="Status Proyek" value={metrics.status} icon={Target} tone={metrics.status === 'On Track' ? 'emerald' : metrics.status === 'Critical Delay' ? 'red' : 'amber'} />
