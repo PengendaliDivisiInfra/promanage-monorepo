@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 
 /**
- * Session 40AA — Supabase admin client
+ * Session 40AA â€” Supabase admin client
  *
  * Priority chain (anti-crash during migration):
- *   1. SUPABASE_SECRET_KEY       (new format, sb_secret_* — recommended)
- *   2. SUPABASE_SERVICE_ROLE_KEY (legacy JWT — fallback, deprecated late 2026)
+ *   1. SUPABASE_SECRET_KEY       (new format, sb_secret_* â€” recommended)
+ *   2. SUPABASE_SERVICE_ROLE_KEY (legacy JWT â€” fallback, deprecated late 2026)
  *
  * Rollback = hapus SUPABASE_SECRET_KEY dari env, fallback otomatis aktif.
  */
@@ -33,5 +33,8 @@ export function createAdminClient() {
       autoRefreshToken: false,
       persistSession: false,
     },
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' })
+    }
   });
 }
