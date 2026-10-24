@@ -17,30 +17,31 @@ interface Props {
 }
 
 export default function EVMClient({ projectId, initialMetrics, initialSCurve }: Props) {
-  const [metrics, setMetrics] = useState<any>(null);
-  const [sCurve, setSCurve] = useState<{ month: string, plannedPct: number, actualPct: number }[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [metrics, setMetrics] = useState<any>(initialMetrics || null);
+  const [sCurve, setSCurve] = useState<any[]>(initialSCurve || []);
+  const [loading, setLoading] = useState(!initialMetrics);
 
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const [result, curve] = await Promise.all([
-          getCurrentUserEVMMetrics(projectId),
-          getProjectSCurveData(projectId)
-        ]);
-        if (!cancelled) {
-          setMetrics(result);
-          setSCurve(curve);
-        }
-      } catch (err) {
-        console.error('[EVMClient]', err);
-      } finally {
-        if (!cancelled) setLoading(false);
+  if (initialMetrics) return;
+  let cancelled = false;
+  (async () => {
+    try {
+      const [result, curve] = await Promise.all([
+        getCurrentUserEVMMetrics(projectId),
+        getProjectSCurveData(projectId)
+      ]);
+      if (!cancelled) {
+        setMetrics(result);
+        setSCurve(curve);
       }
-    })();
-    return () => { cancelled = true; };
-  }, [projectId]);
+    } catch (err) {
+      console.error('[EVMClient]', err);
+    } finally {
+      if (!cancelled) setLoading(false);
+    }
+  })();
+  return () => { cancelled = true; };
+}, [projectId, initialMetrics]);
 
   if (loading) return <div className="p-6">Memuat data EVM...</div>;
   if (!metrics) return <div className="p-6">Data tidak ditemukan. Pastikan Anda sudah memiliki proyek.</div>;
