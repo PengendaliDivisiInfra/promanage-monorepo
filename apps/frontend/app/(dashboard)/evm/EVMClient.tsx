@@ -12,9 +12,11 @@ const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { 
 
 interface Props {
   projectId: string;
+  initialMetrics?: any;
+  initialSCurve?: any[];
 }
 
-export default function EVMClient({ projectId }: Props) {
+export default function EVMClient({ projectId, initialMetrics, initialSCurve }: Props) {
   const [metrics, setMetrics] = useState<any>(null);
   const [sCurve, setSCurve] = useState<{ month: string, plannedPct: number, actualPct: number }[]>([]);
   const [loading, setLoading] = useState(true);

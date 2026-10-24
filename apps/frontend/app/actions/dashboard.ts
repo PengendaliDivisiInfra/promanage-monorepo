@@ -1,5 +1,7 @@
 'use server';
 
+import { getEVMMetrics } from './evm';
+
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 
@@ -161,39 +163,25 @@ export async function getProjectHealth(projectIds: string[]): Promise<ProjectHea
   if (!projectIds || projectIds.length === 0) return { not_started: 0, on_track: 0, behind: 0, critical: 0, items: [] };
   const admin = createAdminClient();
 
-  const { data: snaps } = await (admin.from('evm_snapshots') as any)
-    .select('project_id, ev, pv, ac, month_key')
-    .in('project_id', projectIds)
-    .order('month_key', { ascending: false });
-
   const { data: projs } = await (admin.from('projects') as any)
     .select('id, name, start_date, finish_date')
     .in('id', projectIds);
 
   const projMap = new Map((projs || []).map((p: any) => [p.id, p]));
-  const latestSnapshots = new Map();
-  (snaps || []).forEach((s: any) => {
-    if (!latestSnapshots.has(s.project_id)) latestSnapshots.set(s.project_id, s);
-  });
 
   let not_started = 0, on_track = 0, behind = 0, critical = 0;
   const items: ProjectHealthItem[] = [];
 
-  projectIds.forEach((pid) => {
-    const snap = latestSnapshots.get(pid);
+  for (const pid of projectIds) {
     const proj = projMap.get(pid) as any;
     let health: 'not_started' | 'on_track' | 'behind' | 'critical' = 'not_started';
     
-    let spi = 0, cpi = 0;
-    if (snap) {
-      const ev = Number(snap.ev) || 0;
-      const pv = Number(snap.pv) || 0;
-      const ac = Number(snap.ac) || 0;
-      spi = pv > 0 ? ev / pv : 0;
-      cpi = ac > 0 ? ev / ac : 0;
-    }
+    // Gunakan kalkulasi EVM real-time untuk menghindari snapshot 0 (bulan depan)
+    const metrics = await getEVMMetrics(pid);
+    const spi = metrics.spi || 0;
+    const cpi = metrics.cpi || 0;
 
-    if (!snap || spi === 0) {
+    if (!metrics || metrics.bac === 0 || spi === 0) {
       health = 'not_started'; not_started++;
     } else if (spi >= 0.95 && cpi >= 0.95) {
       health = 'on_track'; on_track++;
@@ -207,7 +195,7 @@ export async function getProjectHealth(projectIds: string[]): Promise<ProjectHea
       project_id: pid, name: proj?.name || 'Unknown Project', health,
       progress_pct: Math.round(spi * 100), expected_pct: 100, deadline: proj?.finish_date || null
     });
-  });
+  }
 
   return { not_started, on_track, behind, critical, items };
 }
@@ -273,7 +261,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
   try {
     const admin = createAdminClient();
 
-    // ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â¨ FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
+    // ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
     const { data: tasks } = await (admin.from('tasks') as any)
       .select('cost')
       .in('project_id', projectIds);
@@ -305,7 +293,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
         
-        // ÃƒÂ°Ã…Â¸Ã…Â¡Ã‚Â¨ FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
+        // ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸Ãƒâ€¦Ã‚Â¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
         // Jika AC == 0 atau AC masih di bawah batas minimum (misal Rp 90.000 vs Rp 6.4 Miliar)
         if (ac === 0 || ac < minAcThreshold) return null; 
         
