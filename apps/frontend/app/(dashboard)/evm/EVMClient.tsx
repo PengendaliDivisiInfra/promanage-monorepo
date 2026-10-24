@@ -24,7 +24,7 @@ export default function EVMClient({ projectId }: Props) {
     (async () => {
       try {
         const [result, curve] = await Promise.all([
-          getCurrentUserEVMMetrics(),
+          getCurrentUserEVMMetrics(projectId),
           getProjectSCurveData(projectId)
         ]);
         if (!cancelled) {

@@ -1,7 +1,7 @@
-﻿import { getCurrentProject } from '@/lib/supabase/project';
+import { getCurrentProject } from '@/lib/supabase/project';
 import EVMClient from './EVMClient';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 export const revalidate = 300;
 
 export default async function EVMPage() {
