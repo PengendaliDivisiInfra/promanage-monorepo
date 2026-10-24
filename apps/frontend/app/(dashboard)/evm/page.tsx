@@ -31,7 +31,7 @@ export default async function EVMPage() {
   ]);
 
   return (
-    <EVMClient 
+    <EVMClient key={projectId} 
       projectId={projectId} 
       initialMetrics={{ ...metrics, projectName }} 
       initialSCurve={sCurve} 

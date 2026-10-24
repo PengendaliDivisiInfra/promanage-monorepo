@@ -39,9 +39,6 @@ export async function setCurrentProject(projectId: string) {
     maxAge: 60 * 60 * 24 * 365,
   });
   revalidatePath('/', 'layout');
-
-  // Revalidate layout untuk semua page di dashboard group
-  revalidatePath('/', 'layout');
   return { ok: true };
 }
 
