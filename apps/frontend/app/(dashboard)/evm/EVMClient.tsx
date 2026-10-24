@@ -1,11 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getCurrentUserEVMMetrics } from '@/app/actions/evm';
+import { getCurrentUserEVMMetrics, getProjectSCurveData } from '@/app/actions/evm';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExportButton } from '@/components/shared/ExportButton';
+<<<<<<< HEAD
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target, AlertTriangle } from 'lucide-react';
+=======
+import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target } from 'lucide-react';
+import dynamic from 'next/dynamic';
+
+const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { ssr: false });
+>>>>>>> 6d6759c (feat(evm): implement S-Curve line chart using chart.js)
 
 interface Props {
   projectId: string;
@@ -13,14 +20,21 @@ interface Props {
 
 export default function EVMClient({ projectId }: Props) {
   const [metrics, setMetrics] = useState<any>(null);
+  const [sCurve, setSCurve] = useState<{ month: string, plannedPct: number, actualPct: number }[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const result = await getCurrentUserEVMMetrics();
-        if (!cancelled) setMetrics(result);
+        const [result, curve] = await Promise.all([
+          getCurrentUserEVMMetrics(),
+          getProjectSCurveData(projectId)
+        ]);
+        if (!cancelled) {
+          setMetrics(result);
+          setSCurve(curve);
+        }
       } catch (err) {
         console.error('[EVMClient]', err);
       } finally {
@@ -68,6 +82,7 @@ export default function EVMClient({ projectId }: Props) {
         <MetricCard label="Actual Cost (AC)" value={formatCurrency(metrics.ac)} icon={TrendingDown} />
       </div>
 
+<<<<<<< HEAD
       {/* BARIS 2: Indeks & Variance */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard 
@@ -87,6 +102,17 @@ export default function EVMClient({ projectId }: Props) {
       </div>
 
       {/* BARIS 3: Status & EAC */}
+=======
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium">S-Curve Progress (%)</CardTitle>
+        </CardHeader>
+        <CardContent className="h-[400px] pt-4">
+          <SCurveChart data={sCurve} />
+        </CardContent>
+      </Card>
+
+>>>>>>> 6d6759c (feat(evm): implement S-Curve line chart using chart.js)
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <MetricCard label="EAC" value={formatCurrency(metrics.eac)} icon={DollarSign} />
         <MetricCard label="Status Proyek" value={metrics.status} icon={Target} tone={metrics.status === 'On Track' ? 'emerald' : metrics.status === 'Critical Delay' ? 'red' : 'amber'} />
@@ -126,5 +152,52 @@ function MetricCard({ label, value, icon: Icon, tone = 'gray' }: { label: string
         <p className={'text-2xl font-bold tabular-nums ' + (toneMap[tone] || '')}>{value}</p>
       </CardContent>
     </Card>
+  );
+}
+function SCurveChart({ data }: { data: any[] }) {
+  useEffect(() => {
+    import('chart.js').then(({ Chart, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend }) => {
+      Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
+    });
+  }, []);
+
+  if (!data || data.length === 0) return <div className="flex h-full items-center justify-center text-muted-foreground">Data S-Curve belum tersedia.</div>;
+
+  return (
+    <Line
+      data={{
+        labels: data.map(d => d.month),
+        datasets: [
+          {
+            label: 'Rencana (%)',
+            data: data.map(d => d.plannedPct),
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+            tension: 0.3,
+          },
+          {
+            label: 'Realisasi (%)',
+            data: data.map(d => d.actualPct),
+            borderColor: 'rgb(16, 185, 129)',
+            backgroundColor: 'rgba(16, 185, 129, 0.5)',
+            tension: 0.3,
+          }
+        ]
+      }}
+      options={{
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top' },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            title: { display: true, text: 'Progress (%)' }
+          }
+        }
+      }}
+    />
   );
 }
