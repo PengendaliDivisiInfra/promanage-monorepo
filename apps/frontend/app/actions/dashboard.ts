@@ -173,30 +173,28 @@ export async function getProjectHealth(projectIds: string[]): Promise<ProjectHea
     .in('id', projectIds);
 
   const projMap = new Map((projs || []).map((p: any) => [p.id, p]));
-  const latestSnapshots = new Map();
-  (snaps || []).forEach((s: any) => {
-    if (!latestSnapshots.has(s.project_id)) latestSnapshots.set(s.project_id, s);
-  });
-
+  
   let not_started = 0, on_track = 0, behind = 0, critical = 0;
   const items: ProjectHealthItem[] = [];
 
   projectIds.forEach((pid) => {
-    const snap = latestSnapshots.get(pid);
     const proj = projMap.get(pid) as any;
     let health: 'not_started' | 'on_track' | 'behind' | 'critical' = 'not_started';
     
+    // Cari snapshot terakhir yang memiliki PV > 0 (mengabaikan bulan depan yang kosong)
+    const projectSnaps = (snaps || []).filter((s: any) => s.project_id === pid);
+    const validSnap = projectSnaps.find((s: any) => Number(s.pv) > 0);
+
     let spi = 0, cpi = 0;
-    if (snap) {
-      const ev = Number(snap.ev) || 0;
-      const pv = Number(snap.pv) || 0;
-      const ac = Number(snap.ac) || 0;
+    if (validSnap) {
+      const ev = Number(validSnap.ev) || 0;
+      const pv = Number(validSnap.pv) || 0;
+      const ac = Number(validSnap.ac) || 0;
       spi = pv > 0 ? ev / pv : 0;
       cpi = ac > 0 ? ev / ac : 0;
     }
 
-    // Standar PMI yang disinkronkan dengan Tren EVM
-    if (!snap || (spi === 0 && cpi === 0)) {
+    if (!validSnap || (spi === 0 && cpi === 0)) {
       health = 'not_started'; not_started++;
     } else if (spi >= 0.95 && cpi >= 0.95) {
       health = 'on_track'; on_track++;
@@ -276,7 +274,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
   try {
     const admin = createAdminClient();
 
-    // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â°ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
+    // ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Ambil total BAC (RAP) untuk menghitung batas minimum 1%
     const { data: tasks } = await (admin.from('tasks') as any)
       .select('cost')
       .in('project_id', projectIds);
@@ -308,7 +306,7 @@ export async function getEvmTrend(projectIds: string[], months = 6): Promise<Evm
         const ev = Number(s.ev) || 0;
         const ac = Number(s.ac) || 0;
         
-        // ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â°ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã¢â‚¬Â¦Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
+        // ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â°ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¸ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¨ FINAL REFACTOR: Cegah Division by Zero / Near-Zero berdasarkan 1% BAC
         // Jika AC == 0 atau AC masih di bawah batas minimum (misal Rp 90.000 vs Rp 6.4 Miliar)
         if (ac === 0 || ac < minAcThreshold) return null; 
         
