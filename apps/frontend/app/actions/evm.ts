@@ -18,8 +18,9 @@ export async function getCurrentUserEVMMetrics(targetProjectId?: string) {
   if (!user) return null;
 
   const adminClient = createAdminClient();
-  const { data: profile } = await (adminClient.from('profiles') as any).select('org_id').eq('id', user.id).single();
-  if (!profile?.org_id) return null;
+  const { data: profile } = await (adminClient.from('profiles') as any).select('org_id, is_super_admin').eq('id', user.id).single();
+  const isSuper = !!(profile as any)?.is_super_admin;
+  if (!isSuper && !profile?.org_id) return null;
 
   let projectId: string;
   let projectName = '';
