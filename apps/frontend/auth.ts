@@ -16,6 +16,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = account.access_token;
       }
 
+      // Cari berdasarkan email dari user (Auth0) atau dari token
       const emailToFetch = user?.email || token.email;
 
       if (emailToFetch) {
@@ -24,26 +25,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         );
 
-        // LOG UNTUK DEBUGGING
-        console.log('🔍 Mencari profil di Supabase dengan email:', emailToFetch);
-
+        // Gunakan maybeSingle() agar tidak error jika data kosong/ganda
         const { data: profile, error } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
           .eq('email', emailToFetch)
-          .single();
+          .maybeSingle();
 
         if (error) {
-          console.error('🔥 GAGAL FETCH PROFIL:', error.message);
+          console.error('🔥 ERROR SUPABASE:', error.message);
         }
 
         if (profile) {
           token.id = profile.id;
           token.org_id = profile.org_id;
           token.role = profile.role;
-          token.is_super_admin = profile.is_super_admin === true;
+          // Paksa konversi ke boolean murni
+          token.is_super_admin = Boolean(profile.is_super_admin); 
         } else {
-          console.log('⚠️ Profil tidak ditemukan untuk email tersebut.');
+          console.log('⚠️ Profil tidak ditemukan di DB untuk email:', emailToFetch);
         }
       }
       return token;
@@ -57,7 +57,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       sessionUser.id = token.id;
       sessionUser.org_id = token.org_id;
       sessionUser.role = token.role;
-      sessionUser.is_super_admin = token.is_super_admin === true;
+      sessionUser.is_super_admin = token.is_super_admin;
 
       return session;
     },
