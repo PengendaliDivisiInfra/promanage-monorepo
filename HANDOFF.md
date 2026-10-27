@@ -55,3 +55,9 @@ ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
 - [x] **NextAuth v5 (Auth.js)**: Route handler (`route.ts`), konfigurasi `auth.ts`, dan module augmentation (`next-auth.d.ts`) berhasil di-build.
 - [x] **Rate Limiter Middleware**: Terimplementasi di Cloudflare Workers (`index.ts`) menggunakan Upstash.
 - [x] **SSO Integration**: Menggunakan Auth0 (karena keterbatasan Azure AD). Berhasil login di lokal dan production Vercel.
+
+### Phase 3: Observability & Full-Stack Monitoring (SELESAI)
+- [x] **Structured Logging**: Pino terinstal di Frontend untuk format log JSON.
+- [x] **Enhanced Health Check**: Endpoint `/api/health` di Cloudflare Worker mengecek koneksi Supabase & mengembalikan status 503 jika database down.
+- [x] **Sentry Tags**: Menambahkan tags path & method pada error capture di Worker.
+- [x] **External Uptime Monitoring**: UptimeRobot aktif memantau `https://promanage-api-gateway.engineringf.workers.dev/api/health` setiap 5 menit.
