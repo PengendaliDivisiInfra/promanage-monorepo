@@ -29,3 +29,10 @@ Thumbs.db
 
 # Sentry
 .sentryclirc
+
+# Security & Backups
+.env
+.env.local
+*.dump
+backups/
+BACKUP.ps1
