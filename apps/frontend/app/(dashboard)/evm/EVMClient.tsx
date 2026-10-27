@@ -1,12 +1,33 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { getCurrentUserEVMMetrics, getProjectSCurveData } from '@/app/actions/evm';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ExportButton } from '@/components/shared/ExportButton';
-import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target, AlertTriangle } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target } from 'lucide-react';
 import dynamic from 'next/dynamic';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+} from 'chart.js';
+
+// Pindah ke top-level agar tidak error saat render pertama
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
 
 const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { ssr: false });
 
@@ -22,26 +43,26 @@ export default function EVMClient({ projectId, initialMetrics, initialSCurve }: 
   const [loading, setLoading] = useState(!initialMetrics);
 
   useEffect(() => {
-  if (initialMetrics) return;
-  let cancelled = false;
-  (async () => {
-    try {
-      const [result, curve] = await Promise.all([
-        getCurrentUserEVMMetrics(projectId),
-        getProjectSCurveData(projectId)
-      ]);
-      if (!cancelled) {
-        setMetrics(result);
-        setSCurve(curve);
+    if (initialMetrics) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [result, curve] = await Promise.all([
+          getCurrentUserEVMMetrics(projectId),
+          getProjectSCurveData(projectId)
+        ]);
+        if (!cancelled) {
+          setMetrics(result);
+          setSCurve(curve);
+        }
+      } catch (err) {
+        console.error('[EVMClient]', err);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (err) {
-      console.error('[EVMClient]', err);
-    } finally {
-      if (!cancelled) setLoading(false);
-    }
-  })();
-  return () => { cancelled = true; };
-}, [projectId, initialMetrics]);
+    })();
+    return () => { cancelled = true; };
+  }, [projectId, initialMetrics]);
 
   if (loading) return <div className="p-6">Memuat data EVM...</div>;
   if (!metrics) return <div className="p-6">Data tidak ditemukan. Pastikan Anda sudah memiliki proyek.</div>;
@@ -57,7 +78,7 @@ export default function EVMClient({ projectId, initialMetrics, initialSCurve }: 
     { Metrik: 'Schedule Variance (SV)', Nilai: formatCurrency(metrics.sv) },
     { Metrik: 'Cost Variance (CV)', Nilai: formatCurrency(metrics.cv) },
     { Metrik: 'SPI', Nilai: formatIndex(metrics.spi) },
-    { Metrik: 'CPI', Nilai: metrics.cpi_valid ? formatIndex(metrics.cpi) : 'Belum Valid (AC < 20%)' },
+    { Metrik: 'CPI', Nilai: metrics.cpi_valid ? formatIndex(metrics.cpi) : 'Belum Valid (AC < 1%)' },
     { Metrik: 'EAC', Nilai: formatCurrency(metrics.eac) },
     { Metrik: 'VAC', Nilai: formatCurrency(metrics.vac) },
     { Metrik: 'Status', Nilai: metrics.status },
@@ -113,18 +134,6 @@ export default function EVMClient({ projectId, initialMetrics, initialSCurve }: 
         <MetricCard label="EAC" value={formatCurrency(metrics.eac)} icon={DollarSign} />
         <MetricCard label="Status Proyek" value={metrics.status} icon={Target} tone={metrics.status === 'On Track' ? 'emerald' : metrics.status === 'Critical Delay' ? 'red' : 'amber'} />
       </div>
-
-      {/* SLOT KURVA-S (Persiapan Direktorat) */}
-      <div className="rounded-lg border bg-white p-4 mt-8">
-         <div className="flex items-center gap-2 mb-4">
-           <AlertTriangle className="h-4 w-4 text-amber-500" />
-           <h3 className="text-sm font-semibold text-gray-700">Grafik Kurva S (Rencana vs Aktual)</h3>
-         </div>
-         <div className="h-64 flex flex-col items-center justify-center border-2 border-dashed rounded-lg bg-muted/20">
-            <span className="text-sm font-medium text-muted-foreground">Integrasi S-Curve</span>
-            <span className="text-xs text-muted-foreground mt-1">Akan diimplementasikan pada iterasi berikutnya sesuai standar PUPR/BUMN.</span>
-         </div>
-      </div>
     </div>
   );
 }
@@ -150,13 +159,9 @@ function MetricCard({ label, value, icon: Icon, tone = 'gray' }: { label: string
     </Card>
   );
 }
-function SCurveChart({ data }: { data: any[] }) {
-  useEffect(() => {
-    import('chart.js').then(({ Chart, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend }) => {
-      Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
-    });
-  }, []);
 
+function SCurveChart({ data }: { data: any[] }) {
+  // Early return dipindah ke atas (sebelum return utama), hook useEffect sudah dihapus
   if (!data || data.length === 0) return <div className="flex h-full items-center justify-center text-muted-foreground">Data S-Curve belum tersedia.</div>;
 
   return (
