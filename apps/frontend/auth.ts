@@ -26,11 +26,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         );
 
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
           .eq('email', emailToFetch)
           .single();
+
+        if (profileError) {
+          console.error('🔥 GAGAL FETCH PROFILE DI AUTH.TS:', profileError.message);
+        }
 
         if (profile) {
           token.id = profile.id;
@@ -56,3 +60,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+

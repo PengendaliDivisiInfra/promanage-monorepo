@@ -12,9 +12,11 @@ import { navigation } from '@/lib/config/navigation';
 interface TopbarProps {
   user: SupabaseUser | null;
   onMobileMenuToggle?: () => void;
+  isSuperAdmin?: boolean;
+  role?: string;
 }
 
-export function Topbar({ user, onMobileMenuToggle }: TopbarProps) {
+export function Topbar({ user, onMobileMenuToggle, isSuperAdmin, role }: TopbarProps) {
   const [signingOut, setSigningOut] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -125,7 +127,7 @@ export function Topbar({ user, onMobileMenuToggle }: TopbarProps) {
               {displayName}
             </span>
             <span className="text-[10px] text-muted-foreground mt-0.5">
-              Super Admin
+              {isSuperAdmin ? 'Super Admin' : (role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Member')}
             </span>
           </div>
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
@@ -427,3 +429,4 @@ function SearchModal({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+

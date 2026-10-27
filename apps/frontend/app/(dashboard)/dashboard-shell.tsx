@@ -87,7 +87,7 @@ export function DashboardShell({
         </>
       )}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Topbar user={user} onMobileMenuToggle={() => setMobileOpen(true)} />
+        <Topbar user={user} onMobileMenuToggle={() => setMobileOpen(true)} isSuperAdmin={isSuperAdmin} role={role} />
         <main className="flex-1 overflow-y-auto">
           {children}
         </main>
@@ -97,4 +97,5 @@ export function DashboardShell({
     </div>
   );
 }
+
 
