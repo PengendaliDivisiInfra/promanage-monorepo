@@ -49,3 +49,9 @@ ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
 - [ ] Migrasi Auth ke OIDC (Azure AD / Okta).
 - [ ] Setup Kong API Gateway di depan Cloudflare Workers.
 - [ ] Implementasi Redis Cluster untuk Session Management (Stateless backend).
+
+### Phase 2: Zero Trust & API Gateway (SELESAI)
+- [x] **Upstash Redis**: Terinstal dan terkonfigurasi di Frontend & Backend.
+- [x] **NextAuth v5 (Auth.js)**: Route handler (`route.ts`), konfigurasi `auth.ts`, dan module augmentation (`next-auth.d.ts`) berhasil di-build.
+- [x] **Rate Limiter Middleware**: Terimplementasi di Cloudflare Workers (`index.ts`) menggunakan Upstash.
+- [ ] **Azure AD Setup**: Menunggu pendaftaran aplikasi dan konfigurasi credentials di dashboard Azure/Vercel.
