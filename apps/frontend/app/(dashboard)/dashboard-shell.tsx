@@ -12,17 +12,19 @@ import type { UserRole } from '@/lib/config/navigation';
 
 export function DashboardShell({
   children,
+  projects = [],
+  currentProjectId = null,
 }: {
   children: React.ReactNode;
+  projects?: any[];
+  currentProjectId?: string | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, status } = useSession();
   
-  
   const user = session?.user as any;
   const role = (user?.role as UserRole) || 'Member';
-  // Pastikan tipe datanya benar-benar boolean
   const isSuperAdmin = user?.is_super_admin === true; 
   const loading = status === 'loading';
 
@@ -87,7 +89,14 @@ export function DashboardShell({
         </>
       )}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <Topbar user={user} onMobileMenuToggle={() => setMobileOpen(true)} isSuperAdmin={isSuperAdmin} role={role} />
+        <Topbar 
+          user={user} 
+          onMobileMenuToggle={() => setMobileOpen(true)} 
+          isSuperAdmin={isSuperAdmin} 
+          role={role} 
+          projects={projects} 
+          currentProjectId={currentProjectId} 
+        />
         <main className="flex-1 overflow-y-auto">
           {children}
         </main>
@@ -97,6 +106,3 @@ export function DashboardShell({
     </div>
   );
 }
-
-
-

@@ -14,9 +14,11 @@ interface TopbarProps {
   onMobileMenuToggle?: () => void;
   isSuperAdmin?: boolean;
   role?: string;
+  projects?: any[];
+  currentProjectId?: string | null;
 }
 
-export function Topbar({ user, onMobileMenuToggle, isSuperAdmin, role }: TopbarProps) {
+export function Topbar({ user, onMobileMenuToggle, isSuperAdmin, role, projects = [], currentProjectId }: TopbarProps) {
   const [signingOut, setSigningOut] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -74,7 +76,7 @@ export function Topbar({ user, onMobileMenuToggle, isSuperAdmin, role }: TopbarP
         <Menu className="h-5 w-5" />
       </button>
 
-      <ProjectSwitcher />      <div className="flex-1">
+      <ProjectSwitcher projects={projects} currentProjectId={currentProjectId} />      <div className="flex-1">
         <Breadcrumb pathname={pathname} />
       </div>
 
@@ -429,4 +431,6 @@ function SearchModal({ onClose }: { onClose: () => void }) {
     </div>
   );
 }
+
+
 

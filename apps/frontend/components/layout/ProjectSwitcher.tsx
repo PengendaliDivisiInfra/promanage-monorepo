@@ -1,11 +1,11 @@
-'use client';
+﻿'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Folder, ChevronDown, Plus, Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
-import { getProjectsForSwitcher, setCurrentProject } from '@/app/actions/project';
+import { setCurrentProject } from '@/app/actions/project';
 
 interface ProjectItem {
   id: string;
@@ -16,34 +16,22 @@ interface ProjectItem {
   project_finish: string | null;
 }
 
-export function ProjectSwitcher() {
+interface ProjectSwitcherProps {
+  projects?: ProjectItem[];
+  currentProjectId?: string | null;
+}
+
+export function ProjectSwitcher({ projects = [], currentProjectId = null }: ProjectSwitcherProps) {
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(currentProjectId);
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Load projects on mount
+  // Sync state jika props berubah
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await getProjectsForSwitcher();
-        if (cancelled) return;
-        if (res.ok) {
-          setProjects((res.projects || []) as ProjectItem[]);
-          setCurrentId(res.currentProjectId);
-        }
-      } catch (err) {
-        console.error('[ProjectSwitcher]', err);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
+    setCurrentId(currentProjectId);
+  }, [currentProjectId]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -83,15 +71,6 @@ export function ProjectSwitcher() {
       setSaving(false);
     }
   };
-
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs text-muted-foreground">
-        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        <span className="hidden sm:inline">Memuat...</span>
-      </div>
-    );
-  }
 
   if (projects.length === 0) {
     return (
