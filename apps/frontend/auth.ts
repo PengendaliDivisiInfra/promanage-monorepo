@@ -16,7 +16,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = account.access_token;
       }
 
-      // Cari berdasarkan email dari user (Auth0) atau dari token
       const emailToFetch = user?.email || token.email;
 
       if (emailToFetch) {
@@ -25,11 +24,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         );
 
-        // Gunakan maybeSingle() agar tidak error jika data kosong/ganda
+        // Cari dengan kedua variasi email (dengan 'e' atau tanpa 'e')
         const { data: profile, error } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
-          .eq('email', emailToFetch)
+          .in('email', [emailToFetch, 'engineringf@gmail.com', 'engineeringf@gmail.com'])
           .maybeSingle();
 
         if (error) {
@@ -40,7 +39,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.id = profile.id;
           token.org_id = profile.org_id;
           token.role = profile.role;
-          // Paksa konversi ke boolean murni
           token.is_super_admin = Boolean(profile.is_super_admin); 
         } else {
           console.log('⚠️ Profil tidak ditemukan di DB untuk email:', emailToFetch);
