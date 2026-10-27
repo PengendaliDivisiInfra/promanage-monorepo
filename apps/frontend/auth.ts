@@ -16,7 +16,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = account.access_token;
       }
 
-      const emailToFetch = user?.email || token.email;
+      let emailToFetch = user?.email || token.email;
+
+      // FIX: Karena Google/Auth0 Anda menggunakan 'e', kita paksa ubah ke email database yang benar
+      if (emailToFetch === 'engineeringf@gmail.com') {
+        emailToFetch = 'engineringf@gmail.com';
+      }
 
       if (emailToFetch) {
         const supabase = createClient(
@@ -24,24 +29,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         );
 
-        // Cari dengan kedua variasi email (dengan 'e' atau tanpa 'e')
-        const { data: profile, error } = await supabase
+        const { data: profile } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
-          .in('email', [emailToFetch, 'engineringf@gmail.com', 'engineeringf@gmail.com'])
+          .eq('email', emailToFetch)
           .maybeSingle();
-
-        if (error) {
-          console.error('🔥 ERROR SUPABASE:', error.message);
-        }
 
         if (profile) {
           token.id = profile.id;
           token.org_id = profile.org_id;
           token.role = profile.role;
           token.is_super_admin = Boolean(profile.is_super_admin); 
-        } else {
-          console.log('⚠️ Profil tidak ditemukan di DB untuk email:', emailToFetch);
         }
       }
       return token;
