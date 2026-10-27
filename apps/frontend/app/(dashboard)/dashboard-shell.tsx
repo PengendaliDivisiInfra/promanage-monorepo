@@ -17,14 +17,13 @@ export function DashboardShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const session = useSession();
-  const user = session?.data?.user as any;
-  const status = session?.status;
+  const { data: session, status } = useSession();
+  console.log('🔍 DEBUG SESSION:', session);
   
-  // Ambil data user dari Session NextAuth
-  // user diambil dari atas
+  const user = session?.user as any;
   const role = (user?.role as UserRole) || 'Member';
-  const isSuperAdmin = user?.is_super_admin || false;
+  // Pastikan tipe datanya benar-benar boolean
+  const isSuperAdmin = user?.is_super_admin === true; 
   const loading = status === 'loading';
 
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -33,25 +32,6 @@ export function DashboardShell({
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const isB = e.key === 'b' || e.key === 'B';
-      const isToggle = isB && (e.ctrlKey || e.metaKey);
-      if (!isToggle) return;
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return;
-      e.preventDefault();
-      setIsCollapsed((prev) => {
-        const next = !prev;
-        try { localStorage.setItem('sidebar-collapsed', String(next)); } catch {}
-        return next;
-      });
-    };
-    document.addEventListener('keydown', onKey);
-    return () => { document.removeEventListener('keydown', onKey); };
-  }, []);
 
   useEffect(() => {
     const saved = localStorage.getItem('sidebar-collapsed');
