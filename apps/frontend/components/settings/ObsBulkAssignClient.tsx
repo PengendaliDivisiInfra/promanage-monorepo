@@ -161,13 +161,15 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
     });
   };
 
-  const useRecent = (r: RecentCode) => {
+  // PERBAIKAN: Mengganti nama fungsi dari useRecent menjadi handleRecentClick
+  const handleRecentClick = (r: RecentCode) => {
     setObsCode(r.code);
     setObsName(r.name || '');
     setCamName(r.cam || '');
   };
 
-  const useDistinct = (d: DistinctObsCode) => {
+  // PERBAIKAN: Mengganti nama fungsi dari useDistinct menjadi handleDistinctClick
+  const handleDistinctClick = (d: DistinctObsCode) => {
     setObsCode(d.obs_code);
     setObsName(d.obs_name || '');
   };
@@ -257,7 +259,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
                     <button
                       key={'recent-' + r.code}
                       type="button"
-                      onClick={() => useRecent(r)}
+                      onClick={() => handleRecentClick(r)}
                       className="rounded border border-slate-300 bg-slate-50 px-2 py-0.5 text-[10px] font-mono hover:border-blue-400 hover:bg-blue-50"
                     >
                       {r.code}
@@ -276,7 +278,7 @@ export function ObsBulkAssignClient({ projectId, tasks, distinctCodes }: Props) 
                     <button
                       key={'distinct-' + d.obs_code}
                       type="button"
-                      onClick={() => useDistinct(d)}
+                      onClick={() => handleDistinctClick(d)}
                       className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-mono text-blue-700 hover:border-blue-400"
                       title={(d.obs_name || d.obs_code) + ' - ' + d.task_count + ' task'}
                     >
