@@ -29,7 +29,8 @@ export function AsyncReportButton({ projectId, reportType }: { projectId: string
 
       // 2. Polling Supabase setiap 3 detik
       const interval = setInterval(async () => {
-        const { data, error } = await supabase
+        // FIX: Casting supabase sebagai any untuk menembus strict type tabel baru
+        const { data, error } = await (supabase as any)
           .from('generated_reports')
           .select('status, file_url')
           .eq('job_id', jobId)
