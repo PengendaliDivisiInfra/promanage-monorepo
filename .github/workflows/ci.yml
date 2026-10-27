@@ -40,14 +40,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # PERBAIKAN: Gunakan pnpm -r (recursive) untuk menjalankan script di apps/frontend
       - name: Run Linting
-        run: pnpm run lint
+        run: pnpm -r run lint
 
       - name: Run TypeScript Check (Strict)
-        run: pnpm run type-check
+        run: pnpm -r run type-check
 
       - name: Security Audit (SAST)
         run: pnpm exec audit-ci --config ./audit-ci.json
 
       - name: Build Application
-        run: pnpm run build
+        run: pnpm -r run build
