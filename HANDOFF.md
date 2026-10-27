@@ -5,7 +5,8 @@
 ## ARSITEKTUR BARU (DECOUPLED)
 - **Frontend & UI**: Vercel (\promanage-frontend.vercel.app\)
 - **Backend API Gateway**: Cloudflare Workers (\promanage-api-gateway.engineringf.workers.dev\)
-- **Database & Auth**: Supabase Tokyo (\qthayjldcajucennjyt\)
+- **Database & Auth**: Supabase Tokyo (\
+qthayjldcajucennjyt\)
 - **Caching Layer**: Cloudflare KV (\PROMANAGE_CACHE\)
 - **Error Tracking**: Sentry (Terpisah: FE & BE)
 
@@ -28,8 +29,23 @@
 ## ROADMAP SELANJUTNYA
 ### ðŸ›¡ï¸ Sprint 2: Keamanan (Security)
 - [ ] **Automated RLS Test (Playwright)**: Script sudah ada di \pps/frontend/tests/rls.spec.ts\.
-- **TUGAS BERIKUTNYA**: Buat 2 akun dummy di Supabase Auth (User A & User B). Masukkan kredensial ke file \ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
+- **TUGAS BERIKUTNYA**: Buat 2 akun dummy di Supabase Auth (User A & User B). Masukkan kredensial ke file \
+ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
 
 ### âš™ï¸ Sprint 3: CI/CD (Otomatisasi)
 - [x] **GitHub Actions (Migrasi DB)**: File workflow sudah dibuat di \.github/workflows/supabase-migrations.yml\.
 - [ ] **Automated Backup**: Setup cron job backup harian.
+
+
+## ENTERPRISE TRANSFORMATION ROADMAP
+### Phase 1: DevSecOps & Shift-Left Security (SELESAI)
+- [x] **Repo Hygiene**: `.env`, `*.dump`, dan `BACKUP.ps1` sudah di-ignore dari Git.
+- [x] **Dependency Audit**: Menggunakan `audit-ci` untuk mendeteksi celah keamanan library (High/Critical).
+- [x] **ESLint Flat Config**: Migrasi ke `eslint.config.mjs` (Next.js 15) dan melonggarkan aturan `any` menjadi *warning*.
+- [x] **CI Pipeline (GitHub Actions)**: Workflow `ci.yml` berjalan sempurna (Lint -> Type Check -> Audit -> Build).
+- [x] **DAST Pipeline**: Workflow `dast.yml` menggunakan OWASP ZAP untuk scan Vercel URL setiap hari.
+
+### Phase 2: Zero Trust & API Gateway (NEXT)
+- [ ] Migrasi Auth ke OIDC (Azure AD / Okta).
+- [ ] Setup Kong API Gateway di depan Cloudflare Workers.
+- [ ] Implementasi Redis Cluster untuk Session Management (Stateless backend).
