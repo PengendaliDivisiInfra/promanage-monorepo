@@ -18,7 +18,7 @@ export function DashboardShell({
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  console.log('🔍 DEBUG SESSION:', session);
+  
   
   const user = session?.user as any;
   const role = (user?.role as UserRole) || 'Member';
@@ -97,5 +97,6 @@ export function DashboardShell({
     </div>
   );
 }
+
 
 
