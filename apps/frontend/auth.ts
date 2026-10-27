@@ -11,36 +11,39 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    async jwt({ token, account, user, trigger }) {
+    async jwt({ token, account, user }) {
       if (account) {
         token.accessToken = account.access_token;
       }
 
       const emailToFetch = user?.email || token.email;
 
-      // Paksa pengambilan data setiap kali ada trigger update atau secara periodik
-      // Ini memastikan perubahan role di Supabase cepat tercermin.
       if (emailToFetch) {
         const supabase = createClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL!,
           process.env.SUPABASE_SERVICE_ROLE_KEY!
         );
 
-        const { data: profile, error: profileError } = await supabase
+        // LOG UNTUK DEBUGGING
+        console.log('🔍 Mencari profil di Supabase dengan email:', emailToFetch);
+
+        const { data: profile, error } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
           .eq('email', emailToFetch)
           .single();
 
-        if (profileError) {
-          console.error('🔥 GAGAL FETCH PROFILE DI AUTH.TS:', profileError.message);
+        if (error) {
+          console.error('🔥 GAGAL FETCH PROFIL:', error.message);
         }
 
         if (profile) {
           token.id = profile.id;
           token.org_id = profile.org_id;
           token.role = profile.role;
-          token.is_super_admin = profile.is_super_admin === true; // Pastikan boolean
+          token.is_super_admin = profile.is_super_admin === true;
+        } else {
+          console.log('⚠️ Profil tidak ditemukan untuk email tersebut.');
         }
       }
       return token;
@@ -60,4 +63,3 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
-
