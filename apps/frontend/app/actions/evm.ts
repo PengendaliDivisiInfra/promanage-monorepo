@@ -1,8 +1,9 @@
-'use server';
+﻿'use server';
 
 import { createClient } from '@/lib/supabase/server';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { createAdminClient } from '@/lib/supabase/admin';
+import * as Sentry from '@sentry/nextjs';
 
 export interface EVMMetrics {
   bac: number; pv: number; ev: number; ac: number;
@@ -61,6 +62,10 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
     return emptyResult;
   }
 
+  if (tasks.length > 0 && tasks.every((t: any) => !t.cost)) {
+    Sentry.captureMessage('Anomali Data: Proyek memiliki task tapi total BAC (cost) 0.', { level: 'warning', tags: { projectId } });
+  }
+
   const bac = tasks.reduce((sum: number, t: any) => sum + (t.cost || 0), 0);
   const ev = tasks.reduce((sum: number, t: any) => sum + ((t.cost || 0) * ((t.progress_pct || 0) / 100)), 0);
   const ac = tasks.reduce((sum: number, t: any) => sum + (t.actual_cost || 0), 0);
@@ -91,6 +96,9 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
   const cpi = isAcValid ? ev / ac : 1; // Set 1.0 (netral) jika belum valid
   const spi = pv > 0 ? ev / pv : 1; 
 
+  if (cpi === 0 || spi === 0) {
+    Sentry.captureMessage('Potensi Division by Zero terdeteksi', { level: 'error', tags: { projectId, cpi, spi } });
+  }
   const eac = cpi > 0 ? bac / cpi : bac;
   const vac = bac - eac;
 
