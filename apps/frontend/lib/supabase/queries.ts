@@ -1,14 +1,12 @@
-import { createClient } from './server';
+﻿import { auth } from '@/auth';
+import { createAdminClient } from './admin';
 
-/**
- * Get profile user yang login
- */
 export async function getCurrentProfile() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
+  const session = await auth();
+  const user = session?.user as any;
   if (!user) return null;
 
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
@@ -19,18 +17,14 @@ export async function getCurrentProfile() {
     console.error('[getCurrentProfile]', error.message);
     return null;
   }
-
   return data;
 }
 
-/**
- * Get organization user
- */
 export async function getCurrentOrganization() {
   const profile = await getCurrentProfile();
   if (!profile || !profile.org_id) return null;
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('organizations')
     .select('*')
@@ -41,6 +35,5 @@ export async function getCurrentOrganization() {
     console.error('[getCurrentOrganization]', error.message);
     return null;
   }
-
   return data;
 }

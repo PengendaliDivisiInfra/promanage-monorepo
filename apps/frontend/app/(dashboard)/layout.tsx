@@ -3,7 +3,7 @@ import { SessionProvider } from 'next-auth/react';
 import { DashboardShell } from './dashboard-shell';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { cookies } from 'next/headers';
-import { CURRENT_PROJECT_COOKIE } from '@/lib/supabase/project';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,3 +36,4 @@ export default async function DashboardLayout({
     </SessionProvider>
   );
 }
+

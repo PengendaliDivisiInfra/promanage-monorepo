@@ -1,9 +1,9 @@
-'use server';
+﻿'use server';
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
-import { CURRENT_PROJECT_COOKIE } from '@/lib/supabase/project';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 
 async function clearCurrentProjectCookieIfMatch(projectId: string) {
   const cookieStore = await cookies();
@@ -144,3 +144,4 @@ export async function countTasksByProject(projectId: string): Promise<number> {
     .eq('project_id', projectId);
   return count ?? 0;
 }
+

@@ -4,7 +4,8 @@
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { getVisibleProjects } from '@/lib/projects/queries';
-import { getCurrentProject, CURRENT_PROJECT_COOKIE } from '@/lib/supabase/project';
+import { getCurrentProject } from '@/lib/supabase/project';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 import { PageHeader } from '@/components/shared/page-header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -84,3 +85,4 @@ export default async function IpmrIndexPage() {
     </div>
   );
 }
+

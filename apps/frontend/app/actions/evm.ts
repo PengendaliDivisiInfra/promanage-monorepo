@@ -1,38 +1,44 @@
-'use server';
+﻿'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { getCurrentProject } from '@/lib/supabase/project';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { cookies } from 'next/headers';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 
 export interface EVMMetrics {
   bac: number; pv: number; ev: number; ac: number;
-  sv: number; cv: number; // Schedule & Cost Variance
+  sv: number; cv: number;
   spi: number; cpi: number; eac: number; vac: number;
   status: 'On Track' | 'Behind Schedule' | 'Ahead of Schedule' | 'Over Budget' | 'Under Budget' | 'No Data' | 'Critical Delay';
-  cpi_valid: boolean; // Flag untuk UI (menentukan N/A atau Angka)
+  cpi_valid: boolean;
 }
 
 export async function getCurrentUserEVMMetrics(targetProjectId?: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await auth();
+  const user = session?.user as any;
   if (!user) return null;
 
   const adminClient = createAdminClient();
-  const { data: profile } = await (adminClient.from('profiles') as any).select('org_id, is_super_admin').eq('id', user.id).single();
-  const isSuper = !!(profile as any)?.is_super_admin;
-  if (!isSuper && !profile?.org_id) return null;
-
   let projectId: string;
   let projectName = '';
 
   if (!targetProjectId) {
-    const project = await getCurrentProject();
-    if (!project) return null;
-    projectId = project.id;
-    projectName = project.name;
+    const cookieStore = await cookies();
+    const cookieId = cookieStore.get(CURRENT_PROJECT_COOKIE)?.value;
+    
+    if (cookieId) {
+      projectId = cookieId;
+    } else {
+       const { data: projects } = await adminClient.from('projects').select('id').limit(1);
+       if (!projects || projects.length === 0) return null;
+       projectId = projects[0].id;
+    }
+    const { data: proj } = await adminClient.from('projects').select('name').eq('id', projectId).single();
+    projectName = proj?.name || 'Unknown Project';
   } else {
-    projectId = targetProjectId; // Disini dipastikan string
-    const { data: proj } = await (adminClient.from('projects') as any).select('name').eq('id', projectId).single();
+    projectId = targetProjectId;
+    const { data: proj } = await adminClient.from('projects').select('name').eq('id', projectId).single();
     projectName = proj?.name || 'Unknown Project';
   }
 
@@ -41,8 +47,8 @@ export async function getCurrentUserEVMMetrics(targetProjectId?: string) {
 }
 
 export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await auth();
+  const user = session?.user as any;
   
   const emptyResult: EVMMetrics = { 
     bac: 0, pv: 0, ev: 0, ac: 0, sv: 0, cv: 0, 
@@ -79,28 +85,23 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
     }
   });
 
-  // 1. Perhitungan Nominal Variance
   const sv = ev - pv;
   const cv = ev - ac;
 
-  // 2. FINAL REFACTOR: Batas Minimum AC adalah 1% dari BAC (RAP)
   const minimumAcThreshold = bac * 0.01;
   const isAcValid = ac >= minimumAcThreshold && ac > 0;
   
-  // 3. Pencegahan Division by Zero
-  const cpi = isAcValid ? ev / ac : 1; // Set 1.0 (netral) jika belum valid
+  const cpi = isAcValid ? ev / ac : 1; 
   const spi = pv > 0 ? ev / pv : 1; 
 
   const eac = cpi > 0 ? bac / cpi : bac;
   const vac = bac - eac;
 
-  // 4. Logika Status Kesehatan (PMI Standard)
   let status: EVMMetrics['status'] = 'On Track';
   if (spi < 0.85) status = 'Critical Delay';
   else if (spi < 0.95) status = 'Behind Schedule';
   else if (spi > 1.05) status = 'Ahead of Schedule';
   
-  // Override status budget HANYA jika data AC sudah valid
   if (isAcValid) {
     if (cpi < 0.95) status = 'Over Budget';
     else if (cpi > 1.05) status = 'Under Budget';
@@ -109,9 +110,6 @@ export async function getEVMMetrics(projectId: string): Promise<EVMMetrics> {
   return { bac, pv, ev, ac, sv, cv, spi, cpi, eac, vac, status, cpi_valid: isAcValid };
 }
 
-// ============================================================
-// Session 40B -- Executive Forecasting (Format 5)
-// ============================================================
 export async function getExecutiveForecasting(projectId: string) {
   const { buildExecutiveForecastData } = await import('@/lib/ipmr/build-executive-forecast');
   return buildExecutiveForecastData(projectId);
@@ -210,3 +208,4 @@ export async function getProjectSCurveData(projectId: string) {
     return [];
   }
 }
+

@@ -1,5 +1,6 @@
-import { cookies } from 'next/headers';
-import { CURRENT_PROJECT_COOKIE, getCurrentProject } from '@/lib/supabase/project';
+﻿import { cookies } from 'next/headers';
+import { getCurrentProject } from '@/lib/supabase/project';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 import { getEVMMetrics, getProjectSCurveData } from '@/app/actions/evm';
 import { createAdminClient } from '@/lib/supabase/admin';
 import EVMClient from './EVMClient';

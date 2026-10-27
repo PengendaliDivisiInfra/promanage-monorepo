@@ -1,6 +1,6 @@
-import { cookies } from 'next/headers';
+﻿import { cookies } from 'next/headers';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
-import { CURRENT_PROJECT_COOKIE } from '@/lib/supabase/project';
+import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
 
 export default async function DashboardPage() {
   const cookieStore = await cookies();
