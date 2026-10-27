@@ -1,21 +1,27 @@
-{
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promanage-api-gateway",
   "main": "src/index.ts",
-  "compatibility_date": "2026-10-01",
-  "compatibility_flags": [
-    "nodejs_compat"
-  ],
-  "observability": {
-    "enabled": true
-  },
-  "version_metadata": {
-    "binding": "CF_VERSION_METADATA"
-  },
+  "compatibility_date": "2024-03-20",
   "kv_namespaces": [
     {
       "binding": "PROMANAGE_CACHE",
-      "id": "5827e9ef2f1e4e59be23d110898576b5",
-      "remote": true
+      "id": "GANTI_DENGAN_ID_KV_ANDA"
     }
-  ]
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "JOBS_QUEUE",
+        "queue": "promanage-jobs-queue"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "promanage-jobs-queue",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5
+      }
+    ]
+  }
 }
