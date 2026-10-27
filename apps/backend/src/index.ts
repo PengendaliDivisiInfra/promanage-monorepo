@@ -43,7 +43,6 @@ export default Sentry.withSentry(
           limiter: Ratelimit.slidingWindow(20, "10 s"), // Maksimal 20 req / 10 detik
         });
 
-        // Ambil IP dari Cloudflare
         const ip = request.headers.get("CF-Connecting-IP") || "127.0.0.1";
         const { success, limit, remaining } = await rateLimiter.limit(ip);
 
@@ -59,7 +58,7 @@ export default Sentry.withSentry(
           });
         }
       } catch (err) {
-        // Jika Upstash error (misal jaringan down), kita log ke Sentry tapi biarkan request lewat
+        // Jika Upstash error, log ke Sentry tapi biarkan request lewat
         Sentry.captureException(err);
       }
       // ============================================================
@@ -152,11 +151,24 @@ export default Sentry.withSentry(
         }
 
         // ============================================================
-        // ENDPOINT: GET /api/health
+        // ENDPOINT: GET /api/health (ENHANCED)
         // ============================================================
         if (url.pathname === "/api/health") {
-          return new Response(JSON.stringify({ status: "ok", message: "Gateway is healthy" }), {
-            status: 200,
+          // Cek koneksi ke Supabase (Ping)
+          const { error: dbError } = await supabase.from('projects').select('id').limit(1);
+          
+          const status = dbError ? 'degraded' : 'ok';
+          const statusCode = dbError ? 503 : 200;
+
+          return new Response(JSON.stringify({ 
+            status, 
+            version: env.CF_VERSION_METADATA?.id || 'unknown',
+            timestamp: new Date().toISOString(),
+            services: {
+              database: dbError ? 'down' : 'up',
+            }
+          }), {
+            status: statusCode,
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -168,7 +180,13 @@ export default Sentry.withSentry(
         });
 
       } catch (error) {
-        Sentry.captureException(error);
+        // Tangkap error dengan Sentry Tags
+        Sentry.captureException(error, {
+          tags: {
+            path: new URL(request.url).pathname,
+            method: request.method,
+          }
+        });
         return new Response(JSON.stringify({ error: "Internal Server Error" }), { 
           status: 500, 
           headers: { ...corsHeaders, "Content-Type": "application/json" } 
