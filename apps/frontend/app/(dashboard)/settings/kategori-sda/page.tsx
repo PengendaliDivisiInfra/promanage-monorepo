@@ -1,16 +1,19 @@
-﻿export const revalidate = 60;
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
 import { KategoriSdaManager } from '@/components/settings/KategoriSdaManager';
 import { getKategoriSdaList } from '@/app/actions/kategori-sda';
 import { createClient } from '@/lib/supabase/server';
 
+// Pindahkan dynamic ke atas dan hapus revalidate agar tidak bentrok
 export const dynamic = 'force-dynamic';
 
 export default async function KategoriSdaSettingsPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect('/login');
+  
+  if (!user) {
+    redirect('/login');
+  }
 
   const { data: profile } = await (supabase as any)
     .from('profiles')
@@ -18,6 +21,7 @@ export default async function KategoriSdaSettingsPage() {
     .eq('id', user.id)
     .single();
 
+  // Pastikan user punya akses
   if (!profile?.is_super_admin && !['owner', 'admin'].includes(profile?.role || '')) {
     redirect('/dashboard');
   }

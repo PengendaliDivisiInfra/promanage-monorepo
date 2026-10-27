@@ -16,17 +16,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.accessToken = account.access_token;
       }
 
-      // Ambil data profil dari Supabase jika token belum punya org_id
-      if (user?.email && !token.org_id) {
+      const emailToFetch = user?.email || token.email;
+
+      if (emailToFetch && !token.org_id) {
+        // Gunakan Service Role Key agar menembus RLS saat proses login
         const supabase = createClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL!,
-          process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+          process.env.SUPABASE_SERVICE_ROLE_KEY! // Wajib ada di .env Vercel
         );
 
-        const { data: profile } = await supabase
+        const { data: profile, error } = await supabase
           .from('profiles')
           .select('id, org_id, role, is_super_admin')
-          .eq('email', user.email)
+          .eq('email', emailToFetch)
           .single();
 
         if (profile) {
@@ -34,6 +36,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.org_id = profile.org_id;
           token.role = profile.role;
           token.is_super_admin = profile.is_super_admin;
+        }
+        
+        if (error) {
+          console.error("Gagal fetch profile di auth.ts:", error.message);
         }
       }
       return token;
@@ -43,7 +49,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.accessToken = token.accessToken as string;
       }
       
-      // FIX: Casting session.user as any untuk menembus strict type
       const sessionUser = session.user as any;
       sessionUser.id = token.id as string;
       sessionUser.org_id = token.org_id as string;

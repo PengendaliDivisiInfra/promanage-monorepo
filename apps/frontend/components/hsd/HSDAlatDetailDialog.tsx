@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useTransition } from 'react';
 import { saveHSDAlatDetail } from '@/app/actions/hsd-detail';
@@ -72,9 +72,9 @@ export function HSDAlatDetailDialog({ hsdId, hsdName, initialData, onSuccess }: 
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-bold">Detail HSD Alat</h2>
-                    <p className="text-xs text-gray-500">{hsdName} — Pasal 9 SE DJBK 68/2024</p>
+                    <p className="text-xs text-gray-500">{hsdName} â€” Pasal 9 SE DJBK 68/2024</p>
                   </div>
-                  <button type="button" onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl">×</button>
+                  <button type="button" onClick={() => setOpen(false)} className="text-gray-400 hover:text-gray-600 text-xl">Ã—</button>
                 </div>
 
                 {/* Biaya Pasti */}
@@ -117,7 +117,7 @@ export function HSDAlatDetailDialog({ hsdId, hsdName, initialData, onSuccess }: 
 
                 {/* Efficiency Factor */}
                 <div>
-                  <label className="block text-xs font-medium mb-1">Faktor Efisiensi (0.3 – 1.0)</label>
+                  <label className="block text-xs font-medium mb-1">Faktor Efisiensi (0.3 - 1.0)</label>
                   <input
                     name="efficiency_factor"
                     type="number"
