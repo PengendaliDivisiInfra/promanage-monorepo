@@ -24,7 +24,7 @@ export default async function LoginPage() {
       .single();
 
     if (profile?.org_id) redirect('/dashboard');
-    redirect('/onboarding');
+    // Redirect handled by NextAuth
   }
 
   return (
@@ -132,3 +132,4 @@ export default async function LoginPage() {
     </PremiumBackground>
   );
 }
+
