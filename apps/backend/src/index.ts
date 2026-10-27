@@ -22,9 +22,6 @@ export default Sentry.withSentry(
     tracesSampleRate: 0.1,
   }),
   {
-    // ============================================================
-    // HANDLER 1: FETCH (HTTP API GATEWAY)
-    // ============================================================
     async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
       const origin = request.headers.get("Origin");
       const corsHeaders = getCorsHeaders(origin);
@@ -33,7 +30,6 @@ export default Sentry.withSentry(
         return new Response(null, { status: 204, headers: corsHeaders });
       }
 
-      // Zero Trust Rate Limiter
       try {
         const redis = new Redis({ url: env.UPSTASH_REDIS_REST_URL, token: env.UPSTASH_REDIS_REST_TOKEN });
         const rateLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(20, "10 s") });
@@ -42,8 +38,7 @@ export default Sentry.withSentry(
 
         if (!success) {
           return new Response(JSON.stringify({ error: "Too Many Requests" }), {
-            status: 429,
-            headers: { ...corsHeaders, "Content-Type": "application/json", "X-RateLimit-Limit": limit.toString(), "X-RateLimit-Remaining": remaining.toString() },
+            status: 429, headers: { ...corsHeaders, "Content-Type": "application/json", "X-RateLimit-Limit": limit.toString(), "X-RateLimit-Remaining": remaining.toString() },
           });
         }
       } catch (err) {
@@ -54,7 +49,7 @@ export default Sentry.withSentry(
         const url = new URL(request.url);
         const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
 
-        // ENDPOINT ASINKRON (PRODUCER)
+        // PRODUCER ENDPOINT
         if (url.pathname === "/api/reports/generate" && request.method === "POST") {
           const body = await request.json() as any;
           if (!body.projectId || !body.reportType) {
@@ -69,7 +64,6 @@ export default Sentry.withSentry(
           });
         }
 
-        // Endpoint lama (AHSP, HSD, Health) tetap di sini...
         if (url.pathname === "/api/health") {
           const { error: dbError } = await supabase.from('projects').select('id').limit(1);
           return new Response(JSON.stringify({ status: dbError ? 'degraded' : 'ok', version: env.CF_VERSION_METADATA?.id }), {
@@ -78,41 +72,61 @@ export default Sentry.withSentry(
         }
 
         return new Response(JSON.stringify({ error: "Endpoint not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
       } catch (error) {
         Sentry.captureException(error, { tags: { path: new URL(request.url).pathname, method: request.method } });
         return new Response(JSON.stringify({ error: "Internal Server Error" }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
     },
 
-    // ============================================================
-    // HANDLER 2: QUEUE (BACKGROUND CONSUMER)
-    // ============================================================
+    // CONSUMER WORKER (Proses Nyata)
     async queue(batch: MessageBatch<any>, env: Env, ctx: ExecutionContext): Promise<void> {
       const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
 
       for (const message of batch.messages) {
         try {
-          console.log("[QUEUE] Memproses Job ID: " + message.body.jobId + " - " + message.body.reportType);
+          console.log(`[QUEUE] Memproses Job ID: ${message.body.jobId} - ${message.body.reportType}`);
           
-          // Simulasi proses berat (generate PDF / laporan besar)
-          await new Promise(resolve => setTimeout(resolve, 5000)); 
+          // 1. Ambil data asli dari Supabase berdasarkan projectId
+          const { data: tasks, error: fetchErr } = await supabase
+            .from('tasks')
+            .select('name, cost, progress_pct')
+            .eq('project_id', message.body.projectId);
 
-          const { error } = await supabase.from('generated_reports').insert({
+          if (fetchErr) throw fetchErr;
+
+          // 2. Generate CSV Content (Simulasi Laporan Excel/PDF)
+          const csvHeader = "Task Name,Cost (IDR),Progress (%)\n";
+          const csvRows = (tasks || []).map(t => `"${t.name}",${t.cost},${t.progress_pct}`).join('\n');
+          const fileContent = csvHeader + csvRows;
+
+          // 3. Upload ke Supabase Storage (Bucket: reports)
+          const fileName = `${message.body.projectId}/${message.body.jobId}.csv`;
+          const { error: uploadErr } = await supabase.storage
+            .from('reports')
+            .upload(fileName, fileContent, { contentType: 'text/csv', upsert: true });
+
+          if (uploadErr) throw uploadErr;
+
+          // 4. Dapatkan Public URL
+          const { data: urlData } = supabase.storage.from('reports').getPublicUrl(fileName);
+
+          // 5. Simpan log ke database
+          const { error: dbErr } = await supabase.from('generated_reports').insert({
             job_id: message.body.jobId,
             project_id: message.body.projectId,
             report_type: message.body.reportType,
             status: 'completed',
-            file_url: "https://storage.promanage.com/reports/" + message.body.jobId + ".pdf",
+            file_url: urlData.publicUrl,
             created_at: new Date().toISOString()
           });
 
-          if (error) throw error;
+          if (dbErr) throw dbErr;
 
-          console.log("[QUEUE] Job ID: " + message.body.jobId + " Selesai.");
+          console.log(`[QUEUE] Job ID: ${message.body.jobId} Selesai.`);
           message.ack();
         } catch (error) {
-          console.error("[QUEUE] Gagal memproses Job ID: " + message.body.jobId, error);
+          console.error(`[QUEUE] Gagal memproses Job ID: ${message.body.jobId}`, error);
+          Sentry.captureException(error, { tags: { queue: 'reports', jobId: message.body.jobId } });
           message.retry();
         }
       }
