@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import Image from 'next/image';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { CheckCircle2, Calculator, FileText } from 'lucide-react';
 import { LoginButton } from './LoginButton';
 import { FeatureShowcase } from '@/components/login/FeatureShowcase';
@@ -13,18 +13,13 @@ import { PremiumBackground } from '@/components/auth/premium-background';
 import { ThemeToggle } from '@/components/theme-toggle';
 
 export default async function LoginPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (user) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('org_id')
-      .eq('id', user.id)
-      .single();
-
-    if (profile?.org_id) redirect('/dashboard');
-    // Redirect handled by NextAuth
+  const session = await auth();
+  if (session?.user) {
+    if ((session.user as any)?.org_id) {
+      redirect('/dashboard');
+    } else {
+      redirect('/onboarding');
+    }
   }
 
   return (
@@ -132,4 +127,5 @@ export default async function LoginPage() {
     </PremiumBackground>
   );
 }
+
 

@@ -1,8 +1,8 @@
-'use client';
+﻿'use client';
 
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { signIn } from 'next-auth/react';
 import { Loader2, AlertCircle } from 'lucide-react';
 
 export function LoginButton() {
@@ -10,24 +10,11 @@ export function LoginButton() {
   const errorParam = searchParams.get('error');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleGoogleSignIn = async () => {
+  const handleSignIn = async () => {
     setIsLoading(true);
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
-          queryParams: {
-            access_type: 'offline',
-            prompt: 'consent',
-          },
-        },
-      });
-      if (error) {
-        console.error('[Login] OAuth error:', error.message);
-        setIsLoading(false);
-      }
+      // Menggunakan NextAuth (Auth0)
+      await signIn('auth0', { callbackUrl: '/dashboard' });
     } catch (err: any) {
       console.error('[Login] Unexpected:', err?.message);
       setIsLoading(false);
@@ -48,7 +35,7 @@ export function LoginButton() {
 
       <button
         type="button"
-        onClick={handleGoogleSignIn}
+        onClick={handleSignIn}
         disabled={isLoading}
         className="group w-full h-12 rounded-xl bg-white border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/30 text-slate-700 font-semibold text-sm shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
       >
