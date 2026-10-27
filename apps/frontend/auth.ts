@@ -18,7 +18,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       const emailToFetch = user?.email || token.email;
 
-      if (emailToFetch && !token.org_id) {
+      if (emailToFetch) {
         // Gunakan Service Role Key agar menembus RLS saat proses login
         const supabase = createClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -59,3 +59,4 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
 });
+
