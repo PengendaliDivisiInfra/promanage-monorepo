@@ -1,8 +1,9 @@
-'use server';
+﻿'use server';
 
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { cookies } from 'next/headers';
 import { CURRENT_PROJECT_COOKIE } from '@/lib/supabase/project';
 
 /**
@@ -13,7 +14,8 @@ export async function setCurrentProject(projectId: string) {
   if (!projectId) return { ok: false, error: 'Project ID required' };
 
   const supabase: any = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await auth();
+  const user = session?.user;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const { data: profile } = await supabase
@@ -48,7 +50,8 @@ export async function setCurrentProject(projectId: string) {
  */
 export async function getProjectsForSwitcher() {
   const supabase: any = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await auth();
+  const user = session?.user;
   if (!user) return { ok: false, projects: [], currentProjectId: null };
 
   const { data: profile } = await supabase
