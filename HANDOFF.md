@@ -66,3 +66,17 @@ ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
 - [x] **Cloudflare Queues**: Queue `promanage-jobs-queue` dibuat dan terhubung ke Worker.
 - [x] **Producer Endpoint**: `POST /api/reports/generate` mengembalikan `202 Accepted` dan mengirim job ke antrean.
 - [x] **Consumer Worker**: Background worker memproses antrean secara asinkron (simulasi 5 detik) dan menyimpan hasil ke Supabase.
+
+## ARSITEKTUR ENTERPRISE (SELESAI)
+- [x] **Phase 1**: CI/CD (GitHub Actions, Lint, Type Check, Audit).
+- [x] **Phase 2**: Zero Trust (Auth0 SSO, Upstash Redis Rate Limiter).
+- [x] **Phase 3**: Observability (Pino Logging, Sentry, UptimeRobot).
+- [x] **Phase 4**: Event-Driven (Cloudflare Queues untuk background jobs).
+*Catatan: Phase 5 (DB Scaling) & Phase 6 (Kubernetes) di-skip karena alasan biaya. Fokus beralih ke Business Logic.*
+
+## ROADMAP BISNIS (NEXT SPRINT)
+### Sprint 4: Core Engineering Features
+- [ ] **EVM Engine**: Validasi rumus SPI/CPI/EAC sesuai PMBOK.
+- [ ] **AHSP**: Penyempurnaan Resource Explosion (Upah, Bahan, Alat).
+- [ ] **Reporting (Async)**: Implementasi trigger Cloudflare Queue untuk Generate Laporan PDF/IPMR & Ekspor Excel.
+- [ ] **UI/UX**: Tambahkan toast notification "Processing..." dan polling status untuk job async.
