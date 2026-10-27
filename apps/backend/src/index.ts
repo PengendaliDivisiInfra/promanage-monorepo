@@ -1,6 +1,8 @@
 import * as Sentry from "@sentry/cloudflare";
 import { getCorsHeaders } from "./cors";
 import { createClient } from "@supabase/supabase-js";
+import { Redis } from "@upstash/redis";
+import { Ratelimit } from "@upstash/ratelimit";
 
 interface Env {
   SUPABASE_URL: string;
@@ -8,6 +10,8 @@ interface Env {
   SENTRY_DSN: string;
   CF_VERSION_METADATA: { id: string };
   PROMANAGE_CACHE: KVNamespace;
+  UPSTASH_REDIS_REST_URL: string;
+  UPSTASH_REDIS_REST_TOKEN: string;
 }
 
 export default Sentry.withSentry(
@@ -25,6 +29,40 @@ export default Sentry.withSentry(
       if (request.method === "OPTIONS") {
         return new Response(null, { status: 204, headers: corsHeaders });
       }
+
+      // ============================================================
+      // ZERO TRUST: RATE LIMITING MIDDLEWARE
+      // ============================================================
+      try {
+        const redis = new Redis({
+          url: env.UPSTASH_REDIS_REST_URL,
+          token: env.UPSTASH_REDIS_REST_TOKEN,
+        });
+        const rateLimiter = new Ratelimit({
+          redis,
+          limiter: Ratelimit.slidingWindow(20, "10 s"), // Maksimal 20 req / 10 detik
+        });
+
+        // Ambil IP dari Cloudflare
+        const ip = request.headers.get("CF-Connecting-IP") || "127.0.0.1";
+        const { success, limit, remaining } = await rateLimiter.limit(ip);
+
+        if (!success) {
+          return new Response(JSON.stringify({ error: "Too Many Requests" }), {
+            status: 429,
+            headers: { 
+              ...corsHeaders, 
+              "Content-Type": "application/json",
+              "X-RateLimit-Limit": limit.toString(),
+              "X-RateLimit-Remaining": remaining.toString()
+            },
+          });
+        }
+      } catch (err) {
+        // Jika Upstash error (misal jaringan down), kita log ke Sentry tapi biarkan request lewat
+        Sentry.captureException(err);
+      }
+      // ============================================================
 
       try {
         const url = new URL(request.url);
@@ -73,12 +111,11 @@ export default Sentry.withSentry(
         }
 
         // ============================================================
-        // ENDPOINT: GET /api/master/hsd (DENGAN CACHING) -- BARU
+        // ENDPOINT: GET /api/master/hsd (DENGAN CACHING)
         // ============================================================
         if (url.pathname === "/api/master/hsd" && request.method === "GET") {
           const cacheKey = "master_hsd_all";
           
-          // 1. Coba ambil dari KV Cache
           let cachedData = await env.PROMANAGE_CACHE.get(cacheKey, { type: "json" });
           
           if (cachedData) {
@@ -92,15 +129,12 @@ export default Sentry.withSentry(
             });
           }
 
-          // 2. Jika tidak ada (Cache Miss), ambil dari Supabase
-          // (Sesuaikan filter .eq jika HSD butuh filter khusus, misal .eq('is_active', true))
           const { data, error } = await supabase
             .from('master_hsd')
             .select('*'); 
 
           if (error) throw error;
 
-          // 3. Simpan ke KV (TTL 1 Jam)
           ctx.waitUntil(
             env.PROMANAGE_CACHE.put(cacheKey, JSON.stringify(data), {
               expirationTtl: 3600, 
