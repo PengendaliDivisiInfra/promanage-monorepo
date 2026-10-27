@@ -191,8 +191,8 @@ export async function getProjectHSDFromComponents(): Promise<{
     // 7. Sort: kategori (Upah → Bahan → Alat) lalu code
     const catOrder: Record<string, number> = { Upah: 1, Bahan: 2, Alat: 3 };
     items.sort((a, b) => {
-      var oa = catOrder[a.category] || 99;
-      var ob = catOrder[b.category] || 99;
+      const oa = catOrder[a.category] || 99;
+      const ob = catOrder[b.category] || 99;
       if (oa !== ob) return oa - ob;
       return a.code.localeCompare(b.code);
     });

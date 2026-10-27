@@ -15,17 +15,17 @@ interface Props {
 type Zoom = 'week' | 'biweek' | 'month';
 
 export function TimeScheduleClient({ data, projectName }: Props) {
-  var [zoom, setZoom] = useState<Zoom>('week');
-  var [filterSummary, setFilterSummary] = useState(false);
-  var [search, setSearch] = useState('');
-  var [showSCurve, setShowSCurve] = useState(true);
+  const [zoom, setZoom] = useState<Zoom>('week');
+  const [filterSummary, setFilterSummary] = useState(false);
+  const [search, setSearch] = useState('');
+  const [showSCurve, setShowSCurve] = useState(true);
 
   // Apply filter
-  var filteredData = useMemo<ScheduleData>(function () {
-    var rows = data.rows;
+  const filteredData = useMemo<ScheduleData>(function () {
+    let rows = data.rows;
     if (filterSummary) rows = rows.filter(function (r) { return !r.isSummary; });
     if (search) {
-      var q = search.toLowerCase();
+      const q = search.toLowerCase();
       rows = rows.filter(function (r) { return r.task.name.toLowerCase().includes(q); });
     }
     return { ...data, rows: rows };
@@ -37,14 +37,14 @@ export function TimeScheduleClient({ data, projectName }: Props) {
       toast.info('Tidak ada data untuk export');
       return;
     }
-    var header = ['No', 'WBS', 'Uraian', 'Sat', 'Vol', 'Bobo (%)'];
+    const header = ['No', 'WBS', 'Uraian', 'Sat', 'Vol', 'Bobo (%)'];
     filteredData.weeks.forEach(function (w) {
       header.push(w.label);
     });
-    var lines = [header.map(function (h) { return '"' + h + '"'; }).join(',')];
+    const lines = [header.map(function (h) { return '"' + h + '"'; }).join(',')];
 
     filteredData.rows.forEach(function (row, i) {
-      var cells = [
+      const cells = [
         String(i + 1),
         row.task.wbs || '',
         row.task.name,
@@ -53,7 +53,7 @@ export function TimeScheduleClient({ data, projectName }: Props) {
         row.isSummary ? '' : row.bobo.toFixed(3),
       ];
       filteredData.weeks.forEach(function (w) {
-        var v = row.weeklyPct[w.index] || 0;
+        const v = row.weeklyPct[w.index] || 0;
         cells.push(v > 0 ? v.toFixed(2) : '');
       });
       lines.push(cells.map(function (c) {
@@ -61,9 +61,9 @@ export function TimeScheduleClient({ data, projectName }: Props) {
       }).join(','));
     });
 
-    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
     a.href = url;
     a.download = 'time-schedule-' + new Date().toISOString().slice(0, 10) + '.csv';
     a.click();

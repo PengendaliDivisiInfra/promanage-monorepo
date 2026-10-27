@@ -2,11 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "promanage-api-gateway",
   "main": "src/index.ts",
-  "compatibility_date": "2024-03-20",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "version_metadata": {
+    "binding": "CF_VERSION_METADATA"
+  },
   "kv_namespaces": [
     {
       "binding": "PROMANAGE_CACHE",
-      "id": "GANTI_DENGAN_ID_KV_ANDA"
+      "id": "5827e9ef2f1e4e59be23d110898576b5"
     }
   ],
   "queues": {
@@ -23,5 +27,11 @@
         "max_batch_timeout": 5
       }
     ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    }
   }
 }

@@ -28,7 +28,7 @@ function fmtPct(v: number): string {
 
 function renderBarCell(value: number) {
   if (value <= 0) return <div className="h-full w-full" />;
-  var opacity = Math.min(0.85, Math.max(0.15, value / 25));
+  const opacity = Math.min(0.85, Math.max(0.15, value / 25));
   return (
     <div
       className="h-full w-full flex items-center justify-center text-[9px] font-medium text-emerald-900"
@@ -41,14 +41,14 @@ function renderBarCell(value: number) {
 
 function groupWeeks(weeks: WeekInfo[], zoom: 'week' | 'biweek' | 'month'): WeekInfo[][] {
   if (zoom === 'week') return weeks.map(function (w) { return [w]; });
-  var groups: WeekInfo[][] = [];
+  const groups: WeekInfo[][] = [];
   if (zoom === 'biweek') {
-    for (var i = 0; i < weeks.length; i += 2) {
+    for (let i = 0; i < weeks.length; i += 2) {
       groups.push(weeks.slice(i, i + 2));
     }
   } else {
-    var cur: WeekInfo[] = [];
-    var curMonth = '';
+    let cur: WeekInfo[] = [];
+    let curMonth = '';
     weeks.forEach(function (w) {
       if (w.monthLabel !== curMonth && cur.length > 0) {
         groups.push(cur);
@@ -76,7 +76,7 @@ function renderCumulativeRow(
         {label}
       </div>
       {weekGroups.map(function (grp, i) {
-        var value = isCumulative
+        const value = isCumulative
           ? (grp[grp.length - 1] && values[grp[grp.length - 1].index] != null ? values[grp[grp.length - 1].index] : 0)
           : grp.reduce(function (sum, w) { return sum + (values[w.index] || 0); }, 0);
         return (
@@ -94,28 +94,28 @@ function renderCumulativeRow(
 }
 
 export function TimeScheduleTable({ data, zoom, showSCurve = false }: Props) {
-  var cellW = WEEK_WIDTH[zoom];
-  var weekGroups = useMemo(function () { return groupWeeks(data.weeks, zoom); }, [data.weeks, zoom]);
-  var totalTimelineW = weekGroups.length * cellW;
-  var rowsH = data.rows.length * ROW_HEIGHT;
+  const cellW = WEEK_WIDTH[zoom];
+  const weekGroups = useMemo(function () { return groupWeeks(data.weeks, zoom); }, [data.weeks, zoom]);
+  const totalTimelineW = weekGroups.length * cellW;
+  const rowsH = data.rows.length * ROW_HEIGHT;
 
   // S-Curve overlay points
-  var curve = useMemo(function () {
+  const curve = useMemo(function () {
     if (!showSCurve) return null;
-    var weekToGroupIdx: number[] = [];
+    const weekToGroupIdx: number[] = [];
     weekGroups.forEach(function (grp, gi) {
       grp.forEach(function (w) { weekToGroupIdx[w.index] = gi; });
     });
 
     function point(wi: number, pct: number) {
-      var gi = weekToGroupIdx[wi] != null ? weekToGroupIdx[wi] : 0;
-      var x = gi * cellW + cellW / 2;
-      var y = rowsH * (1 - pct / 100);
+      const gi = weekToGroupIdx[wi] != null ? weekToGroupIdx[wi] : 0;
+      const x = gi * cellW + cellW / 2;
+      const y = rowsH * (1 - pct / 100);
       return { x: x, y: y, pct: pct };
     }
 
-    var planPoints = (data.planCumulative || []).map(function (pct, wi) { return point(wi, pct); });
-    var actualPoints = (data.actualCumulative || []).map(function (pct, wi) { return point(wi, pct); });
+    const planPoints = (data.planCumulative || []).map(function (pct, wi) { return point(wi, pct); });
+    const actualPoints = (data.actualCumulative || []).map(function (pct, wi) { return point(wi, pct); });
 
     return { planPoints: planPoints, actualPoints: actualPoints };
   }, [showSCurve, data.planCumulative, data.actualCumulative, weekGroups, cellW, rowsH]);
@@ -174,10 +174,10 @@ export function TimeScheduleTable({ data, zoom, showSCurve = false }: Props) {
 
           {/* Task rows */}
           {data.rows.map(function (row, rowIdx) {
-            var isSum = row.isSummary;
-            var indent = (row.outlineLevel - 1) * 12;
-            var groupedPct = weekGroups.map(function (grp) {
-              var sum = 0;
+            const isSum = row.isSummary;
+            const indent = (row.outlineLevel - 1) * 12;
+            const groupedPct = weekGroups.map(function (grp) {
+              let sum = 0;
               grp.forEach(function (w) { sum += row.weeklyPct[w.index] || 0; });
               return sum;
             });
@@ -274,15 +274,15 @@ export function TimeScheduleTable({ data, zoom, showSCurve = false }: Props) {
               {/* Session 31: Milestone markers 10% */}
               {[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (pct) {
                 // Cari index pertama di planCumulative yang >= pct
-                var foundIdx = -1;
-                for (var ii = 0; ii < (curve?.planPoints?.length || 0); ii++) {
+                let foundIdx = -1;
+                for (let ii = 0; ii < (curve?.planPoints?.length || 0); ii++) {
                   if ((curve?.planPoints?.[ii]?.pct || 0) >= pct) {
                     foundIdx = ii;
                     break;
                   }
                 }
                 if (foundIdx < 0) return null;
-                var p = curve?.planPoints?.[foundIdx]; if (!p) return null;
+                const p = curve?.planPoints?.[foundIdx]; if (!p) return null;
                 return (
                   <g key={'ms' + pct}>
                     <line
@@ -328,7 +328,7 @@ export function TimeScheduleTable({ data, zoom, showSCurve = false }: Props) {
           {/* Y labels + grid ticks aligned with rows */}
           <div style={{ height: rowsH }} className="relative">
             {[100, 75, 50, 25, 0].map(function (pct) {
-              var topPct = 100 - pct;
+              const topPct = 100 - pct;
               return (
                 <div
                   key={pct}

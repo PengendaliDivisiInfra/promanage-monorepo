@@ -114,7 +114,7 @@ export async function getTasksByProject(projectId: string, useAdminClient = fals
 
   // 3b. Fetch task_resources (AHSP-driven explosion output)
   // Robust: coba dengan unit_price dulu; kalau PostgREST belum kenal kolomnya, fallback tanpa unit_price.
-  let taskResQuery: any = await supabase
+  const taskResQuery: any = await supabase
     .from('task_resources')
     .select(`
       task_id, hsd_id, component_type, coefficient, volume,

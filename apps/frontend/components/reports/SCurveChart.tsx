@@ -39,23 +39,23 @@ ChartJS.register(
 const phaseBandPlugin = {
   id: 'phaseBands',
   beforeDatasetsDraw: function (chart: any, _args: any, opts: any) {
-    var chartArea = chart.chartArea;
-    var scales = chart.scales;
+    const chartArea = chart.chartArea;
+    const scales = chart.scales;
     if (!chartArea || !opts || !opts.phases) return;
 
-    var xScale = scales.x;
-    var phases = opts.phases;
-    var ctx = chart.ctx;
+    const xScale = scales.x;
+    const phases = opts.phases;
+    const ctx = chart.ctx;
 
     ctx.save();
-    var bands: [number, number, string][] = [];
+    const bands: [number, number, string][] = [];
     if (phases.slowStart) bands.push([phases.slowStart[0], phases.slowStart[1], 'rgba(59, 130, 246, 0.05)']);
     if (phases.rapidGrowth) bands.push([phases.rapidGrowth[0], phases.rapidGrowth[1], 'rgba(16, 185, 129, 0.06)']);
     if (phases.taperingOff) bands.push([phases.taperingOff[0], phases.taperingOff[1], 'rgba(245, 158, 11, 0.06)']);
 
     bands.forEach(function (b) {
-      var x1 = xScale.getPixelForValue(b[0]);
-      var x2 = xScale.getPixelForValue(b[1]);
+      const x1 = xScale.getPixelForValue(b[0]);
+      const x2 = xScale.getPixelForValue(b[1]);
       ctx.fillStyle = b[2];
       ctx.fillRect(x1, chartArea.top, Math.max(0, x2 - x1), chartArea.bottom - chartArea.top);
     });
@@ -67,12 +67,12 @@ const phaseBandPlugin = {
 const inflectionPlugin = {
   id: 'inflectionLine',
   afterDatasetsDraw: function (chart: any, _args: any, opts: any) {
-    var chartArea = chart.chartArea;
+    const chartArea = chart.chartArea;
     if (!chartArea || !opts || opts.x0 == null) return;
 
-    var xScale = chart.scales.x;
-    var x = xScale.getPixelForValue(opts.x0);
-    var ctx = chart.ctx;
+    const xScale = chart.scales.x;
+    const x = xScale.getPixelForValue(opts.x0);
+    const ctx = chart.ctx;
 
     ctx.save();
     ctx.strokeStyle = 'rgba(217, 70, 239, 0.65)';
@@ -96,28 +96,28 @@ interface SCurveChartProps {
 }
 
 export function SCurveChart({ data }: SCurveChartProps) {
-  var [showTheoretical, setShowTheoretical] = useState(true);
-  var [showPhases, setShowPhases] = useState(true);
+  const [showTheoretical, setShowTheoretical] = useState(true);
+  const [showPhases, setShowPhases] = useState(true);
 
   // Fit logistic ke PV
-  var fit = fitLogistic(data.pv);
-  var x0 = findInflection(data.pv);
-  var phases = computePhases(x0, data.labels.length);
-  var deviations = detectDeviations(data.pv, data.ev, data.labels);
+  const fit = fitLogistic(data.pv);
+  const x0 = findInflection(data.pv);
+  const phases = computePhases(x0, data.labels.length);
+  const deviations = detectDeviations(data.pv, data.ev, data.labels);
 
   // Session 31: hitung status deviasi untuk badge PUPR
-  var lastPv = data.pv.length > 0 ? data.pv[data.pv.length - 1] : 0;
-  var lastEv = data.ev.length > 0 ? data.ev[data.ev.length - 1] : 0;
-  var currentDeviation = lastPv > 0 ? ((lastEv - lastPv) / lastPv) * 100 : 0;
-  var deviationStatus = classifyDeviation(currentDeviation);
+  const lastPv = data.pv.length > 0 ? data.pv[data.pv.length - 1] : 0;
+  const lastEv = data.ev.length > 0 ? data.ev[data.ev.length - 1] : 0;
+  const currentDeviation = lastPv > 0 ? ((lastEv - lastPv) / lastPv) * 100 : 0;
+  const deviationStatus = classifyDeviation(currentDeviation);
 
   // Normalize theoretical curve ke skala PV (PV max)
-  var pvMax = Math.max.apply(null, data.pv.concat([0]));
-  var theoreticalScaled = fit.curve.map(function (v) {
+  const pvMax = Math.max.apply(null, data.pv.concat([0]));
+  const theoreticalScaled = fit.curve.map(function (v) {
     return fit.L > 0 ? (v / fit.L) * pvMax : 0;
   });
 
-  var datasets: any[] = [
+  const datasets: any[] = [
     {
       label: 'Planned Value (PV)',
       data: data.pv,
@@ -172,7 +172,7 @@ export function SCurveChart({ data }: SCurveChartProps) {
     });
   }
 
-  var options: any = {
+  const options: any = {
     responsive: true,
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
@@ -185,7 +185,7 @@ export function SCurveChart({ data }: SCurveChartProps) {
       tooltip: {
         callbacks: {
           label: function (context: any) {
-            var label = context.dataset.label || '';
+            let label = context.dataset.label || '';
             if (label) label += ': ';
             if (context.parsed.y !== null) {
               label += new Intl.NumberFormat('id-ID', {
@@ -227,8 +227,8 @@ export function SCurveChart({ data }: SCurveChartProps) {
     );
   }
 
-  var criticalCount = deviations.filter(function (d) { return d.severity === 'critical'; }).length;
-  var warningCount = deviations.filter(function (d) { return d.severity === 'warning'; }).length;
+  const criticalCount = deviations.filter(function (d) { return d.severity === 'critical'; }).length;
+  const warningCount = deviations.filter(function (d) { return d.severity === 'warning'; }).length;
 
   return (
     <div className="space-y-4">

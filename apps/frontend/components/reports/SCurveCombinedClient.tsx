@@ -22,7 +22,7 @@ export function SCurveCombinedClient({
   projectName,
   defaultTab = 'chart',
 }: Props) {
-  var [tab, setTab] = useState<Tab>(defaultTab);
+  const [tab, setTab] = useState<Tab>(defaultTab);
 
   return (
     <div className="space-y-4">

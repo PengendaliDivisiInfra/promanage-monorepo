@@ -11,30 +11,30 @@ export interface LogisticFit {
 
 // -- Fit logistic curve ke data (grid search sederhana) --
 export function fitLogistic(data: number[]): LogisticFit {
-  var n = data.length;
+  const n = data.length;
   if (n < 3) {
     return { L: 0, k: 0, x0: 0, curve: data.slice(), sse: 0 };
   }
 
-  var L = 0;
-  for (var i = 0; i < n; i++) {
+  let L = 0;
+  for (let i = 0; i < n; i++) {
     if (data[i] > L) L = data[i];
   }
   if (L <= 0) return { L: 0, k: 0, x0: 0, curve: data.slice(), sse: 0 };
 
-  var bestK = 0.3;
-  var bestX0 = n / 2;
-  var bestSse = Infinity;
-  var bestCurve: number[] = [];
+  let bestK = 0.3;
+  let bestX0 = n / 2;
+  let bestSse = Infinity;
+  let bestCurve: number[] = [];
 
-  for (var k = 0.1; k <= 1.0; k += 0.05) {
-    for (var x0 = n * 0.2; x0 <= n * 0.8; x0 += 0.5) {
-      var curve: number[] = [];
-      var sse = 0;
-      for (var j = 0; j < n; j++) {
-        var v = L / (1 + Math.exp(-k * (j - x0)));
+  for (let k = 0.1; k <= 1.0; k += 0.05) {
+    for (let x0 = n * 0.2; x0 <= n * 0.8; x0 += 0.5) {
+      const curve: number[] = [];
+      let sse = 0;
+      for (let j = 0; j < n; j++) {
+        const v = L / (1 + Math.exp(-k * (j - x0)));
         curve.push(v);
-        var diff = v - data[j];
+        const diff = v - data[j];
         sse += diff * diff;
       }
       if (sse < bestSse) {
@@ -51,10 +51,10 @@ export function fitLogistic(data: number[]): LogisticFit {
 
 // -- Compute deviation (%) = ((ev - pv) / pv) * 100 --
 export function computeDeviation(pv: number[], ev: number[]): number[] {
-  var result: number[] = [];
-  for (var i = 0; i < pv.length; i++) {
-    var p = pv[i];
-    var e = ev[i] || 0;
+  const result: number[] = [];
+  for (let i = 0; i < pv.length; i++) {
+    const p = pv[i];
+    const e = ev[i] || 0;
     result.push(p === 0 ? 0 : ((e - p) / p) * 100);
   }
   return result;
@@ -63,10 +63,10 @@ export function computeDeviation(pv: number[], ev: number[]): number[] {
 // -- Find inflection point (max slope) --
 export function findInflection(data: number[]): number {
   if (data.length < 3) return 0;
-  var maxSlope = -Infinity;
-  var idx = 0;
-  for (var i = 1; i < data.length - 1; i++) {
-    var slope = data[i + 1] - data[i - 1];
+  let maxSlope = -Infinity;
+  let idx = 0;
+  for (let i = 1; i < data.length - 1; i++) {
+    const slope = data[i + 1] - data[i - 1];
     if (slope > maxSlope) {
       maxSlope = slope;
       idx = i;
@@ -83,7 +83,7 @@ export interface PhaseRanges {
 }
 
 export function computePhases(x0: number, length: number): PhaseRanges {
-  var buffer = length * 0.15;
+  const buffer = length * 0.15;
   return {
     slowStart: [0, Math.max(1, Math.round(x0 - buffer))],
     rapidGrowth: [
@@ -109,13 +109,13 @@ export function detectDeviations(
   ev: number[],
   labels: string[]
 ): DeviationFlag[] {
-  var flags: DeviationFlag[] = [];
-  for (var i = 0; i < pv.length; i++) {
-    var p = pv[i] || 0;
-    var e = ev[i] || 0;
+  const flags: DeviationFlag[] = [];
+  for (let i = 0; i < pv.length; i++) {
+    const p = pv[i] || 0;
+    const e = ev[i] || 0;
     if (p === 0) continue;
 
-    var dev = ((e - p) / p) * 100;
+    const dev = ((e - p) / p) * 100;
     if (dev < -10) {
       flags.push({
         weekIdx: i,

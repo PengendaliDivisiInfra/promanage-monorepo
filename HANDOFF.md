@@ -61,3 +61,8 @@ ls.spec.ts\. Jalankan test untuk memastikan User A tidak bisa akses data User B.
 - [x] **Enhanced Health Check**: Endpoint `/api/health` di Cloudflare Worker mengecek koneksi Supabase & mengembalikan status 503 jika database down.
 - [x] **Sentry Tags**: Menambahkan tags path & method pada error capture di Worker.
 - [x] **External Uptime Monitoring**: UptimeRobot aktif memantau `https://promanage-api-gateway.engineringf.workers.dev/api/health` setiap 5 menit.
+
+### Phase 4: Event-Driven Architecture (SELESAI)
+- [x] **Cloudflare Queues**: Queue `promanage-jobs-queue` dibuat dan terhubung ke Worker.
+- [x] **Producer Endpoint**: `POST /api/reports/generate` mengembalikan `202 Accepted` dan mengirim job ke antrean.
+- [x] **Consumer Worker**: Background worker memproses antrean secara asinkron (simulasi 5 detik) dan menyimpan hasil ke Supabase.

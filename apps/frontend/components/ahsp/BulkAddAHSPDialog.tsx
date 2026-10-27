@@ -42,9 +42,9 @@ export function BulkAddAHSPDialog({ projectId, onSuccess }: Props) {
   }, [open]);
 
   const filtered = useMemo(() => {
-    var list = items;
+    let list = items;
     if (search) {
-      var q = search.toLowerCase();
+      const q = search.toLowerCase();
       list = list.filter((it) =>
         it.ahsp_code.toLowerCase().includes(q) ||
         it.description.toLowerCase().includes(q)
@@ -54,7 +54,7 @@ export function BulkAddAHSPDialog({ projectId, onSuccess }: Props) {
   }, [items, search]);
 
   function toggle(id: string) {
-    var next = new Set(selected);
+    const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
     setSelected(next);
@@ -75,7 +75,7 @@ export function BulkAddAHSPDialog({ projectId, onSuccess }: Props) {
     }
     setSaving(true);
     try {
-      var res = await bulkDuplicateAHSP(projectId, Array.from(selected));
+      const res = await bulkDuplicateAHSP(projectId, Array.from(selected));
       if (!res.ok) {
         toast.error(res.error || 'Gagal menambahkan');
         return;
