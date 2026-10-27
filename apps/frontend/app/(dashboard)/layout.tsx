@@ -1,22 +1,19 @@
-﻿import { Suspense } from 'react';
+﻿import { auth } from '@/auth';
+import { SessionProvider } from 'next-auth/react';
 import { DashboardShell } from './dashboard-shell';
 
 export const dynamic = 'force-dynamic';
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await auth();
+
   return (
-    <Suspense fallback={
-      <div className="flex h-screen w-full items-center justify-center bg-slate-950 text-white">
-        Memuat Dashboard...
-      </div>
-    }>
-      <DashboardShell>
-        {children}
-      </DashboardShell>
-    </Suspense>
+    <SessionProvider session={session}>
+      <DashboardShell>{children}</DashboardShell>
+    </SessionProvider>
   );
 }

@@ -17,10 +17,12 @@ export function DashboardShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { data: session, status } = useSession();
+  const session = useSession();
+  const user = session?.data?.user as any;
+  const status = session?.status;
   
   // Ambil data user dari Session NextAuth
-  const user = session?.user as any;
+  // user diambil dari atas
   const role = (user?.role as UserRole) || 'Member';
   const isSuperAdmin = user?.is_super_admin || false;
   const loading = status === 'loading';
@@ -115,3 +117,4 @@ export function DashboardShell({
     </div>
   );
 }
+
