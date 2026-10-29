@@ -28,7 +28,7 @@ export default async function ProjectsPage() {
             <FolderKanban className="h-6 w-6" /> Manajemen Proyek
           </h1>
           <p className="text-sm text-muted-foreground">
-            Kelola semua proyek â€” {projects.length} total
+            Kelola semua proyek - {projects.length} total
           </p>
         </div>
         <Link href="/settings/projects/new">
@@ -77,7 +77,7 @@ export default async function ProjectsPage() {
                 )}
                 <div className="flex items-center gap-1.5">
                   <Calendar className="h-3 w-3 shrink-0" />
-                  {fmtDate(p.project_start)} â†’ {fmtDate(p.project_finish)}
+                  {fmtDate(p.project_start)} - {fmtDate(p.project_finish)}
                 </div>
                 {p.owner_name && (
                   <div className="flex items-center gap-1.5">
