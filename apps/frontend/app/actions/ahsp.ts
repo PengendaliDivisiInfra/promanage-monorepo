@@ -7,6 +7,18 @@ import { calculateHSP, MAX_OVERHEAD_PCT, MAX_SMKK_PCT } from '@/lib/ahsp/types';
 import { assertProjectAccess, listUserProjectIds } from '@/lib/auth/project-access';
 import { logAhspAudit, snapshotAhsp } from '@/lib/audit/logger';
 
+// FUNGSI BANTU: Membersihkan cache di seluruh menu terkait
+function revalidateAllAffectedPaths() {
+  revalidatePath('/calculator');
+  revalidatePath('/tasks');
+  revalidatePath('/gantt');
+  revalidatePath('/resources');
+  revalidatePath('/dashboard');
+  revalidatePath('/evm');
+  revalidatePath('/reports/ipmr');
+  revalidatePath('/reports/rab');
+}
+
 async function getOrgAndUser() {
   const session = await auth();
   const user = session?.user as any;
@@ -62,16 +74,15 @@ export async function listMasterAHSP() {
   return attachCalculations(ahspList, components || []);
 }
 
-// KEAMANAN: Fungsi ini WAJIB menerima projectId dan memvalidasi akses
 export async function listWorkingAHSP(projectId?: string) {
   const ctx = await getOrgAndUser();
   if ('error' in ctx) return [];
   const { user, adminClient } = ctx;
 
-  if (!projectId) return []; // Cegah load semua jika tidak ada proyek aktif
+  if (!projectId) return [];
 
   const access = await assertProjectAccess(user.id, projectId, 'member');
-  if (!access.ok) return []; // Cegah akses jika user bukan anggota proyek
+  if (!access.ok) return [];
 
   const { data: ahspList } = await (adminClient.from('master_ahsp') as any)
     .select('*')
@@ -101,7 +112,6 @@ export async function duplicateAHSP(sourceId: string, projectId: string) {
       .select('*').eq('id', sourceId).eq('org_id', orgId).single();
     if (!src) return { ok: false, error: 'AHSP sumber tidak ditemukan' };
     
-    // Cegah duplikasi ke proyek yang sama
     if (!src.is_master && src.project_id === projectId) {
       return { ok: false, error: 'AHSP ini sudah ada di proyek tujuan' };
     }
@@ -154,7 +164,8 @@ export async function duplicateAHSP(sourceId: string, projectId: string) {
       newValue: snapshotAhsp({ ...src, id: inserted.id, ahsp_code: newCode, is_master: false, parent_ahsp_id: sourceId }),
     });
 
-    revalidatePath('/calculator');
+    // REVALIDASI SEMUA MENU TERKAIT
+    revalidateAllAffectedPaths();
     return { ok: true, id: inserted.id, new_code: newCode };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -196,7 +207,7 @@ export async function deleteWorkingAHSP(id: string) {
       newValue: null,
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true, taskCount: taskCount || 0 };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -257,7 +268,7 @@ export async function addAHSPComponent(ahspId: string, hsdId: string, coefficien
       newValue: { added_component: { hsd_id: hsdId, component_type: hsd.category, coefficient: Number(coefficient) || 0 } },
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -288,7 +299,7 @@ export async function removeAHSPComponent(componentId: string) {
       newValue: null,
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -323,7 +334,7 @@ export async function updateAHSPComponent(componentId: string, newCoefficient: n
       newValue: { coefficient: coef },
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -392,7 +403,7 @@ export async function createAHSP(formData: FormData) {
       newValue: snapshotAhsp({ ...payload, id: data.id }),
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true, id: data.id };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -421,7 +432,7 @@ export async function deleteAHSP(id: string) {
       });
     }
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -589,7 +600,7 @@ export async function createWorkingAHSP(formData: FormData) {
       newValue: snapshotAhsp({ ...payload, id: inserted.id }),
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true, id: inserted.id, ahsp_code: inserted.ahsp_code };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -693,7 +704,7 @@ export async function bulkDuplicateAHSP(
       successCount++;
     }
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
 
     if (successCount === 0 && errors.length > 0) {
       return { ok: false, count: 0, error: errors[0] };
@@ -749,7 +760,7 @@ export async function updateAHSPEstimated(
       newValue: { estimated, estimated_from: source },
     });
 
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true };
   } catch (err: any) {
     return { ok: false, error: err.message };
@@ -847,9 +858,7 @@ export async function addManualAHSPComponent(input: {
       newValue: { manual_component: { code, name, unit, price, coef, type: input.component_type } },
     });
 
-    revalidatePath('/calculator');
-    revalidatePath('/hsd');
-    revalidatePath('/resources');
+    revalidateAllAffectedPaths();
     return { ok: true, hsd_id: hsdId, code };
   } catch (err: any) {
     return { ok: false, error: err.message };

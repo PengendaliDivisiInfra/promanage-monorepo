@@ -32,6 +32,18 @@ export interface TaskFormData {
   actual_finish_date?: string | null;
 }
 
+// FUNGSI BANTU: Membersihkan cache di seluruh menu terkait
+function revalidateAllAffectedPaths() {
+  revalidatePath('/tasks');
+  revalidatePath('/gantt');
+  revalidatePath('/dashboard');
+  revalidatePath('/resources');
+  revalidatePath('/evm');
+  revalidatePath('/reports/ipmr');
+  revalidatePath('/scurve');
+  revalidatePath('/calculator'); // Agar AHSP yang terpakai statusnya update
+}
+
 async function triggerCPM(projectId: string): Promise<void> {
   if (!projectId) return;
   try {
@@ -108,10 +120,7 @@ export async function createTask(projectId: string, data: TaskFormData) {
     await triggerResourceExplosion(task.id);
   }
 
-  revalidatePath('/tasks');
-  revalidatePath('/gantt');
-  revalidatePath('/dashboard');
-  revalidatePath('/resources');
+  revalidateAllAffectedPaths();
   return { ok: true, task };
 }
 
@@ -174,10 +183,7 @@ export async function updateTask(taskId: string, data: Partial<TaskFormData>) {
     } catch (e) { console.warn('[updateTask] clear task_resources failed:', e); }
   }
 
-  revalidatePath('/tasks');
-  revalidatePath('/gantt');
-  revalidatePath('/dashboard');
-  revalidatePath('/resources');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -195,10 +201,7 @@ export async function deleteTask(taskId: string) {
 
   if (projectId) await triggerCPM(projectId);
 
-  revalidatePath('/tasks');
-  revalidatePath('/gantt');
-  revalidatePath('/dashboard');
-  revalidatePath('/resources');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -212,8 +215,7 @@ export async function updateTaskProgress(taskId: string, progress: number) {
 
   if (error) return { ok: false, error: error.message };
 
-  revalidatePath('/tasks');
-  revalidatePath('/dashboard');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -327,10 +329,7 @@ export async function updateTaskSheetCells(
 
   for (const pid of touchedProjects) { await triggerCPM(pid); }
 
-  revalidatePath('/tasks');
-  revalidatePath('/gantt');
-  revalidatePath('/dashboard');
-  revalidatePath('/resources');
+  revalidateAllAffectedPaths();
 
   return { ok: failed === 0, applied, failed, errors: errors.length ? errors : undefined };
 }
