@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
@@ -19,8 +19,9 @@ export async function uploadCompanyLogo(
   formData: FormData
 ): Promise<UploadLogoResult> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const adminClient = createAdminClient();
@@ -92,8 +93,9 @@ export async function uploadCompanyLogo(
 
 export async function deleteCompanyLogo(projectId: string): Promise<UploadLogoResult> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const adminClient = createAdminClient();

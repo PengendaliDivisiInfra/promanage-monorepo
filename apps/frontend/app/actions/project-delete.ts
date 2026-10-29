@@ -1,6 +1,7 @@
 ﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { CURRENT_PROJECT_COOKIE } from '@/lib/config/constants';
@@ -27,8 +28,9 @@ async function assertOwner(supabase: any, projectId: string, userId: string) {
 }
 
 export async function softDeleteProject(projectId: string, notes?: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const access = await assertOwner(supabase, projectId, user.id);
@@ -69,8 +71,9 @@ export async function softDeleteProject(projectId: string, notes?: string) {
 }
 
 export async function hardDeleteProject(projectId: string, notes?: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const access = await assertOwner(supabase, projectId, user.id);
@@ -119,8 +122,9 @@ export async function hardDeleteProject(projectId: string, notes?: string) {
 }
 
 export async function restoreProject(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const access = await assertOwner(supabase, projectId, user.id);
@@ -137,7 +141,7 @@ export async function restoreProject(projectId: string) {
   return { ok: true };
 }
 export async function countTasksByProject(projectId: string): Promise<number> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { count } = await (supabase as any)
     .from('tasks')
     .select('id', { count: 'exact', head: true })

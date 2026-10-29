@@ -1,5 +1,5 @@
 ﻿export const revalidate = 60;
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
@@ -27,8 +27,9 @@ export default async function MasterHSDPage({
   const tab = sp.tab === 'override' ? 'override' : 'reference';
   const projectParam = sp.project;
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const admin = createAdminClient();

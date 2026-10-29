@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { calculateHSDAlat } from '@/lib/ahsp/types';
@@ -15,8 +15,9 @@ export async function getHSDAlatDetail(hsdId: string) {
 
 export async function saveHSDAlatDetail(hsdId: string, formData: FormData) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const adminClient = createAdminClient();

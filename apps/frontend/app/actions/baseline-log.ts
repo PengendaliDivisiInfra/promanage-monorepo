@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { diffBaselineSlots } from './baseline-compare';
@@ -130,8 +130,9 @@ export async function saveBaselineChangeLog(
   input: BaselineChangeSaveInput
 ): Promise<{ ok: boolean; error?: string; id?: string }> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     // SECURITY (Fix Review #7): butuh Project Owner / Super Admin
@@ -198,8 +199,9 @@ export async function deleteBaselineChangeLog(
   entryId: string
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     // SECURITY (Fix Review #7): delete juga butuh owner

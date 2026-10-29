@@ -1,6 +1,7 @@
 ﻿export const revalidate = 60;
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { PageHeader } from '@/components/shared/page-header';
 import { SuperAdminConsole } from '@/components/settings/SuperAdminConsole';
 import { listAllUsers, listAllOrganizations, listSuperAdmins } from '@/app/actions/super-admin';
@@ -9,8 +10,9 @@ import { Shield } from 'lucide-react';
 export const dynamic = 'force-dynamic';
 
 export default async function SuperAdminPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const { data: profile } = await (supabase as any)

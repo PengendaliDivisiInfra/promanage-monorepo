@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import type {
@@ -77,8 +77,9 @@ export async function bulkAssignObs(
   input: BulkAssignInput
 ): Promise<{ ok: boolean; updated?: number; error?: string }> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     const access = await assertProjectAccess(user.id, input.project_id, 'member');
@@ -125,8 +126,9 @@ export async function clearObsFromTasks(
   taskIds: string[]
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');

@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 
@@ -12,8 +12,9 @@ export async function saveBaseline(
   description?: string | null,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');
@@ -70,8 +71,9 @@ export async function saveBaseline(
 
 export async function deleteBaseline(projectId: string, slotId: string) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');

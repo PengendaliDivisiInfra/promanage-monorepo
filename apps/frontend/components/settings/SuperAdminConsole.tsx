@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -125,7 +125,9 @@ function UsersTab({ users, orgs, currentUserId }: { users: User[]; orgs: Org[]; 
   };
 
   const handleDelete = (user: User) => {
-    if (!confirm(`Hapus user "${user.email}"?\n\nProfile akan dihapus. auth.users tetap (bisa login ulang).`)) return;
+    if (!confirm(`Hapus user "${user.email}"?
+
+Profile akan dihapus. auth.users tetap (bisa login ulang).`)) return;
     startTransition(async () => {
       const res = await deleteUser(user.id);
       if (res.ok) { toast.success('User dihapus'); router.refresh(); }

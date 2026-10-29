@@ -1,6 +1,7 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export type AuditAction = 'CREATE' | 'UPDATE' | 'DELETE';
 
@@ -34,7 +35,7 @@ export interface AuditPage {
 }
 
 export async function getAhspAuditLog(filter: AuditFilter = {}): Promise<AuditPage> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const limit = Math.min(Math.max(filter.limit ?? 50, 1), 200);
 
   let q = supabase
@@ -102,7 +103,7 @@ export async function getAhspAuditLog(filter: AuditFilter = {}): Promise<AuditPa
 }
 
 export async function listAuditActors(): Promise<Array<{ id: string; name: string; email: string }>> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data, error } = await supabase
     .from('ahsp_audit_log')
     .select('changed_by')

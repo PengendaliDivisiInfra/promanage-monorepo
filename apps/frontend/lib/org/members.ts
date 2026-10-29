@@ -1,4 +1,4 @@
-﻿import { createClient } from '@/lib/supabase/server';
+﻿import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface OrgMember {
@@ -24,8 +24,9 @@ export interface PendingInvite {
 }
 
 export async function getOrganizationMembers(): Promise<OrgMember[]> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const { data: me } = await supabase
@@ -46,8 +47,9 @@ export async function getOrganizationMembers(): Promise<OrgMember[]> {
 }
 
 export async function getPendingInvites(): Promise<PendingInvite[]> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const { data: me } = await supabase

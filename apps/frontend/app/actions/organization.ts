@@ -1,13 +1,14 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 export async function createOrganization(data: { name: string; slug: string }) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const { data: existingProfile } = await supabase
@@ -61,8 +62,9 @@ export async function createOrganization(data: { name: string; slug: string }) {
 // Terima objek biasa { name, slug }, cari org_id dari profil user
 export async function updateOrganization(data: { name: string; slug: string }) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const adminClient = createAdminClient();

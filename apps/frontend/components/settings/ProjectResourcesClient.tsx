@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useMemo, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -147,7 +147,9 @@ export function ProjectResourcesClient({
   };
 
   const handleDelete = async (r: ProjectResource) => {
-    if (!confirm(`Nonaktifkan resource "${r.name}"?\n\nResource dengan assignment aktif tidak bisa dihapus.`)) return;
+    if (!confirm(`Nonaktifkan resource "${r.name}"?
+
+Resource dengan assignment aktif tidak bisa dihapus.`)) return;
     const res = await deleteResource(projectId, r.id);
     if (res.ok) {
       toast.success('Resource dinonaktifkan');

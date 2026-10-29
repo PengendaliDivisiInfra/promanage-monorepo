@@ -1,6 +1,6 @@
-export const revalidate = 60;
+﻿export const revalidate = 60;
 import { redirect, notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { PageHeader } from '@/components/shared/page-header';
 import { ProjectResourcesClient } from '@/components/settings/ProjectResourcesClient';
@@ -17,8 +17,9 @@ interface PageProps {
 export default async function ProjectResourcesPage({ params }: PageProps) {
   const { id: projectId } = await params;
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const admin = createAdminClient();

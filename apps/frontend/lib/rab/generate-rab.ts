@@ -1,14 +1,15 @@
-// ============================================================
+﻿// ============================================================
 // RAB Generator — Plan (RAB) + Actual (RAP) dari master_hsd
 // ============================================================
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import type { RabData, RabItem, ResourceItem, ResourceSummary } from './types';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 
 export async function buildRabData(projectId: string): Promise<RabData | null> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
 
   const access = await assertProjectAccess(user.id, projectId, 'member');

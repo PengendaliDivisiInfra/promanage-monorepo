@@ -2,14 +2,16 @@
 import { PageHeader } from '@/components/shared/page-header';
 import { KategoriSdaManager } from '@/components/settings/KategoriSdaManager';
 import { getKategoriSdaList } from '@/app/actions/kategori-sda';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 // Pindahkan dynamic ke atas dan hapus revalidate agar tidak bentrok
 export const dynamic = 'force-dynamic';
 
 export default async function KategoriSdaSettingsPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   
   if (!user) {
     redirect('/login');

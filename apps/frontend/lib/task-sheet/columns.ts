@@ -1,4 +1,4 @@
-// Task Sheet — editable column definitions + parsers.
+﻿// Task Sheet — editable column definitions + parsers.
 // Shared client/server. NO 'use server'.
 
 export type SheetCellType = 'text' | 'int' | 'number' | 'date' | 'enum';
@@ -107,7 +107,7 @@ export function parseCellValue(col: SheetColumn, raw: string): ParseResult {
 
 // Parse clipboard TSV into a 2D array. Trailing blank lines dropped.
 export function parseTsv(text: string): string[][] {
-  const clean = (text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const clean = (text || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   const lines = clean.split('\n');
   while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
   return lines.map((line) => line.split('\t'));

@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+﻿import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     return NextResponse.redirect(`${origin}/login?error=no_code_provided`);
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { error: exchangeErr, data: exchangeData } =
     await supabase.auth.exchangeCodeForSession(code);
 

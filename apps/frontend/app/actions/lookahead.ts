@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { assertProjectAccess } from '@/lib/auth/project-access';
@@ -21,8 +21,9 @@ export async function getLookaheadTasks(daysAhead = 7): Promise<LookaheadTask[]>
   const project = await getCurrentProject();
   if (!project) return [];
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const access = await assertProjectAccess(user.id, project.id, 'member');
@@ -64,8 +65,9 @@ export async function updateTaskReadiness(
   readiness: ReadinessState
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();

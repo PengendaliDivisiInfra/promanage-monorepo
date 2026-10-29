@@ -1,11 +1,11 @@
-'use server';
+﻿'use server';
 
 // ============================================================================
 // IMPORT RAB FROM EXCEL (Fase 8.f)
 // ============================================================================
 
 import { createAdminClient } from '@/lib/supabase/admin';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { revalidatePath } from 'next/cache';
 import type { ParsedRABRow } from '@/lib/import/types';
@@ -25,8 +25,9 @@ export async function importRABToTasks(
 ): Promise<ImportResult> {
   try {
     // 1. Auth
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     // 2. Access guard
@@ -125,8 +126,9 @@ export async function importRABToTasks(
  */
 export async function getMasterAHSPForMatching() {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated', data: [] };
 
     const admin = createAdminClient();

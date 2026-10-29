@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -500,7 +500,15 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
             : 'text-gray-500';
         const sign = variancePct > 0.01 ? '+' : '';
         return (
-          <span className={`text-center block font-mono text-[10px] font-semibold ${color}`} title={`Delta Rencana (pre-procurement)\nRAB = harga katalog PUPR\nRAP = harga supplier proyek\n\nRAB: ${fmtCurrency(plan)}\nRAP: ${fmtCurrency(actual)}\nDelta: ${fmtCurrency(plan - actual)} (${variancePct.toFixed(1)}%)\n\nPositif = HEMAT, Negatif = BOROS`}>
+          <span className={`text-center block font-mono text-[10px] font-semibold ${color}`} title={`Delta Rencana (pre-procurement)
+RAB = harga katalog PUPR
+RAP = harga supplier proyek
+
+RAB: ${fmtCurrency(plan)}
+RAP: ${fmtCurrency(actual)}
+Delta: ${fmtCurrency(plan - actual)} (${variancePct.toFixed(1)}%)
+
+Positif = HEMAT, Negatif = BOROS`}>
             {sign}{variancePct.toFixed(1)}%
           </span>
         );

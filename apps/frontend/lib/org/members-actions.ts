@@ -1,12 +1,13 @@
 ﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 export async function promoteToAdmin(userId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   const { data: me } = await supabase
@@ -29,8 +30,9 @@ export async function promoteToAdmin(userId: string) {
 }
 
 export async function demoteToMember(userId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   const { data: me } = await supabase
@@ -57,8 +59,9 @@ export async function demoteToMember(userId: string) {
 }
 
 export async function removeUserFromOrg(userId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   const { data: me } = await supabase

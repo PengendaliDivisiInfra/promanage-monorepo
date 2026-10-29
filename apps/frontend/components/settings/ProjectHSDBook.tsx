@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useMemo, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -140,7 +140,7 @@ export function ProjectHSDBook({ projectId, projectCode, initialData }: Props) {
 
   const handleRecalculateAlat = async () => {
     if (tab !== 'Alat') return;
-    if (!confirm('Hitung ulang HSD untuk SEMUA alat?\n\nIni akan meng-overwrite actual_price master HSD Alat berdasarkan parameter Tabel II.1. Harga override per-project tidak terpengaruh.')) return;
+    if (!confirm('Hitung ulang HSD untuk SEMUA alat?\n\nIni akan meng-overwrite actual_price master HSD Alat berdasarkan parameter Tabel II.1. Hati-hati.')) return;
     setIsRecalculating(true);
     try {
       const result = await recalculateAllHsdAlat();

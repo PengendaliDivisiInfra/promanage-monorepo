@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export type IndirectCategory =
   | 'gaji' | 'smkk' | 'mess' | 'asuransi' | 'mobilisasi' | 'bank_jaminan' | 'lainnya';
@@ -17,8 +17,7 @@ export type IndirectCost = {
 };
 
 export async function listIndirectCosts(projectId: string): Promise<IndirectCost[]> {
-  const sb = await createClient();
-  // Cast: table baru belum di Supabase types (regenerate di session terpisah)
+  const sb = createAdminClient();
   const { data, error } = await (sb as any)
     .from('project_indirect_costs')
     .select('*')
@@ -35,7 +34,7 @@ export async function createIndirectCost(input: {
   amount: number;
   notes?: string;
 }) {
-  const sb = await createClient();
+  const sb = createAdminClient();
   const { error } = await (sb as any).from('project_indirect_costs').insert({
     project_id: input.projectId,
     category: input.category,
@@ -49,7 +48,7 @@ export async function createIndirectCost(input: {
 }
 
 export async function deleteIndirectCost(id: string) {
-  const sb = await createClient();
+  const sb = createAdminClient();
   const { error } = await (sb as any)
     .from('project_indirect_costs').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
@@ -58,7 +57,7 @@ export async function deleteIndirectCost(id: string) {
 }
 
 export async function updateContingencyPct(projectId: string, pct: number) {
-  const sb = await createClient();
+  const sb = createAdminClient();
   const { error } = await (sb as any).from('projects')
     .update({ contingency_pct: pct }).eq('id', projectId);
   if (error) return { ok: false, error: error.message };

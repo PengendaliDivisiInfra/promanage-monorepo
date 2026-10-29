@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { assertProjectAccess } from '@/lib/auth/project-access';
@@ -16,8 +16,9 @@ export async function listBaselineSlots(): Promise<BaselineSlot[]> {
   const project = await getCurrentProject();
   if (!project) return [];
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const access = await assertProjectAccess(user.id, project.id, 'member');
@@ -40,8 +41,9 @@ export async function compareBaselineWithCurrent(
   const project = await getCurrentProject();
   if (!project) return null;
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
 
   const access = await assertProjectAccess(user.id, project.id, 'member');
@@ -88,8 +90,9 @@ export async function diffBaselineSlots(
   const project = await getCurrentProject();
   if (!project) return null;
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
 
   const access = await assertProjectAccess(user.id, project.id, 'member');

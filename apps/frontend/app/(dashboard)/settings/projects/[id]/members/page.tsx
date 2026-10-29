@@ -1,7 +1,8 @@
-export const revalidate = 60;
+﻿export const revalidate = 60;
 import { notFound } from 'next/navigation';
 import { getProjectMembers, getProjectInvites } from '@/lib/invites/queries';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { InviteDialog } from '@/components/invites/invite-dialog';
 import { MemberList } from '@/components/invites/member-list';
 import { InviteList } from '@/components/invites/invite-list';
@@ -13,8 +14,9 @@ export default async function MembersPage({
 }) {
   const { id: projectId } = await params;
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
 
   const { data: project } = await supabase
     .from('projects')

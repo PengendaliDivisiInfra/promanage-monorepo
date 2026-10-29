@@ -1,6 +1,6 @@
 ﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { CreateInviteSchema, AcceptInviteSchema } from './schema';
@@ -9,8 +9,9 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 export async function createInvite(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   const parsed = CreateInviteSchema.safeParse({
@@ -74,8 +75,9 @@ export async function createInvite(formData: FormData) {
 }
 
 export async function revokeInvite(inviteId: string, projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   // Cek owner role di org
@@ -102,8 +104,9 @@ export async function revokeInvite(inviteId: string, projectId: string) {
 }
 
 export async function approveInvite(inviteId: string, projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false as const, error: 'Unauthorized' };
 
   const { data: profile } = await supabase
@@ -137,8 +140,9 @@ export async function acceptInvite(token: string) {
   const parsed = AcceptInviteSchema.safeParse({ token });
   if (!parsed.success) return { ok: false as const, error: 'Invalid token' };
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) {
     redirect('/login?returnTo=/invite/' + token);
   }

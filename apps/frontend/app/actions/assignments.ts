@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { getTaskAssignments, getTaskCostSummary } from '@/lib/resources/assignments';
@@ -10,8 +10,9 @@ import { getTaskAssignments, getTaskCostSummary } from '@/lib/resources/assignme
 // LIST
 // ============================================================
 export async function listTaskAssignments(taskId: string, mode: 'plan' | 'actual' = 'plan') {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated', data: [], summary: null };
 
   const admin = createAdminClient();
@@ -37,8 +38,9 @@ export async function updateAssignment(
   updates: { units?: number; work_hours?: number; notes?: string },
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();
@@ -81,8 +83,9 @@ export async function addTaskAssignment(
   workHours: number,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();
@@ -121,8 +124,9 @@ export async function addTaskAssignment(
 // ============================================================
 export async function deleteAssignment(assignmentId: string) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();
@@ -157,8 +161,9 @@ export async function deleteAssignment(assignmentId: string) {
 // ============================================================
 export async function resetTaskToAHSP(taskId: string) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();
@@ -193,8 +198,9 @@ export async function resetTaskToAHSP(taskId: string) {
 // LIST project resources untuk picker di AddResourceDialog
 // ============================================================
 export async function listProjectResourcesForPicker(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const access = await assertProjectAccess(user.id, projectId, 'viewer');
@@ -216,8 +222,9 @@ export async function listProjectResourcesForPicker(projectId: string) {
 // ============================================================
 export async function getSummaryCostBreakdown(taskId: string) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();

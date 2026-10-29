@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { calculateHSP, MAX_OVERHEAD_PCT, MAX_SMKK_PCT } from '@/lib/ahsp/types';
@@ -11,8 +11,9 @@ import { logAhspAudit, snapshotAhsp } from '@/lib/audit/logger';
 // HELPERS
 // ============================================================
 async function getOrgAndUser() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { error: 'Not authenticated' as const };
   const adminClient = createAdminClient();
   const { data: profile } = await (adminClient.from('profiles') as any)
@@ -646,8 +647,9 @@ export async function bulkDuplicateAHSP(
       return { ok: false, error: 'Parameter tidak valid' };
     }
 
-    const supabase: any = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');

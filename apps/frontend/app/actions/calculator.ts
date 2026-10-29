@@ -1,13 +1,14 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
-import { getCurrentProject } from '@/lib/supabase/project';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { getCurrentProject } from '@/lib/supabase/project';
 import { revalidatePath } from 'next/cache';
 
 export async function getCalculatorRows() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return [];
 
   const adminClient = createAdminClient();
@@ -43,8 +44,9 @@ export async function getCalculatorRows() {
 }
 
 export async function createCalculatorRow(formData: FormData) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const adminClient = createAdminClient();

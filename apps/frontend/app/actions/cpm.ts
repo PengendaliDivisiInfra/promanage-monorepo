@@ -1,12 +1,13 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { calculateCPM } from '@/lib/cpm/scheduler';
 import type { CPMInputTask } from '@/lib/cpm/types';
 
 export async function recalculateSchedule(projectId: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   
   // 1. Fetch tasks
   const { data: tasks, error: fetchError } = await supabase

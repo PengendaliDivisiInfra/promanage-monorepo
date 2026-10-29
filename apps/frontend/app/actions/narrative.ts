@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
@@ -139,8 +139,9 @@ export async function getNarrativesForMonth(
 export async function saveNarrative(
   input: NarrativeSaveInput
 ): Promise<{ ok: boolean; error?: string }> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Unauthorized' };
 
   // GUARD: Project Owner (PM) atau Super Admin. Project Member/Viewer read-only.
@@ -251,8 +252,9 @@ export async function submitNarrativeReport(
   monthKey?: string
 ): Promise<{ ok: boolean; error?: string; blocked?: ReportBlockStatus }> {
   const mk = monthKey || currentMonthKey();
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Unauthorized' };
 
   // GUARD: submit hanya Project Owner (PM) atau Super Admin.
@@ -294,8 +296,9 @@ export async function unlockNarrativeReport(
   monthKey?: string
 ): Promise<{ ok: boolean; error?: string }> {
   const mk = monthKey || currentMonthKey();
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Unauthorized' };
 
   const admin = createAdminClient();

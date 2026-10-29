@@ -1,16 +1,17 @@
-'use server';
+﻿'use server';
 
 // ============================================================================
 // MASTER FAKTOR REFERENSI (Fase 8.l)
 // ============================================================================
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 async function getOrgAndUser() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { error: 'Not authenticated' as const };
   const admin = createAdminClient();
   const { data: profile } = await (admin.from('profiles') as any)

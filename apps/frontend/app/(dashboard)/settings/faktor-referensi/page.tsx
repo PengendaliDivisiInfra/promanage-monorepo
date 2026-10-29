@@ -4,13 +4,15 @@ import { BookOpen } from 'lucide-react';
 import { PageHeader } from '@/components/shared/page-header';
 import { FaktorCard } from '@/components/settings/FaktorCard';
 import { listFaktorReferensi } from '@/app/actions/faktor-referensi';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 
 export default async function FaktorReferensiPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const { data: profile } = await (supabase as any)

@@ -1,6 +1,7 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import {
   generateCalendar,
@@ -27,8 +28,9 @@ export async function computeProjectDailyTargets(
   mode: DailyTargetMode = 'baseline',
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const { data: access } = await (supabase as any)
@@ -164,7 +166,7 @@ export async function getDailyTargetsRange(
   fromDate: string,
   toDate: string,
 ) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await (supabase as any)
     .from('daily_targets')
     .select('id, task_id, target_date, target_volume, actual_volume, volume_unit, source, tasks(task_code, name, wbs, outline_level, is_summary)')
@@ -176,7 +178,7 @@ export async function getDailyTargetsRange(
 }
 
 export async function getProjectDailyConfig(projectId: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await (supabase as any)
     .from('projects')
     .select('work_hours_per_day, efficiency_factor, work_days_pattern')
@@ -196,8 +198,9 @@ export async function updateProjectDailyConfig(input: {
   efficiencyFactor: number;
   workDaysPattern: WorkDaysPattern;
 }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const { error } = await (supabase as any)
@@ -215,8 +218,9 @@ export async function updateProjectDailyConfig(input: {
 }
 
 export async function updateActualVolume(targetId: string, volumeActual: number) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const { error } = await (supabase as any)
@@ -236,8 +240,9 @@ export async function toggleWeatherDowntime(input: {
   date: string; // ISO YYYY-MM-DD
   isDowntime: boolean;
 }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   // Cek hari ini ada di calendar override atau belum
@@ -277,7 +282,7 @@ export async function toggleWeatherDowntime(input: {
 // Weather Downtime list dalam range
 // ============================================================
 export async function listWeatherDowntime(projectId: string, fromDate: string, toDate: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await (supabase as any)
     .from('project_calendar')
     .select('calendar_date, is_weather_downtime, notes')
@@ -293,8 +298,9 @@ export async function listWeatherDowntime(projectId: string, fromDate: string, t
 // Resource Drop detection: capacity < baseline
 // ============================================================
 export async function detectResourceDrop(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated', alerts: [] };
 
   const { data: rows } = await (supabase as any)

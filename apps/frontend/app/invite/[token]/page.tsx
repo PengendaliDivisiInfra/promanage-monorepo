@@ -1,8 +1,9 @@
-export const revalidate = 60;
+﻿export const revalidate = 60;
 import { redirect } from 'next/navigation';
 import { getInviteByToken } from '@/lib/invites/queries';
 import { isInviteExpired } from '@/lib/invites/token';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { AcceptButton } from './accept-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -14,8 +15,9 @@ export default async function InvitePage({
   const { token } = await params;
   const invite = await getInviteByToken(token);
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
 
   if (!user) {
     redirect('/login?returnTo=/invite/' + token);

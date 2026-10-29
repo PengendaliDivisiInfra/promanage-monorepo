@@ -1,8 +1,9 @@
-import { createClient } from '@/lib/supabase/server';
+﻿import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   await supabase.auth.signOut();
 
   // Redirect ke login

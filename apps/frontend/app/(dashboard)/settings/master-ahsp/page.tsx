@@ -1,5 +1,5 @@
 ﻿export const revalidate = 60;
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/shared/page-header';
@@ -10,8 +10,9 @@ import { Badge } from '@/components/ui/badge';
 export const dynamic = 'force-dynamic';
 
 export default async function MasterAHSPPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const admin = createAdminClient();

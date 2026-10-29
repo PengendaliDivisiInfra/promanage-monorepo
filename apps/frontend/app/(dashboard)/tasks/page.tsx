@@ -8,7 +8,8 @@ import { RABImportDialog } from '@/components/import/RABImportDialog';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { getTasksByProject } from '@/lib/supabase/tasks';
 import { getMasterAHSPForMatching } from '@/app/actions/import-rab';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -18,8 +19,9 @@ export default async function TasksPage() {
 
   if (!project) {
     // Cek apakah user punya org
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) redirect('/login');
 
     const { data: profile } = await (supabase as any)

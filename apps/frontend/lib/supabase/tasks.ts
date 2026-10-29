@@ -1,5 +1,6 @@
-import { createClient } from './server';
+﻿import { createClient } from './server';
 import { unstable_noStore as noStore } from 'next/cache';
+import { createAdminClient } from './admin';
 
 // Fase 7: extend Task dengan field AHSP + Volume + enriched fields dari JOIN
 export interface Task {
@@ -327,7 +328,7 @@ export async function getTasksByProject(projectId: string, useAdminClient = fals
 }
 
 export async function getTaskById(taskId: string): Promise<Task | null> {
-  const supabase: any = await createClient();
+  const supabase = createAdminClient();
 
   const { data, error } = await supabase
     .from('tasks')

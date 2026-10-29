@@ -1,4 +1,4 @@
-﻿import { createClient } from '@/lib/supabase/server';
+﻿import { createAdminClient } from '@/lib/supabase/admin';
 
 export interface ProjectMember {
   id: string;
@@ -20,9 +20,8 @@ export interface ProjectInvite {
 }
 
 export async function getProjectMembers(projectId: string): Promise<ProjectMember[]> {
-  const supabase = (await createClient()) as any;
+  const supabase = (createAdminClient()) as any;
 
-  // Step 1: members (tanpa join)
   const { data: members, error: memErr } = await supabase
     .from('project_members')
     .select('id, user_id, role, joined_at')
@@ -35,7 +34,6 @@ export async function getProjectMembers(projectId: string): Promise<ProjectMembe
   }
   if (!members || members.length === 0) return [];
 
-  // Step 2: profiles untuk user_id unik
   const userIds = [...new Set(members.map((m: any) => m.user_id))];
   const { data: profiles, error: profErr } = await supabase
     .from('profiles')
@@ -58,7 +56,7 @@ export async function getProjectMembers(projectId: string): Promise<ProjectMembe
 }
 
 export async function getProjectInvites(projectId: string): Promise<ProjectInvite[]> {
-  const supabase = (await createClient()) as any;
+  const supabase = (createAdminClient()) as any;
   const { data, error } = await supabase
     .from('project_invites')
     .select('id, token, email, role, expires_at, used_at, revoked_at, created_at')
@@ -73,9 +71,8 @@ export async function getProjectInvites(projectId: string): Promise<ProjectInvit
 }
 
 export async function getInviteByToken(token: string) {
-  const supabase = (await createClient()) as any;
+  const supabase = (createAdminClient()) as any;
 
-  // Step 1: invite tanpa join
   const { data: invite, error } = await supabase
     .from('project_invites')
     .select('id, token, email, role, expires_at, used_at, revoked_at, created_by, project_id')
@@ -84,7 +81,6 @@ export async function getInviteByToken(token: string) {
 
   if (error || !invite) return null;
 
-  // Step 2: project terpisah
   const { data: project } = await supabase
     .from('projects')
     .select('id, name, code, description, org_id')

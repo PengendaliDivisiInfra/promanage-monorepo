@@ -1,7 +1,8 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { parseDependency } from '@/lib/gantt/dependency-utils';
 
 export type AutoScheduleChange = {
@@ -44,7 +45,7 @@ export async function autoScheduleProject(projectId: string): Promise<AutoSchedu
     return { ok: false, changed: [], errors: ['Project ID kosong'], cycleDetected: false };
   }
 
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data: tasks, error } = await supabase
     .from('tasks')
     .select('id, task_code, start_date, finish_date, duration_days, dependencies, is_summary, is_milestone')

@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { assertProjectAccess } from '@/lib/auth/project-access';
@@ -20,8 +20,9 @@ export async function assignAHSPToTask(
   volumeUnit?: string,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const admin = createAdminClient();
@@ -69,8 +70,9 @@ export async function assignAHSPToTask(
 // GET RESOURCES satu task
 // ============================================================
 export async function getTaskResources(taskId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
 
   const admin = createAdminClient();
@@ -93,8 +95,9 @@ export async function getTaskResources(taskId: string) {
 // GET ROLLUP project (semua task → total resource)
 // ============================================================
 export async function getProjectResourceRollup(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
 
   const access = await assertProjectAccess(user.id, projectId, 'viewer');
@@ -108,8 +111,9 @@ export async function getProjectResourceRollup(projectId: string) {
 // ============================================================
 export async function recalculateProjectResources(projectId: string) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');
@@ -139,8 +143,9 @@ export async function recalculateTaskBatch(taskIds: string[]) {
     if (!taskIds || taskIds.length === 0) {
       return { ok: true, processed: 0, failed: 0, errors: [] as string[] };
     }
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated', processed: 0, failed: taskIds.length };
 
     const admin = createAdminClient();

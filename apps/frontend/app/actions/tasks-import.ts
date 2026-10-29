@@ -1,6 +1,7 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import type { ImportRow } from '@/lib/tasks-io';
 
@@ -20,8 +21,9 @@ export async function bulkImportTasks(
 ): Promise<BulkImportResult> {
   if (!rows.length) return { ok: false, error: 'Tidak ada baris untuk di-import' };
 
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const payload = rows.map((r) => ({

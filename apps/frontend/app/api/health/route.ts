@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server';
+﻿import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +10,7 @@ export async function GET() {
   const version = process.env.NEXT_PUBLIC_APP_VERSION ?? 'unknown';
 
   try {
-    const supabase = await createClient();
+    const supabase = createAdminClient();
     const { error } = await supabase.from('organizations').select('id').limit(1);
 
     if (error) {

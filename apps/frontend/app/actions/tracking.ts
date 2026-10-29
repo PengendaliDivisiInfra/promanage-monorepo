@@ -1,6 +1,7 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
 export async function recordProgress(input: {
@@ -9,8 +10,9 @@ export async function recordProgress(input: {
   volumeActual?: number;
   notes?: string;
 }) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const { data: task, error: tErr } = await (supabase as any)
@@ -71,7 +73,7 @@ export async function recordProgress(input: {
 }
 
 export async function getProgressHistory(taskId: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await (supabase as any)
     .from('progress_history')
     .select('*')
@@ -81,7 +83,7 @@ export async function getProgressHistory(taskId: string) {
 }
 
 export async function getProjectProgressHistory(projectId: string) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const { data } = await (supabase as any)
     .from('progress_history')
     .select('*')

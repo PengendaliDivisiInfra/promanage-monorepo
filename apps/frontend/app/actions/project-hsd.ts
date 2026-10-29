@@ -1,6 +1,6 @@
-'use server';
+﻿'use server';
 
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { assertProjectAccess } from '@/lib/auth/project-access';
@@ -10,8 +10,9 @@ import { getProjectHSDBook, getProjectUnitConversions } from '@/lib/ahsp/project
 // GET HSD BOOK per project
 // ============================================================
 export async function getHSDBook(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
   const access = await assertProjectAccess(user.id, projectId, 'viewer');
   if (!access.ok) return null;
@@ -29,8 +30,9 @@ export async function upsertHSDOverride(
   notes?: string,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');
@@ -65,8 +67,9 @@ export async function bulkUpsertHSDOverrides(
   rows: Array<{ code: string; base_price: number; actual_price: number }>,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');
@@ -121,8 +124,9 @@ export async function upsertDensityOverride(
   notes?: string,
 ) {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Not authenticated' };
 
     const access = await assertProjectAccess(user.id, projectId, 'member');
@@ -153,8 +157,9 @@ export async function upsertDensityOverride(
 // GET CONVERSIONS (untuk UI density config)
 // ============================================================
 export async function getConversions(projectId: string) {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) return null;
   const access = await assertProjectAccess(user.id, projectId, 'viewer');
   if (!access.ok) return null;

@@ -1,6 +1,7 @@
 ﻿export const revalidate = 60;
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { getConversions } from '@/app/actions/project-hsd';
 import { PageHeader } from '@/components/shared/page-header';
@@ -10,8 +11,9 @@ import { ProjectDensityConfig } from '@/components/settings/ProjectDensityConfig
 export const dynamic = 'force-dynamic';
 
 export default async function DensityPage() {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const supabase = createAdminClient();
+  const session = await auth();
+ const user = session?.user as any;
   if (!user) redirect('/login');
 
   const project = await getCurrentProject();

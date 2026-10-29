@@ -1,7 +1,7 @@
-'use server';
+﻿'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import type { EvmSnapshotRow, SnapshotListData, FreezeResult } from '@/lib/ipmr/types-snapshot';
@@ -13,8 +13,9 @@ function currentMonthKey(): string {
 
 export async function listEvmSnapshots(projectId: string): Promise<SnapshotListData | null> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return null;
 
     // Guard: minimal viewer (member bisa lihat)
@@ -55,8 +56,9 @@ export async function freezeEvmSnapshot(
   monthKey: string
 ): Promise<FreezeResult> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     // GUARD: Project Owner (PM) atau Super Admin. Cek project_members.role = 'owner'.
@@ -109,8 +111,9 @@ export async function unfreezeEvmSnapshot(
   monthKey: string
 ): Promise<FreezeResult> {
   try {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) return { ok: false, error: 'Unauthorized' };
 
     // GUARD: Project Owner (PM) atau Super Admin.

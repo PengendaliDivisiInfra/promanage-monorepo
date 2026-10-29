@@ -1,7 +1,8 @@
 ﻿export const revalidate = 60;
 
 import { getCurrentProject } from '@/lib/supabase/project';
-import { createClient } from '@/lib/supabase/server';
+import { auth } from '@/auth';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getProjectResourceRollup } from '@/app/actions/task-resources';
 import { listProjectResources } from '@/app/actions/resources';
 import { redirect } from 'next/navigation';
@@ -15,8 +16,9 @@ export default async function ResourcesPage() {
   const project = await getCurrentProject();
 
   if (!project) {
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
+    const supabase = createAdminClient();
+    const session = await auth();
+ const user = session?.user as any;
     if (!user) redirect('/login');
 
     const { data: profile } = await (supabase as any)
