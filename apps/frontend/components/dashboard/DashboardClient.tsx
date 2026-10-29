@@ -10,12 +10,17 @@ import { CompactGantt } from '@/components/dashboard/CompactGantt';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { EvmTrendChart } from '@/components/dashboard/EvmTrendChart';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
+import { useRealtimeTable } from '@/hooks/use-realtime'; // <-- IMPORT REALTIME
 
 interface Props {
   projectId?: string | null;
 }
 
 export function DashboardClient({ projectId }: Props) {
+  // TAMBAHKAN BARIS INI UNTUK REALTIME
+  useRealtimeTable('tasks', projectId ? `project_id=eq.${projectId}` : undefined);
+  useRealtimeTable('evm_snapshots', projectId ? `project_id=eq.${projectId}` : undefined);
+
   const [viewMode, setViewMode] = useState<'portfolio' | 'project'>(
     projectId ? 'project' : 'portfolio'
   );
@@ -90,7 +95,6 @@ export function DashboardClient({ projectId }: Props) {
   const formatCurrency = (val: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
 
-  // Ambil nama proyek aktif (jika dalam mode project)
   const activeProjectName = projects?.[0]?.name || 'Proyek Terpilih';
 
   return (
@@ -101,8 +105,6 @@ export function DashboardClient({ projectId }: Props) {
           <p className="mt-1 text-gray-500">Selamat datang kembali, {user?.email || 'Admin'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          
-          {/* TOGGLE UI */}
           <div className="flex items-center rounded-md border bg-muted p-1">
             <button
               onClick={() => setViewMode('portfolio')}
@@ -128,7 +130,6 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       </div>
 
-      {/* BANNER INFO DINAMIS (Selalu Tampil) */}
       <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs">
         <div className="flex items-start gap-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />

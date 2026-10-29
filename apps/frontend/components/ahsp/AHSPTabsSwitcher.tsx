@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { AHSPCard } from './AHSPCard';
 import { FolderKanban, Layers } from 'lucide-react';
+import { useRealtimeTable } from '@/hooks/use-realtime'; // <-- IMPORT REALTIME
 
 interface ProjectOpt {
   id: string;
@@ -25,12 +26,15 @@ export function AHSPTabsSwitcher({
   projects,
   defaultProjectId,
 }: Props) {
+  // TAMBAHKAN BARIS INI UNTUK REALTIME
+  useRealtimeTable('master_ahsp');
+  useRealtimeTable('ahsp_components');
+
   const currentProject = useMemo(
     () => projects.find((p) => p.id === defaultProjectId) || null,
     [projects, defaultProjectId]
   );
 
-  // Validasi ganda di UI: Pastikan data yang ditampilkan hanya milik proyek yang sedang aktif
   const filteredWorking = useMemo(() => {
     if (!defaultProjectId) return [];
     return workingList.filter((w) => w.project_id === defaultProjectId);
@@ -86,7 +90,7 @@ export function AHSPTabsSwitcher({
               ahsp={a} 
               hsdList={hsdList} 
               mode="working" 
-              projects={projects} // Teruskan projects agar tombol duplicate bisa dipakai
+              projects={projects}
             />
           ))
         )}
