@@ -506,27 +506,42 @@ Positif = HEMAT, Negatif = BOROS`}>
       },
     },
     {
-      id: 'actions', header: 'AKSI', size: 95,
+      id: 'actions', header: 'AKSI', size: 110, // Lebarkan sedikit
       cell: (info) => {
         const task = info.row.original;
         const hasAHSP = !!(task as any).ahsp_id;
         return (
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center justify-center gap-1.5">
             {hasAHSP && (
-              <button type="button" onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-purple-600 dark:text-purple-400 hover:bg-purple-500/10" title="Lihat Resource">
-                <Package className="h-3.5 w-3.5" />
+              <button 
+                type="button" 
+                onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} 
+                className="flex h-7 w-7 items-center justify-center rounded bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-900/50 transition-colors shadow-sm" 
+                title="Lihat Resource"
+              >
+                <Package className="h-4 w-4" />
               </button>
             )}
-            <button type="button" onClick={(e) => { e.stopPropagation(); handleEdit(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-blue-600 dark:text-blue-400 hover:bg-blue-500/10" title="Edit">
-              <Pencil className="h-3.5 w-3.5" />
+            <button 
+              type="button" 
+              onClick={(e) => { e.stopPropagation(); handleEdit(task); }} 
+              className="flex h-7 w-7 items-center justify-center rounded bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors shadow-sm" 
+              title="Edit"
+            >
+              <Pencil className="h-4 w-4" />
             </button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); handleDelete(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-destructive hover:bg-destructive/10" title="Hapus">
-              <Trash2 className="h-3.5 w-3.5" />
+            <button 
+              type="button" 
+              onClick={(e) => { e.stopPropagation(); handleDelete(task); }} 
+              className="flex h-7 w-7 items-center justify-center rounded bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50 transition-colors shadow-sm" 
+              title="Hapus"
+            >
+              <Trash2 className="h-4 w-4" />
             </button>
           </div>
         );
       },
-    },
+    },    
   ], [tasks, collapsedIds]);
 
   const table = useReactTable({
