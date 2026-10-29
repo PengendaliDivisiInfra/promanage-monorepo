@@ -505,17 +505,17 @@ Positif = HEMAT, Negatif = BOROS`}>
       },
     },
     {
-      id: 'actions', header: 'AKSI', size: 140, // <-- Diperlebar dari 110 menjadi 140
+      id: 'actions', header: 'AKSI', size: 130, // <-- Ukuran pas
       cell: (info) => {
         const task = info.row.original;
         const hasAHSP = !!(task as any).ahsp_id;
         return (
-          <div className="flex items-center justify-center gap-1">
+          <div className="flex items-center justify-center gap-1.5">
             {hasAHSP && (
               <button 
                 type="button" 
                 onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} 
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-purple-600 hover:bg-purple-500/10 dark:text-purple-400 dark:hover:bg-purple-500/20 transition-all shadow-sm" 
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-purple-500/30 bg-purple-500/10 text-purple-700 hover:bg-purple-500/20 dark:text-purple-400 transition-colors shadow-sm" 
                 title="Lihat Resource"
               >
                 <Package className="h-3.5 w-3.5" />
@@ -524,7 +524,7 @@ Positif = HEMAT, Negatif = BOROS`}>
             <button 
               type="button" 
               onClick={(e) => { e.stopPropagation(); handleEdit(task); }} 
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20 transition-all shadow-sm" 
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-blue-500/30 bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 dark:text-blue-400 transition-colors shadow-sm" 
               title="Edit"
             >
               <Pencil className="h-3.5 w-3.5" />
@@ -532,7 +532,7 @@ Positif = HEMAT, Negatif = BOROS`}>
             <button 
               type="button" 
               onClick={(e) => { e.stopPropagation(); handleDelete(task); }} 
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-destructive hover:bg-destructive/10 transition-all shadow-sm" 
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-red-500/30 bg-red-500/10 text-red-700 hover:bg-red-500/20 dark:text-red-400 transition-colors shadow-sm" 
               title="Hapus"
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -771,7 +771,18 @@ Positif = HEMAT, Negatif = BOROS`}>
                     const canSort = header.column.getCanSort() && header.id !== 'actions';
                     const colId = header.column.id;
                     const isFrozen = colId in FROZEN_OFFSETS;
-                    const style = { width: header.getSize(), position: isFrozen ? ('sticky' as const) : ('relative' as const), left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, zIndex: isFrozen ? 20 : 1 };
+                    const isStickyRight = colId === 'actions';
+                    
+                    const style = { 
+                      width: header.getSize(), 
+                      position: (isFrozen || isStickyRight) ? ('sticky' as const) : ('relative' as const), 
+                      left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
+                      right: isStickyRight ? 0 : undefined,
+                      zIndex: (isFrozen || isStickyRight) ? 20 : 1,
+                      backgroundColor: isStickyRight ? 'var(--card)' : undefined, // Solid bg untuk kolom sticky kanan
+                      boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
+                    };
+                    
                     return (
                       <th key={header.id} style={style} className={cn('px-2 py-2.5 text-left font-semibold text-[10px] uppercase tracking-wider text-muted-foreground group', canSort && 'cursor-pointer select-none hover:bg-muted', isFrozen && 'bg-muted/90 border-r border-border/60')} onClick={canSort ? header.column.getToggleSortingHandler() : undefined}>
                         <div className="flex items-center gap-1">
@@ -805,7 +816,6 @@ Positif = HEMAT, Negatif = BOROS`}>
                 const isCrit = task.is_critical && !isSum;
                 const isCollapsed = collapsedIds.has(task.id);
                 
-                // Menggunakan transparansi tinggi (10% - 20%)
                 const rowBg = isSum ? 'bg-blue-500/10' : isCrit ? 'bg-red-500/10' : (idx % 2 === 1 ? 'bg-muted/10' : 'bg-transparent');
                 const rowBgHover = 'group-hover:bg-muted/30';
                 
@@ -814,7 +824,18 @@ Positif = HEMAT, Negatif = BOROS`}>
                     {row.getVisibleCells().map((cell) => {
                       const colId = cell.column.id;
                       const isFrozen = colId in FROZEN_OFFSETS;
-                      const style = { width: cell.column.getSize(), position: isFrozen ? ('sticky' as const) : ('relative' as const), left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, zIndex: isFrozen ? 10 : 1 };
+                      const isStickyRight = colId === 'actions';
+
+                      const style = { 
+                        width: cell.column.getSize(), 
+                        position: (isFrozen || isStickyRight) ? ('sticky' as const) : ('relative' as const), 
+                        left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
+                        right: isStickyRight ? 0 : undefined,
+                        zIndex: (isFrozen || isStickyRight) ? 10 : 1,
+                        backgroundColor: isStickyRight ? (isSum ? 'color-mix(in oklab, var(--card) 90%, blue)' : isCrit ? 'color-mix(in oklab, var(--card) 90%, red)' : 'var(--card)') : undefined,
+                        boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
+                      };
+                      
                       return (
                         <td
                           key={cell.id}
@@ -824,6 +845,7 @@ Positif = HEMAT, Negatif = BOROS`}>
                             'px-3 py-2.5 align-middle cursor-cell',
                             activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-primary ring-inset bg-primary/10',
                             isFrozen && cn(rowBg, rowBgHover, 'border-r border-border/40'),
+                            isStickyRight && cn(rowBgHover, 'border-l border-border/40'),
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
