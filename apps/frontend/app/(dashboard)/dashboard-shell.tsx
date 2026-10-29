@@ -23,6 +23,13 @@ export function DashboardShell({
   const pathname = usePathname();
   const { data: session, status } = useSession();
   
+  // State untuk memastikan komponen hanya render penuh setelah di client
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const user = session?.user as any;
   const role = (user?.role as UserRole) || 'Member';
   const isSuperAdmin = user?.is_super_admin === true; 
@@ -46,7 +53,8 @@ export function DashboardShell({
     localStorage.setItem('sidebar-collapsed', String(next));
   };
 
-  if (loading) {
+  // MENCEGAH HYDRATION MISMATCH: Jika belum mounted atau masih loading, render placeholder yang sama di server & client
+  if (!mounted || loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-slate-950 text-white">
         <div className="animate-pulse">Memuat Sesi...</div>
