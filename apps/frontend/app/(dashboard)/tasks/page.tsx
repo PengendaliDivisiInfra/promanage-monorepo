@@ -1,10 +1,10 @@
 ﻿export const revalidate = 60;
 
+import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import { ListTodo } from 'lucide-react';
-import { PageHeader } from '@/components/shared/page-header';
+import { PageLayout } from '@/components/shared/page-layout';
 import { TaskSheet } from '@/components/tasks/TaskSheet';
-import { RABImportDialog } from '@/components/import/RABImportDialog';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { getTasksByProject } from '@/lib/supabase/tasks';
 import { getMasterAHSPForMatching } from '@/app/actions/import-rab';
@@ -18,10 +18,9 @@ export default async function TasksPage() {
   const project = await getCurrentProject();
 
   if (!project) {
-    // Cek apakah user punya org
     const supabase = createAdminClient();
     const session = await auth();
- const user = session?.user as any;
+    const user = session?.user as any;
     if (!user) redirect('/login');
 
     const { data: profile } = await (supabase as any)
@@ -30,10 +29,7 @@ export default async function TasksPage() {
       .eq('id', user.id)
       .single();
 
-    // Belum punya org -> onboarding
     if (!profile?.org_id) redirect('/onboarding');
-
-    // Punya org tapi belum punya project -> kembali ke dashboard
     redirect('/dashboard');
   }
 
@@ -45,17 +41,28 @@ export default async function TasksPage() {
   const masterAHSP = masterAHSPRes.ok ? masterAHSPRes.data : [];
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Task Sheet"
-        description={project.name + ' · ' + tasks.length + ' task'}
-        icon={ListTodo}
-      />
-      <TaskSheet
-        tasks={tasks}
-        projectId={project.id}
-        masterAHSP={masterAHSP}
-      />
+    <PageLayout
+      title="Task Sheet"
+      description={project.name + ' · ' + tasks.length + ' task'}
+    >
+      {/* FASE 4: Suspense untuk mencegah layar freeze/putih */}
+      <Suspense fallback={<TaskSheetSkeleton />}>
+        <TaskSheet
+          tasks={tasks}
+          projectId={project.id}
+          masterAHSP={masterAHSP}
+        />
+      </Suspense>
+    </PageLayout>
+  );
+}
+
+// Komponen Skeleton (Fase 4)
+function TaskSheetSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse">
+      <div className="h-10 w-full bg-muted rounded-md" />
+      <div className="h-[400px] w-full bg-muted rounded-xl border border-border/50" />
     </div>
   );
 }

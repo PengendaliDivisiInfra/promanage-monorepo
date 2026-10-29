@@ -90,7 +90,7 @@ export function DownloadTemplateButton({ type, className }: Props) {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex items-center gap-1.5 rounded-md border bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50"
+        className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted transition-colors"
         title={`Download template import ${LABELS[type]}`}
       >
         <Download className="h-4 w-4" />
@@ -100,15 +100,15 @@ export function DownloadTemplateButton({ type, className }: Props) {
 
       {open && (
         <div className={cn(
-          'absolute right-0 top-full z-[70] mt-1 rounded-md border bg-white shadow-lg overflow-hidden',
+          'absolute right-0 top-full z-[70] mt-1 rounded-lg border border-border bg-popover text-popover-foreground shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150',
           isAhsp ? 'w-72' : 'w-56',
         )}>
           {sections.map((section, sIdx) => (
-            <div key={section.title} className={cn(sIdx > 0 && 'border-t-2 border-gray-200')}>
-              <div className="flex items-start gap-2 px-3 py-2 border-b bg-gray-50">
-                {section.icon && <section.icon className="h-3 w-3 mt-0.5 text-blue-600 shrink-0" />}
+            <div key={section.title} className={cn(sIdx > 0 && 'border-t border-border')}>
+              <div className="flex items-start gap-2 px-3 py-2 border-b border-border bg-muted/50">
+                {section.icon && <section.icon className="h-3.5 w-3.5 mt-0.5 text-blue-600 dark:text-blue-400 shrink-0" />}
                 <div className="flex-1 min-w-0">
-                  <div className="text-[10px] uppercase tracking-wider font-semibold text-gray-700">
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-foreground">
                     {section.title}
                   </div>
                   {section.note && (
@@ -118,31 +118,33 @@ export function DownloadTemplateButton({ type, className }: Props) {
                   )}
                 </div>
               </div>
-              {section.items.map((it) => {
-                const Icon = it.icon;
-                return (
-                  <a
-                    key={it.href}
-                    href={it.href}
-                    download
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      'flex items-center gap-2 px-3 py-1.5 text-xs hover:bg-blue-50 transition-colors',
-                      it.example && 'bg-amber-50/30',
-                    )}
-                  >
-                    {it.example ? (
-                      <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-                    ) : (
-                      <Icon className="h-3.5 w-3.5 text-gray-500 shrink-0" />
-                    )}
-                    <span className="flex-1 truncate">{it.label}</span>
-                    <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-gray-100 text-gray-600 shrink-0">
-                      {it.badge}
-                    </span>
-                  </a>
-                );
-              })}
+              <div className="p-1">
+                {section.items.map((it) => {
+                  const Icon = it.icon;
+                  return (
+                    <a
+                      key={it.href}
+                      href={it.href}
+                      download
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        'flex items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-muted transition-colors',
+                        it.example && 'bg-amber-500/10',
+                      )}
+                    >
+                      {it.example ? (
+                        <Sparkles className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                      ) : (
+                        <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                      )}
+                      <span className="flex-1 truncate">{it.label}</span>
+                      <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-muted text-muted-foreground shrink-0 border border-border/50">
+                        {it.badge}
+                      </span>
+                    </a>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </div>
