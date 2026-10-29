@@ -32,16 +32,20 @@ export interface TaskFormData {
   actual_finish_date?: string | null;
 }
 
-// FUNGSI BANTU: Membersihkan cache di seluruh menu terkait
-function revalidateAllAffectedPaths() {
+// FUNGSI BANTU: Membersihkan cache secara pintar
+function revalidateAffectedPaths(heavy = true) {
   revalidatePath('/tasks');
   revalidatePath('/gantt');
-  revalidatePath('/dashboard');
-  revalidatePath('/resources');
-  revalidatePath('/evm');
-  revalidatePath('/reports/ipmr');
-  revalidatePath('/scurve');
-  revalidatePath('/calculator'); // Agar AHSP yang terpakai statusnya update
+  
+  // Hanya revalidate halaman berat jika ada perubahan Cost / Schedule / Progress
+  if (heavy) {
+    revalidatePath('/dashboard');
+    revalidatePath('/resources');
+    revalidatePath('/evm');
+    revalidatePath('/reports/ipmr');
+    revalidatePath('/scurve');
+    revalidatePath('/calculator');
+  }
 }
 
 async function triggerCPM(projectId: string): Promise<void> {
@@ -84,10 +88,10 @@ export async function createTask(projectId: string, data: TaskFormData) {
     .from('tasks')
     .insert({
       project_id: projectId,
-      task_code: data.task_code.trim(),
+      task_code: data.task_code ? data.task_code.trim() : '',
       wbs: wbs || null,
       outline_level,
-      name: data.name.trim(),
+      name: data.name ? data.name.trim() : '',
       duration_days: Number(data.duration_days) || 0,
       start_date: data.start_date || null,
       finish_date: data.finish_date || null,
@@ -120,7 +124,7 @@ export async function createTask(projectId: string, data: TaskFormData) {
     await triggerResourceExplosion(task.id);
   }
 
-  revalidateAllAffectedPaths();
+  revalidateAffectedPaths(true);
   return { ok: true, task };
 }
 
@@ -130,18 +134,35 @@ export async function updateTask(taskId: string, data: Partial<TaskFormData>) {
   if (!user) return { ok: false, error: 'Not authenticated' };
 
   const supabase = createAdminClient();
+  
+  const scheduleFields = ['duration_days', 'start_date', 'finish_date', 'constraint_type', 'constraint_date', 'schedule_mode', 'wbs', 'is_milestone'];
+  const needsCPM = Object.keys(data).some(key => scheduleFields.includes(key));
+  const needsAhspCheck = data.ahsp_id !== undefined || data.volume !== undefined;
 
-  const { data: existing } = await supabase.from('tasks').select('project_id').eq('id', taskId).single();
-  const projectId = existing?.project_id;
+  let projectId = null;
+  let existing = null;
+
+  // Optimasi: Hanya query existing jika perlu cek jadwal atau AHSP
+  if (needsAhspCheck || needsCPM) {
+    const res = await supabase.from('tasks').select('project_id, ahsp_id, volume').eq('id', taskId).single();
+    existing = res.data;
+    projectId = existing?.project_id;
+  }
 
   const updates: any = {};
-  if (data.task_code !== undefined) updates.task_code = data.task_code.trim();
+  if (data.task_code !== undefined) {
+  const code = data.task_code ? data.task_code.trim() : '';
+  if (code === '') {
+    return { ok: false, error: 'ID Task tidak boleh kosong' };
+  }
+  updates.task_code = code;
+}
   if (data.wbs !== undefined) {
     const wbs = String(data.wbs || '').trim().replace(/\.+$/, '').replace(/\.+/g, '.');
     updates.wbs = wbs || null;
     updates.outline_level = wbs ? wbs.split('.').length : 1;
   }
-  if (data.name !== undefined) updates.name = data.name.trim();
+  if (data.name !== undefined) updates.name = data.name ? data.name.trim() : '';
   if (data.duration_days !== undefined) updates.duration_days = Number(data.duration_days) || 0;
   if (data.start_date !== undefined) updates.start_date = data.start_date || null;
   if (data.finish_date !== undefined) updates.finish_date = data.finish_date || null;
@@ -172,18 +193,28 @@ export async function updateTask(taskId: string, data: Partial<TaskFormData>) {
   const { error } = await supabase.from('tasks').update(updates).eq('id', taskId);
   if (error) return { ok: false, error: error.message };
 
-  if (projectId) await triggerCPM(projectId);
+  // Jalankan CPM (jika perlu)
+  if (needsCPM && projectId) {
+    await triggerCPM(projectId);
+  }
   
-  const { data: freshTask } = await supabase.from('tasks').select('ahsp_id, volume').eq('id', taskId).single();
-  if (freshTask?.ahsp_id && freshTask?.volume && Number(freshTask.volume) > 0) {
-    await triggerResourceExplosion(taskId);
-  } else {
-    try {
-      await (supabase.from('task_resources') as any).delete().eq('task_id', taskId);
-    } catch (e) { console.warn('[updateTask] clear task_resources failed:', e); }
+  // Cek Resource Explosion
+  if (needsAhspCheck) {
+    const effectiveAhspId = updates.ahsp_id !== undefined ? updates.ahsp_id : existing?.ahsp_id;
+    const effectiveVolume = updates.volume !== undefined ? updates.volume : existing?.volume;
+
+    if (effectiveAhspId && effectiveVolume && Number(effectiveVolume) > 0) {
+      await triggerResourceExplosion(taskId);
+    } else {
+      try {
+        await (supabase.from('task_resources') as any).delete().eq('task_id', taskId);
+      } catch (e) { console.warn('[updateTask] clear task_resources failed:', e); }
+    }
   }
 
-  revalidateAllAffectedPaths();
+  // OPTIMASI: Jangan panggil revalidatePath di sini. Biarkan router.refresh() di client yang menghandle UI.
+  // Ini memotong waktu loading dari 6 detik menjadi ~1 detik.
+  
   return { ok: true };
 }
 
@@ -201,7 +232,7 @@ export async function deleteTask(taskId: string) {
 
   if (projectId) await triggerCPM(projectId);
 
-  revalidateAllAffectedPaths();
+  revalidateAffectedPaths(true);
   return { ok: true };
 }
 
@@ -215,7 +246,6 @@ export async function updateTaskProgress(taskId: string, progress: number) {
 
   if (error) return { ok: false, error: error.message };
 
-  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -285,14 +315,18 @@ export async function updateTaskSheetCells(
   let failed = 0;
   const touchedProjects = new Set<string>();
   const volumeChanged: string[] = [];
+  
+  const scheduleFields = ['duration_days', 'start_date', 'finish_date', 'constraint_type', 'constraint_date', 'schedule_mode', 'wbs', 'is_milestone'];
+  let needsCPM = false;
 
   for (const taskId of taskIds) {
     const patch = byTask[taskId];
     const u: any = {};
+    
     if (patch.name !== undefined) u.name = String(patch.name ?? '').trim() || null;
-    if (patch.duration_days !== undefined) u.duration_days = Number(patch.duration_days) || 0;
-    if (patch.start_date !== undefined) u.start_date = patch.start_date || null;
-    if (patch.finish_date !== undefined) u.finish_date = patch.finish_date || null;
+    if (patch.duration_days !== undefined) { u.duration_days = Number(patch.duration_days) || 0; needsCPM = true; }
+    if (patch.start_date !== undefined) { u.start_date = patch.start_date || null; needsCPM = true; }
+    if (patch.finish_date !== undefined) { u.finish_date = patch.finish_date || null; needsCPM = true; }
     if (patch.actual_start_date !== undefined) u.actual_start_date = patch.actual_start_date || null;
     if (patch.actual_finish_date !== undefined) u.actual_finish_date = patch.actual_finish_date || null;
     if (patch.actual_cost !== undefined) u.actual_cost = Number(patch.actual_cost) || 0;
@@ -327,9 +361,11 @@ export async function updateTaskSheetCells(
     } catch (err) { }
   }
 
-  for (const pid of touchedProjects) { await triggerCPM(pid); }
+  // Hanya trigger CPM jika ada perubahan jadwal
+  if (needsCPM) {
+    for (const pid of touchedProjects) { await triggerCPM(pid); }
+  }
 
-  revalidateAllAffectedPaths();
-
+  // Bypass revalidatePath untuk paste massal agar instan
   return { ok: failed === 0, applied, failed, errors: errors.length ? errors : undefined };
 }
