@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { humanizeIndexReason } from '@/lib/ipmr/format-utils';
 import { IpmrExportButtons } from '@/components/reports/IpmrExportButtons';
 import { IpmrTabs } from '@/components/reports/IpmrTabs';
-import { InfoTooltip } from '@/components/shared/info-tooltip'; // <-- IMPORT TOOLTIP
+import { InfoTooltip } from '@/components/shared/info-tooltip';
 
 // IMPORT SEMUA BUILDER FORMAT
 import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
@@ -45,17 +45,17 @@ export default async function IpmrProjectPage({
 
   const spiColor = (v: number | null) => {
     if (v === null) return 'text-muted-foreground';
-    if (v >= 0.95 && v <= 1.05) return 'text-emerald-600';
-    if (v >= 0.85) return 'text-amber-600';
-    return 'text-red-600';
+    if (v >= 0.95 && v <= 1.05) return 'text-emerald-600 dark:text-emerald-400';
+    if (v >= 0.85) return 'text-amber-600 dark:text-amber-400';
+    return 'text-red-600 dark:text-red-400';
   };
 
   const cpiColor = spiColor;
 
   const watermarkStyle: Record<string, string> = {
     DRAFT: 'border-slate-300 bg-slate-100 text-slate-700',
-    APPROVED: 'border-emerald-300 bg-emerald-50 text-emerald-700',
-    UNVERIFIED_COST_DATA: 'border-amber-300 bg-amber-50 text-amber-800',
+    APPROVED: 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 dark:border-emerald-900',
+    UNVERIFIED_COST_DATA: 'border-amber-300 bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-400 dark:border-amber-900',
   };
 
   const qualityLabel: Record<string, string> = {
@@ -124,9 +124,7 @@ export default async function IpmrProjectPage({
         </div>
       </div>
 
-      {/* ==================================================== */}
       {/* BARIS 1: BAC, PV, EV, AC */}
-      {/* ==================================================== */}
       <div className="grid gap-3 md:grid-cols-4">
         <Stat 
           label={
@@ -190,9 +188,7 @@ export default async function IpmrProjectPage({
         />
       </div>
 
-      {/* ==================================================== */}
       {/* BARIS 2: SV, CV, SPI, CPI */}
-      {/* ==================================================== */}
       <div className="grid gap-3 md:grid-cols-4">
         <Stat
           label={
@@ -208,7 +204,7 @@ export default async function IpmrProjectPage({
           }
           value={fmtRp(data.totals.sv)}
           sub={data.totals.sv >= 0 ? 'Ahead of schedule' : 'Behind schedule'}
-          valueColor={data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600'}
+          valueColor={data.totals.sv >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
         />
         <Stat
           label={
@@ -224,7 +220,7 @@ export default async function IpmrProjectPage({
           }
           value={fmtRp(data.totals.cv)}
           sub={data.totals.cv >= 0 ? 'Under budget' : 'Over budget'}
-          valueColor={data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600'}
+          valueColor={data.totals.cv >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}
         />
         <Stat
           label={
@@ -268,9 +264,9 @@ export default async function IpmrProjectPage({
         />
       </div>
 
-      {/* TABEL WBS */}
-      <div className="overflow-hidden rounded-lg border bg-white">
-        <div className="border-b bg-gray-50 px-4 py-2">
+      {/* TABEL WBS ENTERPRISE */}
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
+        <div className="border-b bg-muted/30 px-4 py-3">
           <h3 className="text-sm font-semibold">Rincian per WBS</h3>
           <p className="text-[10px] text-muted-foreground">
             {data.rows.length} baris - {data.rows.filter((r) => !r.is_summary).length} leaf task
@@ -278,89 +274,69 @@ export default async function IpmrProjectPage({
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="border-b bg-gray-50 text-[10px] uppercase tracking-wide">
+            <thead className="border-b bg-muted/50 text-[10px] uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="w-16 px-2 py-2 text-left font-semibold">WBS</th>
-                <th className="px-2 py-2 text-left font-semibold">Uraian Pekerjaan</th>
-                <th className="w-24 px-2 py-2 text-right font-semibold">BAC</th>
-                <th className="w-24 px-2 py-2 text-right font-semibold">PV</th>
-                <th className="w-24 px-2 py-2 text-right font-semibold">EV</th>
-                <th className="w-24 px-2 py-2 text-right font-semibold">AC</th>
-                <th className="w-20 px-2 py-2 text-right font-semibold">SV</th>
-                <th className="w-20 px-2 py-2 text-right font-semibold">CV</th>
-                <th className="w-14 px-2 py-2 text-right font-semibold">SPI</th>
-                <th className="w-14 px-2 py-2 text-right font-semibold">CPI</th>
+                <th className="w-16 px-3 py-2.5 text-left font-semibold">WBS</th>
+                <th className="px-3 py-2.5 text-left font-semibold">Uraian Pekerjaan</th>
+                <th className="w-24 px-3 py-2.5 text-right font-semibold tabular-nums">BAC</th>
+                <th className="w-24 px-3 py-2.5 text-right font-semibold tabular-nums">PV</th>
+                <th className="w-24 px-3 py-2.5 text-right font-semibold tabular-nums">EV</th>
+                <th className="w-24 px-3 py-2.5 text-right font-semibold tabular-nums">AC</th>
+                <th className="w-20 px-3 py-2.5 text-right font-semibold tabular-nums">SV</th>
+                <th className="w-20 px-3 py-2.5 text-right font-semibold tabular-nums">CV</th>
+                <th className="w-14 px-3 py-2.5 text-right font-semibold tabular-nums">SPI</th>
+                <th className="w-14 px-3 py-2.5 text-right font-semibold tabular-nums">CPI</th>
               </tr>
             </thead>
             <tbody>
               {data.rows.map((r, idx) => {
                 const indent = (r.outline_level - 1) * 12;
-                const rowBg = r.is_summary ? 'bg-blue-50/40 font-semibold' : 'hover:bg-slate-50';
+                const rowBg = r.is_summary ? 'bg-blue-50/40 dark:bg-blue-900/10 font-semibold' : 'hover:bg-muted/30 transition-colors';
                 return (
                   <tr key={r.id + '-' + idx} className={'border-b last:border-0 ' + rowBg}>
-                    <td className="px-2 py-1.5 font-mono text-[10px] text-blue-700">
+                    <td className="px-3 py-2 font-mono text-[10px] text-blue-700 dark:text-blue-400">
                       {r.wbs || '-'}
                     </td>
-                    <td className="px-2 py-1.5" style={{ paddingLeft: 8 + indent }}>
+                    <td className="px-3 py-2" style={{ paddingLeft: 12 + indent }}>
                       {r.name}
                     </td>
-                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.bac)}</td>
-                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.pv)}</td>
-                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ev)}</td>
-                    <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ac)}</td>
-                    <td
-                      className={
-                        'px-2 py-1.5 text-right font-mono ' +
-                        (r.sv >= 0 ? 'text-emerald-600' : 'text-red-600')
-                      }
-                    >
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{fmtRibuan(r.bac)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{fmtRibuan(r.pv)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{fmtRibuan(r.ev)}</td>
+                    <td className="px-3 py-2 text-right font-mono tabular-nums">{fmtRibuan(r.ac)}</td>
+                    <td className={'px-3 py-2 text-right font-mono tabular-nums ' + (r.sv >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')}>
                       {fmtRibuan(r.sv)}
                     </td>
-                    <td
-                      className={
-                        'px-2 py-1.5 text-right font-mono ' +
-                        (r.cv >= 0 ? 'text-emerald-600' : 'text-red-600')
-                      }
-                    >
+                    <td className={'px-3 py-2 text-right font-mono tabular-nums ' + (r.cv >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')}>
                       {fmtRibuan(r.cv)}
                     </td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + spiColor(r.spi)}>
+                    <td className={'px-3 py-2 text-right font-mono tabular-nums font-semibold ' + spiColor(r.spi)}>
                       {fmtIdx(r.spi)}
                     </td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + cpiColor(r.cpi)}>
+                    <td className={'px-3 py-2 text-right font-mono tabular-nums font-semibold ' + cpiColor(r.cpi)}>
                       {fmtIdx(r.cpi)}
                     </td>
                   </tr>
                 );
               })}
-              <tr className="border-t-2 border-slate-300 bg-slate-100 font-semibold">
-                <td colSpan={2} className="px-2 py-2 text-right">
+              <tr className="border-t-2 border-border bg-muted/80 font-bold">
+                <td colSpan={2} className="px-3 py-2.5 text-right">
                   TOTAL
                 </td>
-                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.bac)}</td>
-                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.pv)}</td>
-                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ev)}</td>
-                <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ac)}</td>
-                <td
-                  className={
-                    'px-2 py-2 text-right font-mono ' +
-                    (data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600')
-                  }
-                >
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{fmtRibuan(data.totals.bac)}</td>
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{fmtRibuan(data.totals.pv)}</td>
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{fmtRibuan(data.totals.ev)}</td>
+                <td className="px-3 py-2.5 text-right font-mono tabular-nums">{fmtRibuan(data.totals.ac)}</td>
+                <td className={'px-3 py-2.5 text-right font-mono tabular-nums ' + (data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
                   {fmtRibuan(data.totals.sv)}
                 </td>
-                <td
-                  className={
-                    'px-2 py-2 text-right font-mono ' +
-                    (data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600')
-                  }
-                >
+                <td className={'px-3 py-2.5 text-right font-mono tabular-nums ' + (data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
                   {fmtRibuan(data.totals.cv)}
                 </td>
-                <td className={'px-2 py-2 text-right font-mono ' + spiColor(data.totals.spi)}>
+                <td className={'px-3 py-2.5 text-right font-mono tabular-nums ' + spiColor(data.totals.spi)}>
                   {fmtIdx(data.totals.spi)}
                 </td>
-                <td className={'px-2 py-2 text-right font-mono ' + cpiColor(data.totals.cpi)}>
+                <td className={'px-3 py-2.5 text-right font-mono tabular-nums ' + cpiColor(data.totals.cpi)}>
                   {fmtIdx(data.totals.cpi)}
                 </td>
               </tr>
@@ -373,7 +349,7 @@ export default async function IpmrProjectPage({
 }
 
 // ====================================================
-// KOMPONEN STAT (Diperbarui agar bisa menerima Tooltip)
+// KOMPONEN STAT (Enterprise Version)
 // ====================================================
 function Stat({
   label,
@@ -387,12 +363,14 @@ function Stat({
   valueColor?: string;
 }) {
   return (
-    <div className="rounded-lg border bg-card p-3">
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-xl border border-border/60 bg-card p-4 shadow-sm transition-all hover:shadow-md">
+      <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
         {label}
       </div>
-      <p className={'mt-1 text-base font-bold ' + (valueColor || '')}>{value}</p>
-      {sub && <p className="mt-0.5 text-[10px] text-muted-foreground">{sub}</p>}
+      <p className={'text-xl sm:text-2xl font-bold tabular-nums tracking-tight ' + (valueColor || 'text-foreground')}>
+        {value}
+      </p>
+      {sub && <p className="mt-1 text-[11px] font-medium text-muted-foreground/80">{sub}</p>}
     </div>
   );
 }
