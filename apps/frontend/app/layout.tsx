@@ -1,5 +1,5 @@
-﻿import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import type { Metadata } from "next";
+import { Inter, JetBrains_Mono, Geist } from 'next/font/google';
 import "./globals.css";
 import './gantt-premium.css';
 import { Toaster } from "sonner";
@@ -9,6 +9,9 @@ import { ThemeProvider } from '@/lib/theme/theme-context';
 import { ThemeScript } from '@/components/theme-script';
 import { PremiumBackground } from '@/components/auth/premium-background';
 import '@/lib/charts/chart-defaults';
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 const inter = Inter({
   variable: "--font-inter",
@@ -33,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html suppressHydrationWarning lang="en" className={cn(inter.variable, jetbrainsMono.variable, "font-sans", geist.variable)}>
       <body className="min-h-full flex flex-col antialiased bg-transparent">
         <PremiumBackground />
         <ThemeScript />
