@@ -39,6 +39,6 @@
 
 ### Sprint 6: Business Logic Lanjutan (NEXT)
 - [ ] **AHSP**: Penyempurnaan Resource Explosion (Upah, Bahan, Alat) & validasi rumus PMBOK.
-- [ ] **Reporting (Enhancement)**: Mengganti output CSV/Excel sederhana di Cloudflare Worker menjadi **PDF/IPMR asli** menggunakan `jspdf`.
+- [x] **Reporting (Enhancement)**: Mengganti output CSV/Excel sederhana di Cloudflare Worker menjadi **PDF/IPMR asli** menggunakan `jspdf`.
 - [ ] **Automated Backup**: Setup cron job backup harian database Supabase.
 - [ ] **EVM PMBOK**: Tambahkan unit test untuk memastikan perhitungan SPI, CPI, EAC, VAC, TCPI 100% sesuai standar PMI.
