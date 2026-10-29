@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { FolderKanban, Lock, ArrowRight } from 'lucide-react';
+import { FolderKanban, Lock, ArrowRight, Clock } from 'lucide-react';
 import type { VisibleProject } from '@/lib/projects/queries';
 import type { ProjectDashboardStats } from '@/app/actions/dashboard';
-import { Clock } from 'lucide-react';
 
 export function ProjectGrid({
   projects, viewerRole, currentUserId, stats = {},
@@ -19,10 +18,10 @@ export function ProjectGrid({
 }) {
   if (projects.length === 0) {
     return (
-      <Card>
+      <Card className="border-border/60 shadow-sm">
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-          <FolderKanban className="h-12 w-12 text-muted-foreground" />
-          <h3 className="mt-4 text-lg font-semibold">Belum Ada Proyek</h3>
+          <FolderKanban className="h-12 w-12 text-muted-foreground/50 mb-4" />
+          <h3 className="text-lg font-semibold text-foreground">Belum Ada Proyek</h3>
           <p className="mt-1 text-sm text-muted-foreground">
             {viewerRole === 'member'
               ? 'Buat proyek pertama Anda untuk memulai.'
@@ -30,7 +29,7 @@ export function ProjectGrid({
           </p>
           {viewerRole === 'member' && (
             <Link href="/settings/projects/new" className="mt-4">
-              <Button>Buat Proyek Pertama</Button>
+              <Button size="sm">Buat Proyek Pertama</Button>
             </Link>
           )}
         </CardContent>
@@ -44,39 +43,40 @@ export function ProjectGrid({
         const isOwner = p.created_by === currentUserId;
         const showReadOnly = viewerRole === 'admin' && !isOwner;
         return (
-          <Card key={p.id} className="hover:shadow-md transition-shadow">
-            <CardHeader className="pb-3">
+          <Card key={p.id} className="border-border/60 shadow-sm hover:shadow-md transition-shadow bg-card">
+            <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
               <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <CardTitle className="text-base truncate">{p.name}</CardTitle>
-                  {p.code && <p className="text-xs text-muted-foreground mt-1">{p.code}</p>}
+                <div className="flex-1 min-w-0 pr-2">
+                  <CardTitle className="text-sm font-bold tracking-tight text-foreground truncate">{p.name}</CardTitle>
+                  {p.code && <p className="text-[11px] text-muted-foreground mt-1 font-mono">{p.code}</p>}
                 </div>
                 <div className="flex gap-1 flex-shrink-0">
                   {isOwner && viewerRole === 'member' && (
-                    <Badge variant="secondary" className="text-xs">Milik saya</Badge>
+                    <Badge variant="secondary" className="text-[9px] uppercase tracking-wider">Milik saya</Badge>
                   )}
                   {showReadOnly && (
-                    <Badge variant="outline" className="text-xs gap-1">
-                      <Lock className="h-3 w-3" /> Read-only
+                    <Badge variant="outline" className="text-[9px] uppercase tracking-wider gap-1">
+                      <Lock className="h-2.5 w-2.5" /> Read-only
                     </Badge>
                   )}
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-xs text-muted-foreground line-clamp-2 min-h-[2rem]">
+            <CardContent className="pt-4">
+              <p className="text-[11px] text-muted-foreground line-clamp-2 min-h-[2rem] mb-3">
                 {p.description || 'Tidak ada deskripsi'}
               </p>
+              
               {/* Progress bar */}
               {stats[p.id] && (
-                <div className="mt-3">
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="text-muted-foreground">Progres</span>
-                    <span className="font-medium tabular-nums">{stats[p.id].progress_pct}%</span>
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-[10px] mb-1">
+                    <span className="text-muted-foreground font-medium uppercase tracking-wider">Progres</span>
+                    <span className="font-mono font-bold text-foreground tabular-nums">{stats[p.id].progress_pct}%</span>
                   </div>
                   <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                     <div
-                      className="h-full bg-primary transition-all"
+                      className="h-full bg-primary transition-all duration-500"
                       style={{ width: stats[p.id].progress_pct + '%' }}
                     />
                   </div>
@@ -85,8 +85,8 @@ export function ProjectGrid({
 
               {/* Metadata + Avatar */}
               {stats[p.id] && (
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-medium">
                     <span className="tabular-nums">{stats[p.id].task_count} task</span>
                     {stats[p.id].deadline && (
                       <span className="flex items-center gap-1">
@@ -100,7 +100,7 @@ export function ProjectGrid({
                       {(stats[p.id]?.members || []).slice(0, 3).map((m: any, i: number) => (
                         <div
                           key={i}
-                          className="h-6 w-6 rounded-full bg-primary/15 text-primary border-2 border-card flex items-center justify-center text-[9px] font-semibold"
+                          className="h-6 w-6 rounded-full bg-primary/10 text-primary border-2 border-card flex items-center justify-center text-[9px] font-bold"
                           title={m}
                         >
                           {m}
@@ -116,13 +116,13 @@ export function ProjectGrid({
                 </div>
               )}
 
-              <div className="mt-3 flex items-center justify-between">
-                <Badge variant={p.status === 'active' ? 'default' : 'secondary'} className="text-xs">
+              <div className="flex items-center justify-between pt-3 border-t border-border/40">
+                <Badge variant={p.status === 'active' ? 'default' : 'secondary'} className="text-[9px] uppercase tracking-wider">
                   {p.status || 'active'}
                 </Badge>
                 <Link href={`/settings/projects/${p.id}`}>
-                  <Button variant="ghost" size="sm" className="gap-1">
-                    Buka <ArrowRight className="h-3 w-3" />
+                  <Button variant="ghost" size="sm" className="h-7 text-[11px] gap-1 hover:bg-primary/10 hover:text-primary">
+                    Buka Proyek <ArrowRight className="h-3 w-3" />
                   </Button>
                 </Link>
               </div>
@@ -133,4 +133,3 @@ export function ProjectGrid({
     </div>
   );
 }
-

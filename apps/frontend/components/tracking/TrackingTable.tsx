@@ -52,29 +52,29 @@ export function TrackingTable({ rows, evmMap }: Props) {
 
   return (
     <>
-      <div className="border rounded-md overflow-hidden bg-white">
+      <div className="border border-border/60 rounded-xl overflow-hidden bg-card shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-muted/50 border-b border-border/60">
               <tr>
-                <th className="text-center px-2 py-2 font-semibold w-12">Update</th>
-                <th className="text-left px-3 py-2 font-semibold w-20">Kode</th>
-                <th className="text-left px-3 py-2 font-semibold">Nama Task</th>
-                <th className="text-right px-3 py-2 font-semibold w-20">Bobot</th>
-                <th className="text-right px-3 py-2 font-semibold w-24">Volume</th>
-                <th className="text-left px-3 py-2 font-semibold w-24">Start</th>
-                <th className="text-left px-3 py-2 font-semibold w-24">Finish</th>
-                <th className="text-right px-3 py-2 font-semibold w-14">Durasi</th>
-                <th className="text-right px-3 py-2 font-semibold w-16">PV</th>
-                <th className="text-right px-3 py-2 font-semibold w-16">EV</th>
-                <th className="text-right px-3 py-2 font-semibold w-20">SV</th>
-                <th className="text-left px-3 py-2 font-semibold w-24">Status</th>
+                <th className="text-center px-3 py-3 font-semibold w-12 text-[10px] uppercase text-muted-foreground">Update</th>
+                <th className="text-left px-3 py-3 font-semibold w-20 text-[10px] uppercase text-muted-foreground">Kode</th>
+                <th className="text-left px-3 py-3 font-semibold text-[10px] uppercase text-muted-foreground">Nama Task</th>
+                <th className="text-right px-3 py-3 font-semibold w-20 text-[10px] uppercase text-muted-foreground">Bobot</th>
+                <th className="text-right px-3 py-3 font-semibold w-24 text-[10px] uppercase text-muted-foreground">Volume</th>
+                <th className="text-left px-3 py-3 font-semibold w-24 text-[10px] uppercase text-muted-foreground">Start</th>
+                <th className="text-left px-3 py-3 font-semibold w-24 text-[10px] uppercase text-muted-foreground">Finish</th>
+                <th className="text-right px-3 py-3 font-semibold w-14 text-[10px] uppercase text-muted-foreground">Durasi</th>
+                <th className="text-right px-3 py-3 font-semibold w-16 text-[10px] uppercase text-muted-foreground">PV</th>
+                <th className="text-right px-3 py-3 font-semibold w-16 text-[10px] uppercase text-muted-foreground">EV</th>
+                <th className="text-right px-3 py-3 font-semibold w-20 text-[10px] uppercase text-muted-foreground">SV</th>
+                <th className="text-left px-3 py-3 font-semibold w-24 text-[10px] uppercase text-muted-foreground">Status</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/40">
               {sorted.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="text-center py-10 text-gray-400">
+                  <td colSpan={12} className="text-center py-10 text-muted-foreground">
                     Belum ada task di project ini
                   </td>
                 </tr>
@@ -85,13 +85,13 @@ export function TrackingTable({ rows, evmMap }: Props) {
                   const indent = Math.max(0, Number(r.outline_level) || 0);
                   const svColor =
                     !evm || Math.abs(evm.sv) < 0.5
-                      ? 'text-gray-500'
+                      ? 'text-muted-foreground'
                       : evm.sv > 0
-                        ? 'text-emerald-600'
-                        : 'text-red-600';
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-red-600 dark:text-red-400';
                   const rowClass = r.is_summary
-                    ? 'border-b bg-gray-50 font-semibold'
-                    : 'border-b last:border-0 hover:bg-blue-50 cursor-pointer';
+                    ? 'bg-muted/30 font-semibold'
+                    : 'hover:bg-muted/30 transition-colors cursor-pointer';
 
                   return (
                     <tr
@@ -99,7 +99,7 @@ export function TrackingTable({ rows, evmMap }: Props) {
                       className={rowClass}
                       onClick={() => setEditing(r)}
                     >
-                      <td className="px-2 py-1.5 text-center">
+                      <td className="px-3 py-2 text-center">
                         {!r.is_summary && (
                           <button
                             type="button"
@@ -107,69 +107,58 @@ export function TrackingTable({ rows, evmMap }: Props) {
                               e.stopPropagation();
                               setEditing(r);
                             }}
-                            className="rounded border border-blue-200 bg-blue-50 p-1 hover:bg-blue-100"
+                            className="rounded border border-blue-500/20 bg-blue-500/10 p-1 hover:bg-blue-500/20"
                             title="Update progress"
                           >
-                            <Pencil className="h-3 w-3 text-blue-600" />
+                            <Pencil className="h-3 w-3 text-blue-600 dark:text-blue-400" />
                           </button>
                         )}
                       </td>
-                      <td className="px-3 py-1.5 font-mono text-[10px] text-blue-600">
+                      <td className="px-3 py-2 font-mono text-[10px] text-blue-600 dark:text-blue-400">
                         {r.task_code}
                       </td>
                       <td
-                        className="px-3 py-1.5 truncate max-w-sm"
+                        className="px-3 py-2 truncate max-w-sm text-foreground"
                         style={{ paddingLeft: 12 + indent * 16 + 'px' }}
                         title={r.name}
                       >
                         {r.name}
                       </td>
-                      <td className="px-3 py-1.5 text-right font-mono">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
                         {included ? fmtNum(evm!.weight) + '%' : '-'}
                       </td>
-                      <td className="px-3 py-1.5 text-right font-mono text-gray-700">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-foreground/80">
                         {r.volume != null && r.volume > 0 ? (
                           <>
                             {fmtNum(r.volume)}{' '}
-                            <span className="text-gray-500 text-[10px]">
+                            <span className="text-muted-foreground text-[10px]">
                               {r.volume_unit || ''}
                             </span>
                           </>
                         ) : (
-                          <span className="text-gray-400">-</span>
+                          <span className="text-muted-foreground">-</span>
                         )}
                       </td>
-                      <td className="px-3 py-1.5 text-gray-600">
+                      <td className="px-3 py-2 text-muted-foreground font-mono">
                         {r.start_date || '-'}
                       </td>
-                      <td className="px-3 py-1.5 text-gray-600">
+                      <td className="px-3 py-2 text-muted-foreground font-mono">
                         {r.finish_date || '-'}
                       </td>
-                      <td className="px-3 py-1.5 text-right font-mono">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
                         {r.duration_days || 0}d
                       </td>
-                      <td className="px-3 py-1.5 text-right font-mono text-gray-500">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums text-muted-foreground">
                         {included ? fmtNum(evm!.pv) : '-'}
                       </td>
-                      <td className="px-3 py-1.5 text-right font-mono">
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
                         {included ? fmtNum(evm!.ev) : '-'}
                       </td>
-                      <td
-                        className={
-                          'px-3 py-1.5 text-right font-mono ' + svColor
-                        }
-                      >
-                        {included
-                          ? (evm!.sv >= 0 ? '+' : '') + fmtNum(evm!.sv)
-                          : '-'}
+                      <td className={'px-3 py-2 text-right font-mono tabular-nums ' + svColor}>
+                        {included ? (evm!.sv >= 0 ? '+' : '') + fmtNum(evm!.sv) : '-'}
                       </td>
-                      <td className="px-3 py-1.5">
-                        <span
-                          className={
-                            'text-[10px] px-1.5 py-0.5 rounded font-medium ' +
-                            r.statusColor
-                          }
-                        >
+                      <td className="px-3 py-2">
+                        <span className={'text-[10px] px-2 py-0.5 rounded-md font-medium border border-border/50 ' + r.statusColor}>
                           {r.status}
                         </span>
                       </td>
@@ -180,9 +169,8 @@ export function TrackingTable({ rows, evmMap }: Props) {
             </tbody>
           </table>
         </div>
-        <div className="border-t bg-blue-50 px-3 py-2 text-[11px] text-blue-700 font-medium">
-          Klik baris leaf untuk update progress. Summary (tebal) = rollup dari
-          sub-task.
+        <div className="border-t border-border/60 bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground">
+          Klik baris leaf untuk update progress. Summary (tebal) = rollup dari sub-task.
         </div>
       </div>
 

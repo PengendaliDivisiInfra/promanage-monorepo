@@ -94,11 +94,13 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
 
   // Kolom yang di-freeze (sticky kiri): offset akumulatif dari kiri
   const FROZEN_OFFSETS: Record<string, number> = { task_code: 0, wbs: 80 };
+  
+  // UPDATE: Menggunakan Design Tokens agar support Dark Mode
   const frozenBg = (rowType: 'head' | 'body' | 'sum' | 'crit') => {
-    if (rowType === 'head') return 'bg-gray-50';
-    if (rowType === 'sum') return 'bg-blue-50';
-    if (rowType === 'crit') return 'bg-red-50';
-    return 'bg-white';
+    if (rowType === 'head') return 'bg-muted/80';
+    if (rowType === 'sum') return 'bg-blue-500/10';
+    if (rowType === 'crit') return 'bg-red-500/10';
+    return 'bg-card';
   };
 
   const handleRecalculate = async () => {
@@ -232,7 +234,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         return (
           <div className="flex items-center gap-1">
             {hasKids ? (
-              <button type="button" onClick={(e) => { e.stopPropagation(); toggleCollapse(task.id); }} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-gray-500 hover:bg-gray-200" title={isCollapsed ? 'Expand' : 'Collapse'}>
+              <button type="button" onClick={(e) => { e.stopPropagation(); toggleCollapse(task.id); }} className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted" title={isCollapsed ? 'Expand' : 'Collapse'}>
                 {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               </button>
             ) : <span className="h-5 w-5 shrink-0"></span>}
@@ -243,7 +245,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
     },
     {
       accessorKey: 'wbs', header: 'WBS', size: 90,
-      cell: (info) => <span className="font-mono text-xs text-cyan-700">{(info.getValue() as string) || '-'}</span>,
+      cell: (info) => <span className="font-mono text-xs text-cyan-600 dark:text-cyan-400">{(info.getValue() as string) || '-'}</span>,
     },
     {
       accessorKey: 'name', header: 'TASK NAME', size: 280,
@@ -254,7 +256,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const isMS = task.is_milestone;
         const isCrit = task.is_critical && !isSum;
         return (
-          <div className={cn('flex items-center gap-1.5', isSum && 'font-semibold', isCrit && 'text-red-700')} style={{ paddingLeft: `${indent}px` }} title={task.name}>
+          <div className={cn('flex items-center gap-1.5', isSum && 'font-semibold', isCrit && 'text-red-600 dark:text-red-400')} style={{ paddingLeft: `${indent}px` }} title={task.name}>
             
             
             <div className="flex-1 min-w-0">
@@ -271,33 +273,30 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         );
       },
     },
-    // === FASE 7: Kolom AHSP ===
     {
       accessorKey: 'ahsp_code', header: 'AHSP', size: 100,
       cell: (info) => {
         const code = info.getValue() as string | null;
         const desc = (info.row.original as any).ahsp_description;
-        if (!code) return <span className="text-gray-300 text-[10px]">—</span>;
+        if (!code) return <span className="text-muted-foreground/50 text-[10px]">—</span>;
         return (
-          <span className="font-mono text-[10px] text-primary bg-primary/8 px-1.5 py-0.5 rounded truncate inline-block max-w-full" title={desc}>
+          <span className="font-mono text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded truncate inline-block max-w-full" title={desc}>
             {code}
           </span>
         );
       },
     },
-    // === FASE 7: Kolom Volume ===
     {
       accessorKey: 'volume', header: 'VOL', size: 90,
       cell: (info) => {
         const row = info.row.original as any;
-        // Summary: volume dikosongkan (unit beda per subtask)
         if (row.is_summary) {
-          return <span className="text-gray-300 text-[10px]">-</span>;
+          return <span className="text-muted-foreground/50 text-[10px]">-</span>;
         }
         const v = info.getValue() as number | null;
         const u = row.volume_unit;
-        if (!v) return <span className="text-gray-300 text-[10px]">-</span>;
-        return <span className="font-mono text-[10px]">{Number(v).toLocaleString('id-ID')} {u || ''}</span>;
+        if (!v) return <span className="text-muted-foreground/50 text-[10px]">-</span>;
+        return <span className="font-mono text-[10px] tabular-nums">{Number(v).toLocaleString('id-ID')} {u || ''}</span>;
       },
     },
     {
@@ -307,7 +306,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const isSum = !!task.is_summary;
         if (isSum) {
           const dur = getSummaryDuration(task);
-          return <span className="text-center block font-mono text-[11px]">{dur}d</span>;
+          return <span className="text-center block font-mono text-[11px] tabular-nums">{dur}d</span>;
         }
         return (
           <EditableNumberCell
@@ -319,7 +318,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
             step={1}
             isInteger
             suffix="d"
-            className="font-mono text-[11px] text-center"
+            className="font-mono text-[11px] text-center tabular-nums"
           />
         );
       },
@@ -344,45 +343,44 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         />
       ),
     },
-      {
-        accessorKey: 'actual_start_date', header: 'ACT START', size: 100,
-        cell: (info) => (
-          <span className="font-mono text-[10px]">{fmtDate(info.getValue() as string | null) || '-'}</span>
-        ),
+    {
+      accessorKey: 'actual_start_date', header: 'ACT START', size: 100,
+      cell: (info) => (
+        <span className="font-mono text-[10px] tabular-nums">{fmtDate(info.getValue() as string | null) || '-'}</span>
+      ),
+    },
+    {
+      accessorKey: 'actual_finish_date', header: 'ACT FINISH', size: 100,
+      cell: (info) => (
+        <span className="font-mono text-[10px] tabular-nums">{fmtDate(info.getValue() as string | null) || '-'}</span>
+      ),
+    },
+    {
+      accessorKey: 'actual_cost', header: 'COST LAP', size: 110,
+      cell: (info) => {
+        const v = Number(info.getValue() || 0);
+        const cost = Number(info.row.original.cost || 0);
+        const over = cost > 0 && v > cost;
+        return (
+          <span className={"block text-right font-mono text-[11px] tabular-nums " + (v === 0 ? "text-muted-foreground/50" : (over ? "text-destructive" : "text-emerald-600 dark:text-emerald-400"))}>
+            {v === 0 ? '-' : "Rp " + v.toLocaleString("id-ID", { maximumFractionDigits: 0 })}
+          </span>
+        );
       },
-      {
-        accessorKey: 'actual_finish_date', header: 'ACT FINISH', size: 100,
-        cell: (info) => (
-          <span className="font-mono text-[10px]">{fmtDate(info.getValue() as string | null) || '-'}</span>
-        ),
-      },
-      {
-        accessorKey: 'actual_cost', header: 'COST LAP', size: 110,
-        cell: (info) => {
-          const v = Number(info.getValue() || 0);
-          const cost = Number(info.row.original.cost || 0);
-          const over = cost > 0 && v > cost;
-          return (
-            <span className={"block text-right font-mono text-[11px] " + (v === 0 ? "text-gray-300" : (over ? "text-destructive" : "text-emerald-700"))}>
-              {v === 0 ? '-' : "Rp " + v.toLocaleString("id-ID", { maximumFractionDigits: 0 })}
-            </span>
-          );
-        },
-      },
+    },
     {
       accessorKey: 'progress_pct', header: '%', size: 70,
       cell: (info) => {
         const pct = Math.min(100, Math.max(0, Number(info.getValue()) || 0));
-        // Warna bar: 0% abu, 1-99% biru, 100% hijau
-        let barColor = 'bg-gray-300';
+        let barColor = 'bg-muted-foreground/30';
         if (pct >= 100) barColor = 'bg-emerald-500';
-        else if (pct > 0) barColor = 'bg-blue-500';
+        else if (pct > 0) barColor = 'bg-primary';
         return (
           <div className="flex items-center gap-1.5">
-            <div className="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
               <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-[10px] font-mono w-8 text-right">{pct.toFixed(0)}%</span>
+            <span className="text-[10px] font-mono w-8 text-right tabular-nums text-muted-foreground">{pct.toFixed(0)}%</span>
           </div>
         );
       },
@@ -442,13 +440,13 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const value = total > 0 ? total : manual;
         const breakdown = (task as any).cost_breakdown;
         if (value === 0) {
-          return <span className="block text-right font-mono text-[11px] text-gray-300">Rp 0</span>;
+          return <span className="block text-right font-mono text-[11px] tabular-nums text-muted-foreground/50">Rp 0</span>;
         }
         return (
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); openCostDialog(task, 'plan'); }}
-            className="block w-full text-right font-mono text-[11px] font-semibold text-blue-700 hover:underline cursor-pointer"
+            className="block w-full text-right font-mono text-[11px] font-semibold text-primary hover:underline cursor-pointer tabular-nums"
             title={breakdown ? `Upah: ${fmtCurrency(breakdown.upah)} | Bahan: ${fmtCurrency(breakdown.bahan)} | Alat: ${fmtCurrency(breakdown.alat)}` : undefined}
           >
             {fmtCurrency(value)}
@@ -463,7 +461,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const actual = Number((task as any).total_actual_cost) || 0;
         const plan = Number((task as any).total_cost) || 0;
         if (actual === 0) {
-          return <span className="block text-right font-mono text-[10px] text-gray-300">-</span>;
+          return <span className="block text-right font-mono text-[10px] tabular-nums text-muted-foreground/50">-</span>;
         }
         const isOver = actual > plan && plan > 0;
         const isUnder = actual < plan && plan > 0;
@@ -471,8 +469,8 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); openCostDialog(task, 'actual'); }}
-            className={`block w-full text-right font-mono text-[11px] hover:underline cursor-pointer ${
-              isOver ? 'text-red-700' : isUnder ? 'text-emerald-700' : 'text-slate-700'
+            className={`block w-full text-right font-mono text-[11px] tabular-nums hover:underline cursor-pointer ${
+              isOver ? 'text-destructive' : isUnder ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground'
             }`}
             title="Cost actual dari harga AHSP (Working Copy)"
           >
@@ -482,25 +480,23 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
       },
     },
     {
-      id: 'var_cost', header: 'Î” RAB', size: 90,
+      id: 'var_cost', header: 'Δ RAB', size: 90,
       cell: (info) => {
         const task = info.row.original as any;
         const plan = Number(task.total_cost) || 0;
         const actual = Number(task.total_actual_cost) || 0;
-        if (plan === 0) { return <span className="text-gray-300 text-[10px] text-center block">-</span>; }
-        // VAR = (Cost - Actual) / Cost x 100
-        // Positive = HEMAT (favorable/hijau), Negative = BOROS (unfavorable/merah)
+        if (plan === 0) { return <span className="text-muted-foreground/50 text-[10px] text-center block">-</span>; }
         const variancePct = plan > 0 ? ((plan - actual) / plan) * 100 : 0;
         const isFavorable = variancePct > 0.01;
         const isUnfavorable = variancePct < -0.01;
         const color = isFavorable
-          ? 'text-emerald-600'
+          ? 'text-emerald-600 dark:text-emerald-400'
           : isUnfavorable
-            ? 'text-red-600'
-            : 'text-gray-500';
+            ? 'text-red-600 dark:text-red-400'
+            : 'text-muted-foreground';
         const sign = variancePct > 0.01 ? '+' : '';
         return (
-          <span className={`text-center block font-mono text-[10px] font-semibold ${color}`} title={`Delta Rencana (pre-procurement)
+          <span className={`text-center block font-mono text-[10px] font-semibold tabular-nums ${color}`} title={`Delta Rencana (pre-procurement)
 RAB = harga katalog PUPR
 RAP = harga supplier proyek
 
@@ -522,14 +518,14 @@ Positif = HEMAT, Negatif = BOROS`}>
         return (
           <div className="flex items-center justify-center gap-1">
             {hasAHSP && (
-              <button type="button" onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-purple-600 hover:bg-purple-500/10" title="Lihat Resource">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-purple-600 dark:text-purple-400 hover:bg-purple-500/10" title="Lihat Resource">
                 <Package className="h-3.5 w-3.5" />
               </button>
             )}
-            <button type="button" onClick={(e) => { e.stopPropagation(); handleEdit(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-blue-600 hover:bg-blue-500/10" title="Edit">
+            <button type="button" onClick={(e) => { e.stopPropagation(); handleEdit(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-blue-600 dark:text-blue-400 hover:bg-blue-500/10" title="Edit">
               <Pencil className="h-3.5 w-3.5" />
             </button>
-            <button type="button" onClick={(e) => { e.stopPropagation(); handleDelete(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-red-600 hover:bg-red-500/10" title="Hapus">
+            <button type="button" onClick={(e) => { e.stopPropagation(); handleDelete(task); }} className="inline-flex h-6 w-6 items-center justify-center rounded text-destructive hover:bg-destructive/10" title="Hapus">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -550,7 +546,6 @@ Positif = HEMAT, Negatif = BOROS`}>
     getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(), getFilteredRowModel: getFilteredRowModel(),
   });
 
-  // === SESSION 40R: Cell selection + formula bar + paste ===
   const _rows = table.getRowModel().rows;
   const _activeIdx = activeCell ? _rows.findIndex((r) => r.original.id === activeCell.rowId) : -1;
   const _activeTask: any = _activeIdx >= 0 ? _rows[_activeIdx].original : null;
@@ -693,8 +688,8 @@ Positif = HEMAT, Negatif = BOROS`}>
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-3 flex-1 min-w-[300px]">
-          <input type="text" value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Cari ID, WBS, atau nama task..." className="flex-1 max-w-md px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30" />
-          <div className={cn('flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors', connected ? 'badge-soft badge-soft-emerald' : 'badge-soft badge-soft-gray')} title={connected ? 'Realtime sync aktif' : 'Reconnecting...'}>
+          <input type="text" value={globalFilter} onChange={(e) => setGlobalFilter(e.target.value)} placeholder="Cari ID, WBS, atau nama task..." className="flex-1 max-w-md px-3 py-2 text-sm border border-border bg-background rounded-md focus:outline-none focus:ring-2 focus:ring-primary/30" />
+          <div className={cn('flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors', connected ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : 'bg-muted text-muted-foreground border border-border')} title={connected ? 'Realtime sync aktif' : 'Reconnecting...'}>
             <Radio className={cn('h-3 w-3', connected && 'animate-pulse')} />
             {connected ? 'LIVE' : 'OFFLINE'}
           </div>
@@ -706,17 +701,17 @@ Positif = HEMAT, Negatif = BOROS`}>
             {hiddenCount > 0 && ` (${hiddenCount} tersembunyi)`}
           </span>
 
-          <div className="flex items-center rounded-md border">
-            <button type="button" onClick={collapseAll} disabled={collapsedCount === totalSummaries && totalSummaries > 0} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-l-md hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed" title="Collapse semua summary">
+          <div className="flex items-center rounded-md border border-border">
+            <button type="button" onClick={collapseAll} disabled={collapsedCount === totalSummaries && totalSummaries > 0} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-l-md hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed" title="Collapse semua summary">
               <ChevronsDownUp className="h-3.5 w-3.5" /> Collapse
             </button>
             <div className="w-px h-5 bg-border" />
-            <button type="button" onClick={expandAll} disabled={collapsedCount === 0} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-r-md hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed" title="Expand semua">
+            <button type="button" onClick={expandAll} disabled={collapsedCount === 0} className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs rounded-r-md hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed" title="Expand semua">
               <ChevronsUpDown className="h-3.5 w-3.5" /> Expand
             </button>
           </div>
 
-          <button type="button" onClick={() => setImportOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border bg-white px-3 py-2 text-sm font-medium hover:bg-gray-50">
+          <button type="button" onClick={() => setImportOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium hover:bg-muted transition-colors">
             <Upload className="h-4 w-4" /> Import
           </button>
           <ExportMenu tasks={tasks} projectName="ProManage" />
@@ -725,57 +720,42 @@ Positif = HEMAT, Negatif = BOROS`}>
             masterAHSP={masterAHSP}
             onSuccess={handleSuccess}
           />
-          <Button variant="outline" size="sm" onClick={handleRecalculate} disabled={isCalculating}>
-            {isCalculating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Calculator className="mr-2 h-4 w-4" />}
+          <Button variant="outline" size="sm" onClick={handleRecalculate} disabled={isCalculating} className="gap-2">
+            {isCalculating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Calculator className="h-4 w-4" />}
             Hitung CPM
           </Button>
-          <Button variant="outline" size="sm" onClick={handleRecalcResource} disabled={isRecalcResource} title="Hitung ulang semua resource dari AHSP + Volume task">
-            {isRecalcResource ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+          <Button variant="outline" size="sm" onClick={handleRecalcResource} disabled={isRecalcResource} title="Hitung ulang semua resource dari AHSP + Volume task" className="gap-2">
+            {isRecalcResource ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             {recalcProgress ? `Recalc ${recalcProgress.done}/${recalcProgress.total}` : 'Recalc Resource'}
           </Button>
-          <button type="button" onClick={handleAdd} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+          <button type="button" onClick={handleAdd} className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm">
             <Plus className="h-4 w-4" /> Tambah Task
           </button>
         </div>
       </div>
 
-      <div className="rounded-lg overflow-hidden pm-panel">
+      <div className="rounded-lg overflow-hidden border border-border/60 bg-card shadow-sm">
 
-        <div className="border-b pm-surface-soft px-2 py-1.5">
-
+        <div className="border-b border-border/60 bg-muted/30 px-2 py-1.5">
           <FormulaBar
-
             colId={activeCell?.colId ?? null}
-
             rowIndex={_activeIdx >= 0 ? _activeIdx + 1 : null}
-
             rowLabel={_activeTask?.task_code ?? null}
-
             rawValue={_activeTask && activeCell ? getRawValue(_activeTask, activeCell.colId) : ''}
-
             onCommit={handleFormulaCommit}
-
             readOnly={!!getColumn(activeCell?.colId ?? '')?.readOnly}
-
           />
-
         </div>
 
         <div
-
           ref={tableWrapRef}
-
           tabIndex={0}
-
           onPaste={handlePaste}
-
           onKeyDown={handleCellKeyDown}
-
           className="overflow-x-auto outline-none"
-
         >
           <table className="w-full border-collapse text-[12px]">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-muted/50 border-b border-border/60">
               {table.getHeaderGroups().map((hg) => (
                 <tr key={hg.id}>
                   {hg.headers.map((header) => {
@@ -785,11 +765,11 @@ Positif = HEMAT, Negatif = BOROS`}>
                     const isFrozen = colId in FROZEN_OFFSETS;
                     const style = { width: header.getSize(), position: isFrozen ? ('sticky' as const) : ('relative' as const), left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, zIndex: isFrozen ? 20 : 1 };
                     return (
-                      <th key={header.id} style={style} className={cn('px-2 py-2.5 text-left font-semibold text-[10px] uppercase tracking-wider text-muted-foreground group', canSort && 'cursor-pointer select-none hover:bg-gray-100', isFrozen && 'bg-gray-50 border-r')} onClick={canSort ? header.column.getToggleSortingHandler() : undefined}>
+                      <th key={header.id} style={style} className={cn('px-2 py-2.5 text-left font-semibold text-[10px] uppercase tracking-wider text-muted-foreground group', canSort && 'cursor-pointer select-none hover:bg-muted', isFrozen && 'bg-muted/90 border-r border-border/60')} onClick={canSort ? header.column.getToggleSortingHandler() : undefined}>
                         <div className="flex items-center gap-1">
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {canSort && (
-                            <span className="text-gray-400">
+                            <span className="text-muted-foreground/50">
                               {sorted === 'asc' ? <ArrowUp className="h-3 w-3" /> : sorted === 'desc' ? <ArrowDown className="h-3 w-3" /> : <ArrowUpDown className="h-3 w-3 opacity-40" />}
                             </span>
                           )}
@@ -799,8 +779,8 @@ Positif = HEMAT, Negatif = BOROS`}>
                           onTouchStart={header.getResizeHandler()}
                           onClick={(e) => e.stopPropagation()}
                           className={cn(
-                            'absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none hover:bg-blue-400 transition-colors',
-                            header.column.getIsResizing() && 'bg-blue-500 w-1.5',
+                            'absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none hover:bg-primary/50 transition-colors',
+                            header.column.getIsResizing() && 'bg-primary w-1.5',
                           )}
                           title="Drag untuk resize kolom"
                         />
@@ -810,16 +790,16 @@ Positif = HEMAT, Negatif = BOROS`}>
                 </tr>
               ))}
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border/40">
               {table.getRowModel().rows.map((row, idx) => {
                 const task = row.original;
                 const isSum = task.is_summary;
                 const isCrit = task.is_critical && !isSum;
                 const isCollapsed = collapsedIds.has(task.id);
-                const rowBg = isSum ? 'bg-blue-50/60' : isCrit ? 'bg-red-50/40' : (idx % 2 === 1 ? 'bg-gray-50/50' : 'bg-white');
-                const rowBgHover = 'group-hover:bg-blue-50';
+                const rowBg = isSum ? 'bg-blue-500/10' : isCrit ? 'bg-red-500/10' : (idx % 2 === 1 ? 'bg-muted/30' : 'bg-card');
+                const rowBgHover = 'group-hover:bg-muted/50';
                 return (
-                  <tr key={row.id} className={cn('border-b transition-colors hover:bg-blue-50 group', idx % 2 === 1 && 'bg-gray-50/50', isSum && 'bg-blue-50/60', isCrit && 'bg-red-50/40', isCollapsed && isSum && 'border-b-2 border-blue-200')}>
+                  <tr key={row.id} className={cn('border-b border-border/40 transition-colors hover:bg-muted/50 group', idx % 2 === 1 && 'bg-muted/20', isSum && 'bg-blue-500/10', isCrit && 'bg-red-500/10', isCollapsed && isSum && 'border-b-2 border-blue-500/30')}>
                     {row.getVisibleCells().map((cell) => {
                       const colId = cell.column.id;
                       const isFrozen = colId in FROZEN_OFFSETS;
@@ -831,8 +811,8 @@ Positif = HEMAT, Negatif = BOROS`}>
                           style={style}
                           className={cn(
                             'px-3 py-2.5 align-middle cursor-cell',
-                            activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-blue-500 ring-inset bg-blue-50',
-                            isFrozen && cn(rowBg, rowBgHover, 'border-r'),
+                            activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-primary ring-inset bg-primary/10',
+                            isFrozen && cn(rowBg, rowBgHover, 'border-r border-border/40'),
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
