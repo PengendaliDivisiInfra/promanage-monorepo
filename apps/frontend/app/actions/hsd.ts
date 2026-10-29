@@ -6,6 +6,15 @@ import { getCurrentProject } from '@/lib/supabase/project';
 import { assertProjectAccess } from '@/lib/auth/project-access';
 import { revalidatePath } from 'next/cache';
 
+function revalidateAllAffectedPaths() {
+  revalidatePath('/hsd');
+  revalidateAllAffectedPaths();
+  revalidatePath('/dashboard');
+  revalidatePath('/evm');
+  revalidatePath('/reports/ipmr');
+  revalidatePath('/scurve');
+}
+
 export async function getHSDList() {
   const session = await auth();
   const user = session?.user as any;
@@ -243,8 +252,7 @@ export async function createManualProjectHSD(input: { projectId: string; categor
     const { data: inserted, error: insErr } = await admin.from('master_hsd').insert([{ org_id: orgId, project_id: input.projectId, code, name, unit, category: input.category, base_price: basePrice, actual_price: actualPrice, is_project_specific: true, created_by: user.id }]).select('id').single();
     if (insErr) return { ok: false as const, error: insErr.message };
 
-    revalidatePath('/hsd');
-    revalidatePath('/calculator');
+    revalidateAllAffectedPaths();
     return { ok: true as const, id: inserted.id, code };
   } catch (err: any) { return { ok: false as const, error: err.message }; }
 }
@@ -279,10 +287,7 @@ export async function updateProjectHSDPrice(input: { projectId: string; hsdId: s
     const { explodeTaskResources } = await import('@/lib/ahsp/resource-explosion');
     for (const tid of taskIds) { await explodeTaskResources(tid as string); }
 
-    revalidatePath('/hsd');
-    revalidatePath('/tasks');
-    revalidatePath('/gantt');
-    revalidatePath('/resources');
+    revalidateAllAffectedPaths();
     return { ok: true as const, affected_tasks: taskIds.length };
   } catch (err: any) { return { ok: false as const, error: err.message }; }
 }
@@ -325,10 +330,8 @@ export async function updateComponentHarsat(componentId: string, harsat: number)
       }
     }
 
-    revalidatePath('/calculator');
-    revalidatePath('/tasks');
-    revalidatePath('/gantt');
-    revalidatePath('/resources');
+    revalidateAllAffectedPaths();
     return { ok: true as const, affected_tasks: taskIds.length };
   } catch (err: any) { return { ok: false as const, error: err.message }; }
 }
+

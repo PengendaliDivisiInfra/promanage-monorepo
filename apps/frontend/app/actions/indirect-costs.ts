@@ -1,6 +1,12 @@
 ﻿'use server';
 
 import { revalidatePath } from 'next/cache';
+
+function revalidateAllAffectedPaths() {
+  revalidateAllAffectedPaths();
+  revalidatePath('/dashboard');
+  revalidatePath('/reports/portfolio');
+}
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export type IndirectCategory =
@@ -43,7 +49,7 @@ export async function createIndirectCost(input: {
     notes: input.notes || null,
   });
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/reports/financial');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -52,7 +58,7 @@ export async function deleteIndirectCost(id: string) {
   const { error } = await (sb as any)
     .from('project_indirect_costs').delete().eq('id', id);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/reports/financial');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
@@ -61,6 +67,6 @@ export async function updateContingencyPct(projectId: string, pct: number) {
   const { error } = await (sb as any).from('projects')
     .update({ contingency_pct: pct }).eq('id', projectId);
   if (error) return { ok: false, error: error.message };
-  revalidatePath('/reports/financial');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }

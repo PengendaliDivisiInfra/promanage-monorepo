@@ -4,6 +4,16 @@ import { auth } from '@/auth';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 
+function revalidateAllAffectedPaths() {
+  revalidateAllAffectedPaths();
+  revalidatePath('/dashboard');
+  revalidatePath('/tasks');
+  revalidatePath('/gantt');
+  revalidatePath('/evm');
+  revalidatePath('/reports/ipmr');
+  revalidatePath('/scurve');
+}
+
 export async function recordProgress(input: {
   taskId: string;
   progressPct: number;
@@ -67,8 +77,7 @@ export async function recordProgress(input: {
     }
   }
 
-  revalidatePath('/tracking');
-  revalidatePath('/tracking/daily');
+  revalidateAllAffectedPaths();
   return { ok: true };
 }
 
