@@ -1,10 +1,13 @@
 'use client';
 
 import dynamicImport from 'next/dynamic';
+import { PageLayout } from '@/components/shared/page-layout';
+import { Button } from '@/components/ui/button';
+import { Plus, UploadCloud } from 'lucide-react';
 
 const AHSPTabsSwitcher = dynamicImport(
   () => import('@/components/ahsp/AHSPTabsSwitcher').then((mod) => mod.AHSPTabsSwitcher),
-  { ssr: false, loading: () => <div className="p-8 text-center text-muted-foreground">Memuat daftar AHSP...</div> }
+  { ssr: false, loading: () => <div className="p-8 text-center text-muted-foreground animate-pulse">Memuat daftar AHSP...</div> }
 );
 
 const AHSPImportDialog = dynamicImport(
@@ -38,15 +41,11 @@ export function CalculatorClient({
   defaultProjectId: string | null;
 }) {
   return (
-    <div className="container mx-auto py-6 px-4 space-y-6 max-w-7xl">
-      <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">AHSP</h1>
-          <p className="text-sm text-muted-foreground">
-            Analisa Harga Satuan Pekerjaan sesuai SE DJBK No. 47/SE/Dk/2026
-          </p>
-        </div>
-        <div className="flex gap-2">
+    <PageLayout
+      title="AHSP"
+      description="Analisa Harga Satuan Pekerjaan sesuai SE DJBK No. 47/SE/Dk/2026"
+      actions={
+        <div className="flex flex-wrap gap-2">
           <AHSPFormDialog
             mode="working"
             projects={projects as any}
@@ -57,8 +56,8 @@ export function CalculatorClient({
           <BulkAddAHSPDialog projectId={defaultProjectId || ''} />
           <AHSPImportDialog mode="working" projectId={defaultProjectId || undefined} />
         </div>
-      </div>
-
+      }
+    >
       <AHSPTabsSwitcher
         key={defaultProjectId || 'default'}
         masterList={masterList}
@@ -67,6 +66,6 @@ export function CalculatorClient({
         projects={projects}
         defaultProjectId={defaultProjectId}
       />
-    </div>
+    </PageLayout>
   );
 }

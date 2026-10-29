@@ -1,7 +1,7 @@
 ﻿export const revalidate = 60;
 import { listAlat } from '@/app/actions/alat';
 import { AlatProduktivitasClient } from '@/components/calculator/AlatProduktivitasClient';
-import { PageHeader } from '@/components/shared/page-header';
+import { PageLayout } from '@/components/shared/page-layout';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getCurrentProfile } from '@/lib/supabase/queries';
 import Link from 'next/link';
@@ -13,7 +13,6 @@ export default async function AlatProduktivitasPage() {
   const result = await listAlat();
   const alatList = result.ok && result.data ? result.data : [];
 
-  // Load faktor referensi (Fa, Fb, Fd, D)
   let faktorList: any[] = [];
   const profile = await getCurrentProfile();
   if (profile?.org_id) {
@@ -27,22 +26,18 @@ export default async function AlatProduktivitasPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <Link
-          href="/calculator"
-          className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 mb-2"
-        >
+    <PageLayout
+      title="Kalkulator Produktivitas Alat"
+      description="Hitung Q (m3/jam) sesuai rumus standar AHSP PUPR - 9 jenis alat"
+    >
+      <div className="mb-4">
+        <Link href="/calculator" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" />
           Kembali ke AHSP
         </Link>
-        <PageHeader
-          title="Kalkulator Produktivitas Alat"
-          description="Hitung Q (m3/jam) sesuai rumus standar AHSP PUPR - 9 jenis alat"
-        />
       </div>
 
       <AlatProduktivitasClient alatList={alatList} faktorList={faktorList} />
-    </div>
+    </PageLayout>
   );
 }
