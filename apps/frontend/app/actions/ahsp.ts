@@ -7,9 +7,6 @@ import { calculateHSP, MAX_OVERHEAD_PCT, MAX_SMKK_PCT } from '@/lib/ahsp/types';
 import { assertProjectAccess, listUserProjectIds } from '@/lib/auth/project-access';
 import { logAhspAudit, snapshotAhsp } from '@/lib/audit/logger';
 
-// ============================================================
-// HELPERS
-// ============================================================
 async function getOrgAndUser() {
   const session = await auth();
   const user = session?.user as any;
@@ -51,7 +48,7 @@ function attachCalculations(ahspList: any[], components: any[]) {
 export async function listMasterAHSP() {
   const ctx = await getOrgAndUser();
   if ('error' in ctx) return [];
-  const { orgId, adminClient } = ctx;
+  const { adminClient } = ctx;
 
   const { data: ahspList } = await (adminClient.from('master_ahsp') as any)
     .select('*').eq('is_master', true)
@@ -65,24 +62,23 @@ export async function listMasterAHSP() {
   return attachCalculations(ahspList, components || []);
 }
 
+// KEAMANAN: Fungsi ini WAJIB menerima projectId dan memvalidasi akses
 export async function listWorkingAHSP(projectId?: string) {
   const ctx = await getOrgAndUser();
   if ('error' in ctx) return [];
-  const { orgId, user, adminClient } = ctx;
+  const { user, adminClient } = ctx;
 
-  const accessibleIds = await listUserProjectIds(user.id);
-  if (accessibleIds.length === 0) return [];
+  if (!projectId) return []; // Cegah load semua jika tidak ada proyek aktif
 
-  let targetIds = accessibleIds;
-  if (projectId) {
-    if (!accessibleIds.includes(projectId)) return [];
-    targetIds = [projectId];
-  }
+  const access = await assertProjectAccess(user.id, projectId, 'member');
+  if (!access.ok) return []; // Cegah akses jika user bukan anggota proyek
 
   const { data: ahspList } = await (adminClient.from('master_ahsp') as any)
-    .select('*').eq('is_master', false)
-    .in('project_id', targetIds)
+    .select('*')
+    .eq('is_master', false)
+    .eq('project_id', projectId)
     .order('ahsp_code', { ascending: true });
+    
   if (!ahspList || ahspList.length === 0) return [];
 
   const ahspIds = ahspList.map((a: any) => a.id);
@@ -103,8 +99,12 @@ export async function duplicateAHSP(sourceId: string, projectId: string) {
 
     const { data: src } = await (adminClient.from('master_ahsp') as any)
       .select('*').eq('id', sourceId).eq('org_id', orgId).single();
-    if (!src) return { ok: false, error: 'Master AHSP tidak ditemukan' };
-    if (!src.is_master) return { ok: false, error: 'Hanya master yang bisa diduplikat' };
+    if (!src) return { ok: false, error: 'AHSP sumber tidak ditemukan' };
+    
+    // Cegah duplikasi ke proyek yang sama
+    if (!src.is_master && src.project_id === projectId) {
+      return { ok: false, error: 'AHSP ini sudah ada di proyek tujuan' };
+    }
 
     const { data: proj } = await (adminClient.from('projects') as any)
       .select('id, code, name').eq('id', projectId).eq('org_id', orgId).single();

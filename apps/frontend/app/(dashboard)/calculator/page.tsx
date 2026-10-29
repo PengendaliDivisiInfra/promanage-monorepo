@@ -22,7 +22,7 @@ export default async function CalculatorPage() {
   
   const [masterList, workingList, hsdRes, projRes, kategoriList] = await Promise.all([
     listMasterAHSP(),
-    listWorkingAHSP(),
+    listWorkingAHSP(currentProjectEarly?.id), // <-- PERBAIKAN: Kirim ID Proyek
     (admin.from('master_hsd') as any)
       .select('id, code, name, unit, base_price, actual_price, category, org_id, project_id, is_project_specific')
       .or(`org_id.is.null,org_id.eq.${profile.org_id}`)

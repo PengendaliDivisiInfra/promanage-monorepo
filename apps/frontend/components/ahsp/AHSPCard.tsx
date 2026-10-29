@@ -148,11 +148,12 @@ export function AHSPCard({ ahsp, hsdList, projects = [], mode = 'master' }: AHSP
 
           {/* Action buttons */}
           <div className="flex items-center gap-1">
-            {isMaster && projects.length > 0 && (
+            {projects.length > 0 && (
               <DuplicateAHSPDialog
                 sourceAhspId={ahsp.id}
                 sourceCode={ahsp.ahsp_code}
-                projects={projects}
+                // Saring proyek asal agar tidak muncul (mencegah duplikasi ke tempat yang sama)
+                projects={projects.filter(p => p.id !== (ahsp as any).project_id)}
               />
             )}
             {isWorking && (
