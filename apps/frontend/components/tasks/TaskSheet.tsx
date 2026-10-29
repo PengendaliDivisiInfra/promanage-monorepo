@@ -92,7 +92,6 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
 
   const FROZEN_OFFSETS: Record<string, number> = { task_code: 0, wbs: 80 };
   
-  // Menggunakan background transparan untuk sel yang di-freeze
   const frozenBg = (rowType: 'head' | 'body' | 'sum' | 'crit') => {
     if (rowType === 'head') return 'bg-muted/80 backdrop-blur-md';
     if (rowType === 'sum') return 'bg-blue-500/10';
@@ -506,37 +505,37 @@ Positif = HEMAT, Negatif = BOROS`}>
       },
     },
     {
-      id: 'actions', header: 'AKSI', size: 110, // Lebarkan sedikit
+      id: 'actions', header: 'AKSI', size: 140, // <-- Diperlebar dari 110 menjadi 140
       cell: (info) => {
         const task = info.row.original;
         const hasAHSP = !!(task as any).ahsp_id;
         return (
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex items-center justify-center gap-1">
             {hasAHSP && (
               <button 
                 type="button" 
                 onClick={(e) => { e.stopPropagation(); setResourcesTask(task); }} 
-                className="flex h-7 w-7 items-center justify-center rounded bg-purple-100 text-purple-700 hover:bg-purple-200 dark:bg-purple-900/30 dark:text-purple-400 dark:hover:bg-purple-900/50 transition-colors shadow-sm" 
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-purple-600 hover:bg-purple-500/10 dark:text-purple-400 dark:hover:bg-purple-500/20 transition-all shadow-sm" 
                 title="Lihat Resource"
               >
-                <Package className="h-4 w-4" />
+                <Package className="h-3.5 w-3.5" />
               </button>
             )}
             <button 
               type="button" 
               onClick={(e) => { e.stopPropagation(); handleEdit(task); }} 
-              className="flex h-7 w-7 items-center justify-center rounded bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50 transition-colors shadow-sm" 
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-blue-600 hover:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20 transition-all shadow-sm" 
               title="Edit"
             >
-              <Pencil className="h-4 w-4" />
+              <Pencil className="h-3.5 w-3.5" />
             </button>
             <button 
               type="button" 
               onClick={(e) => { e.stopPropagation(); handleDelete(task); }} 
-              className="flex h-7 w-7 items-center justify-center rounded bg-red-100 text-red-700 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50 transition-colors shadow-sm" 
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-border/50 bg-background/50 text-destructive hover:bg-destructive/10 transition-all shadow-sm" 
               title="Hapus"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
         );
@@ -745,7 +744,7 @@ Positif = HEMAT, Negatif = BOROS`}>
       </div>
 
       <div className="rounded-xl overflow-hidden pm-glass-card">
-        <div className="border-b border-border/60 bg-muted/30 px-2 py-1.5 backdrop-blur-sm"> 
+        <div className="border-b border-border/60 bg-muted/20 px-2 py-1.5 backdrop-blur-sm"> 
           <FormulaBar
             colId={activeCell?.colId ?? null}
             rowIndex={_activeIdx >= 0 ? _activeIdx + 1 : null}
