@@ -769,16 +769,16 @@ Positif = HEMAT, Negatif = BOROS`}>
                     
                     const style = { 
                       width: header.getSize(), 
-                      position: isSticky ? ('sticky' as const) : ('relative' as const), 
+                      position: isSticky ? ('sticky' as const) : ('static' as const), 
                       left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
                       right: isStickyRight ? 0 : undefined,
-                      zIndex: isSticky ? 20 : 1,
-                      backgroundColor: isSticky ? 'var(--background)' : undefined,
+                      zIndex: isSticky ? 50 : 1, // Z-index tinggi untuk sticky header
+                      backgroundColor: isSticky ? 'var(--card)' : undefined,
                       boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
                     };
                     
                     return (
-                      <th key={header.id} style={style} className={cn('px-2 py-2.5 text-left font-semibold text-[10px] uppercase tracking-wider text-muted-foreground group', canSort && 'cursor-pointer select-none hover:bg-muted', isSticky && 'bg-background border-r border-border/60')} onClick={canSort ? header.column.getToggleSortingHandler() : undefined}>
+                      <th key={header.id} style={style} className={cn('px-2 py-2.5 text-left font-semibold text-[10px] uppercase tracking-wider text-muted-foreground group', canSort && 'cursor-pointer select-none hover:bg-muted', isSticky && 'bg-card border-r border-border/60')} onClick={canSort ? header.column.getToggleSortingHandler() : undefined}>
                         <div className="flex items-center gap-1">
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {canSort && (
@@ -821,19 +821,19 @@ Positif = HEMAT, Negatif = BOROS`}>
                       const isStickyRight = colId === 'actions';
                       const isSticky = isFrozen || isStickyRight;
 
-                      // Force solid background for sticky columns to prevent text overlap
-                      let solidBg = 'bg-background';
+                      // FORCE SOLID BG FOR STICKY COLUMNS
+                      let solidBg = 'bg-card';
                       if (isSum) solidBg = 'bg-blue-50 dark:bg-blue-950';
                       if (isCrit) solidBg = 'bg-red-50 dark:bg-red-950';
-                      if (idx % 2 === 1 && !isSum && !isCrit) solidBg = 'bg-muted/80'; // Lebih solid dari sebelumnya
+                      if (idx % 2 === 1 && !isSum && !isCrit) solidBg = 'bg-muted/80';
 
                       const style = { 
                         width: cell.column.getSize(), 
-                        position: isSticky ? ('sticky' as const) : ('relative' as const), 
+                        position: isSticky ? ('sticky' as const) : ('static' as const), 
                         left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
                         right: isStickyRight ? 0 : undefined,
-                        zIndex: isSticky ? 10 : 1,
-                        backgroundColor: isSticky ? 'var(--background)' : undefined,
+                        zIndex: isSticky ? 40 : 1, // Z-index tinggi untuk sticky cells
+                        backgroundColor: isSticky ? 'var(--card)' : undefined,
                         boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
                       };
                       
@@ -844,9 +844,9 @@ Positif = HEMAT, Negatif = BOROS`}>
                           style={style}
                           className={cn(
                             'px-3 py-2.5 align-middle cursor-cell',
-                            activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-primary ring-inset bg-primary/10',
-                            isSticky && cn(solidBg, 'border-r border-border/40'), // Gunakan solidBg di sini
-                            isStickyRight && cn('bg-background', 'border-l border-border/40'), // Sticky kanan juga solid
+                            activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-primary ring-inset',
+                            isSticky && cn(solidBg, 'border-r border-border/40'),
+                            isStickyRight && cn('bg-card', 'border-l border-border/40'),
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
