@@ -6,11 +6,7 @@ import { redirect } from 'next/navigation';
 import { listMasterAHSP, listWorkingAHSP } from '@/app/actions/ahsp';
 import { getCurrentProject } from '@/lib/supabase/project';
 import { getKategoriSdaList } from '@/app/actions/kategori-sda';
-
-import { AHSPTabsSwitcher } from '@/components/ahsp/AHSPTabsSwitcher';
-import { AHSPImportDialog } from '@/components/ahsp/AHSPImportDialog';
-import { BulkAddAHSPDialog } from '@/components/ahsp/BulkAddAHSPDialog';
-import { AHSPFormDialog } from '@/components/ahsp/AHSPFormDialog';
+import { CalculatorClient } from './CalculatorClient';
 
 export default async function CalculatorPage() {
   const session = await auth();
@@ -46,35 +42,13 @@ export default async function CalculatorPage() {
   const defaultProjectId = currentProject?.id || null;
 
   return (
-    <div className="container mx-auto py-6 px-4 space-y-6 max-w-7xl">
-      <div className="flex items-start justify-between flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">AHSP</h1>
-          <p className="text-sm text-muted-foreground">
-            Analisa Harga Satuan Pekerjaan sesuai SE DJBK No. 47/SE/Dk/2026
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <AHSPFormDialog
-            mode="working"
-            projects={projects as any}
-            hsdList={hsdList}
-            kategoriList={kategoriList as any}
-            defaultProjectId={currentProject?.id || ''}
-          />
-          <BulkAddAHSPDialog projectId={currentProject?.id || ''} />
-          <AHSPImportDialog mode="working" projectId={currentProject?.id || undefined} />
-        </div>
-      </div>
-
-      <AHSPTabsSwitcher
-        key={defaultProjectId || 'default'}
-        masterList={masterList}
-        workingList={workingList}
-        hsdList={hsdList}
-        projects={projects}
-        defaultProjectId={defaultProjectId}
-      />
-    </div>
+    <CalculatorClient
+      masterList={masterList}
+      workingList={workingList}
+      hsdList={hsdList}
+      projects={projects}
+      kategoriList={kategoriList as any[]}
+      defaultProjectId={defaultProjectId}
+    />
   );
 }

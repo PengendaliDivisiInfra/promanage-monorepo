@@ -29,6 +29,9 @@ importers:
       pino:
         specifier: ^10.4.0
         version: 10.4.0
+      xlsx:
+        specifier: ^0.18.5
+        version: 0.18.5
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261019.1

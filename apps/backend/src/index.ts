@@ -3,10 +3,12 @@ import { getCorsHeaders } from "./cors";
 import { createClient } from "@supabase/supabase-js";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
+import * as XLSX from "xlsx"; // Import library Excel
 
 interface Env {
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
+  SUPABASE_SERVICE_ROLE_KEY: string; // Tambahkan ini
   SENTRY_DSN: string;
   CF_VERSION_METADATA: { id: string };
   PROMANAGE_CACHE: KVNamespace;
@@ -69,7 +71,6 @@ export default Sentry.withSentry(
           });
         }
 
-        // Endpoint lama (AHSP, HSD, Health) tetap di sini...
         if (url.pathname === "/api/health") {
           const { error: dbError } = await supabase.from('projects').select('id').limit(1);
           return new Response(JSON.stringify({ status: dbError ? 'degraded' : 'ok', version: env.CF_VERSION_METADATA?.id }), {
@@ -86,33 +87,65 @@ export default Sentry.withSentry(
     },
 
     // ============================================================
-    // HANDLER 2: QUEUE (BACKGROUND CONSUMER)
+    // HANDLER 2: QUEUE (BACKGROUND CONSUMER) - SPRINT 5 UPGRADE
     // ============================================================
     async queue(batch: MessageBatch<any>, env: Env, ctx: ExecutionContext): Promise<void> {
-      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY);
+      // Gunakan Service Role Key untuk bypass RLS (agar bisa upload ke Storage & insert DB)
+      const supabase = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 
       for (const message of batch.messages) {
         try {
-          console.log("[QUEUE] Memproses Job ID: " + message.body.jobId + " - " + message.body.reportType);
+          console.log(`[QUEUE] Memproses Job ID: ${message.body.jobId} - ${message.body.reportType}`);
           
-          // Simulasi proses berat (generate PDF / laporan besar)
-          await new Promise(resolve => setTimeout(resolve, 5000)); 
+          const { projectId, reportType, jobId } = message.body;
 
-          const { error } = await supabase.from('generated_reports').insert({
-            job_id: message.body.jobId,
-            project_id: message.body.projectId,
-            report_type: message.body.reportType,
+          // 1. Ambil Data Asli dari Supabase
+          const { data: tasks, error: fetchErr } = await supabase
+            .from('tasks')
+            .select('task_code, name, cost, actual_cost, progress_pct, start_date, finish_date')
+            .eq('project_id', projectId);
+
+          if (fetchErr) throw new Error(`Gagal ambil data: ${fetchErr.message}`);
+
+          // 2. Format Data ke Excel (XLSX)
+          const worksheet = XLSX.utils.json_to_sheet(tasks || []);
+          const workbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(workbook, worksheet, "Tasks Report");
+          
+          // Konversi ke Buffer
+          const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+
+          // 3. Upload ke Supabase Storage (Bucket: 'reports')
+          const fileName = `${projectId}/${jobId}.xlsx`;
+          const { error: uploadErr } = await supabase.storage
+            .from('reports')
+            .upload(fileName, excelBuffer, { 
+              contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+              upsert: true 
+            });
+
+          if (uploadErr) throw new Error(`Gagal upload ke Storage: ${uploadErr.message}`);
+
+          // 4. Dapatkan Public URL
+          const { data: urlData } = supabase.storage.from('reports').getPublicUrl(fileName);
+
+          // 5. Simpan Log ke Database
+          const { error: dbErr } = await supabase.from('generated_reports').insert({
+            job_id: jobId,
+            project_id: projectId,
+            report_type: reportType,
             status: 'completed',
-            file_url: "https://storage.promanage.com/reports/" + message.body.jobId + ".pdf",
+            file_url: urlData.publicUrl,
             created_at: new Date().toISOString()
           });
 
-          if (error) throw error;
+          if (dbErr) throw new Error(`Gagal simpan ke DB: ${dbErr.message}`);
 
-          console.log("[QUEUE] Job ID: " + message.body.jobId + " Selesai.");
+          console.log(`[QUEUE] Job ID: ${jobId} Selesai. File: ${urlData.publicUrl}`);
           message.ack();
-        } catch (error) {
-          console.error("[QUEUE] Gagal memproses Job ID: " + message.body.jobId, error);
+        } catch (error: any) {
+          console.error(`[QUEUE] Gagal memproses Job ID: ${message.body.jobId}`, error.message);
+          Sentry.captureException(error, { tags: { queue: 'reports', jobId: message.body.jobId } });
           message.retry();
         }
       }
