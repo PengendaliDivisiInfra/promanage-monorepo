@@ -7,6 +7,11 @@ import { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, ChevronDown, MoreVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { navigation, type UserRole } from '@/lib/config/navigation';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'; // <-- TAMBAHKAN IMPORT INI
 
 interface SidebarProps {
   isCollapsed?: boolean;
@@ -213,44 +218,59 @@ export function Sidebar({
                       item.href !== '/' &&
                       pathname.startsWith(item.href + '/');
 
+                    const linkContent = (
+                      <Link
+                        href={item.href}
+                        prefetch={false}
+                        onClick={onNavigate}
+                        className={cn(
+                          'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium transition-all duration-150',
+                          'hover:bg-accent hover:text-accent-foreground transition-all duration-200',
+                          isCollapsed && 'justify-center px-2',
+                          isActive
+                            ? 'pm-nav-active'
+                            : isActiveSection
+                              ? 'text-foreground'
+                              : 'text-muted-foreground/90',
+                        )}
+                      >
+                        {isActive && (
+                          <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_rgba(5,150,105,0.5)]" />
+                        )}
+
+                        <Icon
+                          className={cn(
+                            'h-[15px] w-[15px] shrink-0 transition-colors',
+                            isActive ? 'text-emerald-600 dark:text-emerald-400' : '',
+                          )}
+                          strokeWidth={isActive ? 2.25 : 1.75}
+                        />
+                        {!isCollapsed && (
+                          <span className="truncate flex-1">{item.title}</span>
+                        )}
+                        {!isCollapsed && item.badge && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
+                            {item.badge}
+                          </span>
+                        )}
+                      </Link>
+                    );
+
+                    // JIKA SIDEBAR COLLAPSED, GUNAKAN SHADCN TOOLTIP
                     return (
                       <li key={item.href}>
-                        <Link
-                          href={item.href}
-                          prefetch={false}
-                          onClick={onNavigate}
-                          title={isCollapsed ? item.title : undefined}
-                          className={cn(
-                            'group relative flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13px] font-medium transition-all duration-150',
-                            'hover:bg-accent hover:text-accent-foreground transition-all duration-200',
-                            isCollapsed && 'justify-center px-2',
-                            isActive
-                              ? 'pm-nav-active'
-                              : isActiveSection
-                                ? 'text-foreground'
-                                : 'text-muted-foreground/90',
-                          )}
-                        >
-                          {isActive && (
-                            <span className="absolute -left-2.5 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full bg-emerald-600 dark:bg-emerald-400 shadow-[0_0_8px_rgba(5,150,105,0.5)]" />
-                          )}
-
-                          <Icon
-                            className={cn(
-                              'h-[15px] w-[15px] shrink-0 transition-colors',
-                              isActive ? 'text-emerald-600 dark:text-emerald-400' : '',
-                            )}
-                            strokeWidth={isActive ? 2.25 : 1.75}
-                          />
-                          {!isCollapsed && (
-                            <span className="truncate flex-1">{item.title}</span>
-                          )}
-                          {!isCollapsed && item.badge && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
-                              {item.badge}
-                            </span>
-                          )}
-                        </Link>
+                        {isCollapsed ? (
+                          <Tooltip delayDuration={0}>
+                            <TooltipTrigger asChild>
+                              {linkContent}
+                            </TooltipTrigger>
+                            <TooltipContent side="right" className="ml-2 font-medium">
+                              {item.title}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          linkContent
+                        )}
                       </li>
                     );
                   })}

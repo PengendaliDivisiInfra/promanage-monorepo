@@ -118,24 +118,26 @@
 }
 
 .dark {
-  /* -- Base (Slate dark) -- */
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
+  /* ============================================================ */
+  /* DEEP CHARCOAL / SLATE-950 PALETTE (Tier-1 Enterprise Standard) */
+  /* ============================================================ */
+  --background: oklch(0.12 0.01 260);
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.16 0.015 260);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.16 0.015 260);
+  --popover-foreground: oklch(0.98 0 0);
 
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
 
-  --secondary: oklch(0.269 0 0);
+  --secondary: oklch(0.22 0.02 260);
   --secondary-foreground: oklch(0.985 0 0);
 
-  --muted: oklch(0.269 0 0);
+  --muted: oklch(0.22 0.02 260);
   --muted-foreground: oklch(0.708 0 0);
 
-  --accent: oklch(0.269 0 0);
+  --accent: oklch(0.22 0.02 260);
   --accent-foreground: oklch(0.985 0 0);
 
   --destructive: oklch(0.704 0.191 22.216);
@@ -158,11 +160,11 @@
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
 
-  --sidebar: oklch(0.205 0 0);
+  --sidebar: oklch(0.16 0.015 260);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent: oklch(0.22 0.02 260);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
@@ -293,7 +295,7 @@ table th {
 }
 
 /* ============================================================
-   Session 26 â€” Card + Badge utilities
+   Session 26 — Card + Badge utilities
    ============================================================ */
 
 /* Card bersih: bg putih, border subtle, shadow sangat halus */
@@ -385,8 +387,9 @@ table th {
   letter-spacing: 0.06em;
   color: var(--muted-foreground);
 }
+
 /* ============================================================
-   SESSION 39 â€” Premium UI Utilities
+   SESSION 39 — Premium UI Utilities
    ============================================================ */
 
 /* Gradient card (hero, CTA) */
@@ -513,10 +516,10 @@ table th {
 }
 
 /* ============================================================
-   SESSION 39 â€” Logo 3D effect (remove bg, add shadow)
+   SESSION 39 — Logo 3D effect (remove bg, add shadow)
    ============================================================ */
 
-/* Default â€” 3D drop shadow untuk logo di latar terang */
+/* Default — 3D drop shadow untuk logo di latar terang */
 .logo-3d {
   filter:
     drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25))
@@ -561,7 +564,7 @@ table th {
 }
 
 /* ============================================================
-   PM_THEME_TOKENS_V1 â€” Session 40S Theme Light/Dark
+   PM_THEME_TOKENS_V1 — Session 40S Theme Light/Dark
    ============================================================ */
 
 :root {
