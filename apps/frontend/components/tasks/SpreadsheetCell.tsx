@@ -177,14 +177,16 @@ export function SpreadsheetCell({
   if (renderDisplay) {
     disp = renderDisplay(value);
   } else if (type === 'date') {
-    if (!value) disp = '-';
-    else {
-      const [y, m, d] = String(value).slice(0, 10).split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      disp = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    if (!value) {
+      disp = '-';
+    } else {
+      const dt = new Date(value);
+      if (isNaN(dt.getTime())) {
+        disp = String(value); // Fallback jika format tidak dikenali
+      } else {
+        disp = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
     }
-  } else {
-    disp = value == null || value === '' ? '-' : String(value);
   }
 
   return (

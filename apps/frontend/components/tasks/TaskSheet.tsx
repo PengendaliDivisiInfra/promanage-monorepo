@@ -347,7 +347,7 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const desc = (info.row.original as any).ahsp_description;
         if (!code) return <span className="text-muted-foreground/50 text-[10px]">—</span>;
         return (
-          <span className="font-mono text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded truncate block max-w-full" title={desc}>
+          <span className="font-mono text-[10px] text-primary bg-primary/10 px-1.5 py-0.5 rounded truncate inline-block max-w-full" title={desc}>
             {code}
           </span>
         );
@@ -939,10 +939,10 @@ Positif = HEMAT, Negatif = BOROS`}>
             onKeyDown={handleCellKeyDown}
             className="overflow-auto outline-none max-h-[70vh]"
           >
-            <table 
-              className="w-full min-w-max border-collapse text-[12px] relative" 
-              style={{ tableLayout: 'fixed' }}
-            >
+          <table 
+            className="w-max border-collapse text-[12px] relative" 
+            style={{ width: table.getTotalSize(), tableLayout: 'fixed' }}
+          >
               <thead className="bg-muted/20 border-b border-border/60 backdrop-blur-md sticky top-0 z-50">
                 {table.getHeaderGroups().map((hg) => (
                   <tr key={hg.id}>
