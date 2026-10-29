@@ -5,30 +5,44 @@ import { Download, Printer, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import type { WbsPerformanceData } from '@/lib/ipmr/types';
+import type { ObsReportData } from '@/lib/ipmr/types-obs';
+import type { BaselineChangeLogData } from '@/lib/ipmr/types-baseline-log';
+import type { NarrativeReportData } from '@/lib/ipmr/types-narrative';
+import type { ExecutiveForecastData } from '@/lib/ipmr/types-forecast';
 import {
-  downloadWbsPerformancePdf,
-  printWbsPerformancePdf,
-} from '@/lib/ipmr/pdf-wbs-performance';
+  downloadIpmrMultiFormatPdf,
+  printIpmrMultiFormatPdf,
+} from '@/lib/ipmr/pdf-multi-format';
 
 interface Props {
-  data: WbsPerformanceData;
+  wbsData: WbsPerformanceData;
+  obsData: ObsReportData | null;
+  baselineData: BaselineChangeLogData | null;
+  narrativeData: NarrativeReportData | null;
+  executiveData: ExecutiveForecastData | null;
 }
 
-export function IpmrExportButtons({ data }: Props) {
+export function IpmrExportButtons({
+  wbsData,
+  obsData,
+  baselineData,
+  narrativeData,
+  executiveData,
+}: Props) {
   const [busy, setBusy] = useState<string | null>(null);
+  const bundle = { wbsData, obsData, baselineData, narrativeData, executiveData };
 
   const handle = async (kind: 'print' | 'download' | 'xlsx') => {
     if (busy) return;
     setBusy(kind);
     try {
       if (kind === 'print') {
-        await printWbsPerformancePdf(data);
+        await printIpmrMultiFormatPdf(bundle);
       } else if (kind === 'download') {
-        await downloadWbsPerformancePdf(data);
-      } else if (kind === 'xlsx') {
-        // Dynamic import supaya exceljs (~600KB) tidak masuk initial bundle
+        await downloadIpmrMultiFormatPdf(bundle);
+      } else {
         const mod = await import('@/lib/ipmr/xlsx-wbs-performance');
-        await mod.downloadWbsPerformanceXlsx(data);
+        await mod.downloadWbsPerformanceXlsx(wbsData);
       }
     } catch (err: any) {
       console.error(err);
@@ -40,33 +54,15 @@ export function IpmrExportButtons({ data }: Props) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handle('print')}
-        disabled={!!busy}
-        className="gap-1.5"
-      >
+      <Button variant="outline" size="sm" onClick={() => handle('print')} disabled={!!busy} className="gap-1.5">
         {busy === 'print' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Printer className="h-3.5 w-3.5" />}
         Print Preview
       </Button>
-      <Button
-        variant="default"
-        size="sm"
-        onClick={() => handle('download')}
-        disabled={!!busy}
-        className="gap-1.5"
-      >
+      <Button variant="default" size="sm" onClick={() => handle('download')} disabled={!!busy} className="gap-1.5">
         {busy === 'download' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
-        Download PDF
+        Download PDF (F1-F5)
       </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={() => handle('xlsx')}
-        disabled={!!busy}
-        className="gap-1.5"
-      >
+      <Button variant="outline" size="sm" onClick={() => handle('xlsx')} disabled={!!busy} className="gap-1.5">
         {busy === 'xlsx' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />}
         Export XLSX
       </Button>

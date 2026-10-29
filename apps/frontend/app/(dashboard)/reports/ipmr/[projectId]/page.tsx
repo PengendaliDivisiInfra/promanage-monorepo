@@ -2,15 +2,22 @@ export const revalidate = 300;
 // dynamic force-dynamic removed for ISR
 
 import { Suspense } from 'react';
-import { notFound } from 'next/navigation'; 
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft, ShieldAlert, CheckCircle2 } from 'lucide-react';
-import { getCurrentProject } from '@/lib/supabase/project';
-import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
 import { PageHeader } from '@/components/shared/page-header';
 import { humanizeIndexReason } from '@/lib/ipmr/format-utils';
 import { IpmrExportButtons } from '@/components/reports/IpmrExportButtons';
 import { IpmrTabs } from '@/components/reports/IpmrTabs';
+
+// ============================================================
+// IMPORT SEMUA BUILDER FORMAT (path & nama fungsi sesuai aktual)
+// ============================================================
+import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
+import { buildObsReportData } from '@/lib/ipmr/build-obs-report';
+import { buildBaselineChangeLogData } from '@/lib/ipmr/build-baseline-change-log';
+import { buildNarrativeReportData } from '@/lib/ipmr/build-narrative-report';
+import { buildExecutiveForecastData } from '@/lib/ipmr/build-executive-forecast';
 
 export default async function IpmrProjectPage({
   params,
@@ -19,8 +26,21 @@ export default async function IpmrProjectPage({
 }) {
   const { projectId } = await params;
 
-  const data = await buildWbsPerformanceData(projectId);
-  if (!data) notFound();
+  // ============================================================
+  // AMBIL SEMUA DATA SECARA PARALEL
+  // ============================================================
+  const [wbsData, obsData, baselineData, narrativeData, executiveData] = await Promise.all([
+    buildWbsPerformanceData(projectId),
+    buildObsReportData(projectId).catch(() => null),
+    buildBaselineChangeLogData(projectId).catch(() => null),
+    buildNarrativeReportData(projectId).catch(() => null),
+    buildExecutiveForecastData(projectId).catch(() => null),
+  ]);
+
+  if (!wbsData) notFound();
+
+  // Alias 'data' agar kode UI di bawah tetap sama
+  const data = wbsData;
 
   const fmtRp = (n: number) =>
     'Rp ' + Math.round(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
@@ -61,12 +81,23 @@ export default async function IpmrProjectPage({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <PageHeader
             title="Format 1 -- WBS Performance Report"
-            description={data.project.name + ' - [' + data.project.code + '] - Periode ' + data.meta.period_label}
+            description={
+              data.project.name +
+              ' - [' +
+              data.project.code +
+              '] - Periode ' +
+              data.meta.period_label
+            }
           />
           <div className="shrink-0">
-            {/* BUNGKUS DENGAN SUSPENSE SEPERTI INI */}
             <Suspense fallback={<div className="h-8 w-24 bg-gray-200 animate-pulse rounded" />}>
-            <IpmrExportButtons data={data} />
+              <IpmrExportButtons
+                wbsData={data}
+                obsData={obsData}
+                baselineData={baselineData}
+                narrativeData={narrativeData}
+                executiveData={executiveData}
+              />
             </Suspense>
           </div>
         </div>
@@ -74,7 +105,12 @@ export default async function IpmrProjectPage({
 
       <IpmrTabs projectId={projectId} />
 
-      <div className={'flex items-start gap-3 rounded-lg border p-3 text-xs ' + (watermarkStyle[data.meta.watermark] || watermarkStyle.DRAFT)}>
+      <div
+        className={
+          'flex items-start gap-3 rounded-lg border p-3 text-xs ' +
+          (watermarkStyle[data.meta.watermark] || watermarkStyle.DRAFT)
+        }
+      >
         {data.meta.watermark === 'APPROVED' ? (
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
         ) : (
@@ -86,7 +122,8 @@ export default async function IpmrProjectPage({
             <p className="mt-0.5">{data.meta.watermark_reason}</p>
           )}
           <p className="mt-1 text-[10px] opacity-70">
-            Data quality: {qualityLabel[data.meta.data_quality]} - Health: {data.meta.project_health.replace(/_/g, ' ')}
+            Data quality: {qualityLabel[data.meta.data_quality]} - Health:{' '}
+            {data.meta.project_health.replace(/_/g, ' ')}
           </p>
         </div>
       </div>
@@ -114,13 +151,21 @@ export default async function IpmrProjectPage({
         <Stat
           label="SPI"
           value={fmtIdx(data.totals.spi)}
-          sub={data.totals.spi_valid ? 'Schedule Performance Index' : humanizeIndexReason(data.totals.spi_reason)}
+          sub={
+            data.totals.spi_valid
+              ? 'Schedule Performance Index'
+              : humanizeIndexReason(data.totals.spi_reason)
+          }
           valueColor={spiColor(data.totals.spi)}
         />
         <Stat
           label="CPI"
           value={fmtIdx(data.totals.cpi)}
-          sub={data.totals.cpi_valid ? 'Cost Performance Index' : humanizeIndexReason(data.totals.cpi_reason)}
+          sub={
+            data.totals.cpi_valid
+              ? 'Cost Performance Index'
+              : humanizeIndexReason(data.totals.cpi_reason)
+          }
           valueColor={cpiColor(data.totals.cpi)}
         />
       </div>
@@ -154,43 +199,76 @@ export default async function IpmrProjectPage({
                 const rowBg = r.is_summary ? 'bg-blue-50/40 font-semibold' : 'hover:bg-slate-50';
                 return (
                   <tr key={r.id + '-' + idx} className={'border-b last:border-0 ' + rowBg}>
-                    <td className="px-2 py-1.5 font-mono text-[10px] text-blue-700">{r.wbs || '-'}</td>
-                    <td className="px-2 py-1.5" style={{ paddingLeft: 8 + indent }}>{r.name}</td>
+                    <td className="px-2 py-1.5 font-mono text-[10px] text-blue-700">
+                      {r.wbs || '-'}
+                    </td>
+                    <td className="px-2 py-1.5" style={{ paddingLeft: 8 + indent }}>
+                      {r.name}
+                    </td>
                     <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.bac)}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.pv)}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ev)}</td>
                     <td className="px-2 py-1.5 text-right font-mono">{fmtRibuan(r.ac)}</td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + (r.sv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                    <td
+                      className={
+                        'px-2 py-1.5 text-right font-mono ' +
+                        (r.sv >= 0 ? 'text-emerald-600' : 'text-red-600')
+                      }
+                    >
                       {fmtRibuan(r.sv)}
                     </td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + (r.cv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                    <td
+                      className={
+                        'px-2 py-1.5 text-right font-mono ' +
+                        (r.cv >= 0 ? 'text-emerald-600' : 'text-red-600')
+                      }
+                    >
                       {fmtRibuan(r.cv)}
                     </td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + spiColor(r.spi)}>{fmtIdx(r.spi)}</td>
-                    <td className={'px-2 py-1.5 text-right font-mono ' + cpiColor(r.cpi)}>{fmtIdx(r.cpi)}</td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + spiColor(r.spi)}>
+                      {fmtIdx(r.spi)}
+                    </td>
+                    <td className={'px-2 py-1.5 text-right font-mono ' + cpiColor(r.cpi)}>
+                      {fmtIdx(r.cpi)}
+                    </td>
                   </tr>
                 );
               })}
               <tr className="border-t-2 border-slate-300 bg-slate-100 font-semibold">
-                <td colSpan={2} className="px-2 py-2 text-right">TOTAL</td>
+                <td colSpan={2} className="px-2 py-2 text-right">
+                  TOTAL
+                </td>
                 <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.bac)}</td>
                 <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.pv)}</td>
                 <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ev)}</td>
                 <td className="px-2 py-2 text-right font-mono">{fmtRibuan(data.totals.ac)}</td>
-                <td className={'px-2 py-2 text-right font-mono ' + (data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                <td
+                  className={
+                    'px-2 py-2 text-right font-mono ' +
+                    (data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600')
+                  }
+                >
                   {fmtRibuan(data.totals.sv)}
                 </td>
-                <td className={'px-2 py-2 text-right font-mono ' + (data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600')}>
+                <td
+                  className={
+                    'px-2 py-2 text-right font-mono ' +
+                    (data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600')
+                  }
+                >
                   {fmtRibuan(data.totals.cv)}
                 </td>
-                <td className={'px-2 py-2 text-right font-mono ' + spiColor(data.totals.spi)}>{fmtIdx(data.totals.spi)}</td>
-                <td className={'px-2 py-2 text-right font-mono ' + cpiColor(data.totals.cpi)}>{fmtIdx(data.totals.cpi)}</td>
+                <td className={'px-2 py-2 text-right font-mono ' + spiColor(data.totals.spi)}>
+                  {fmtIdx(data.totals.spi)}
+                </td>
+                <td className={'px-2 py-2 text-right font-mono ' + cpiColor(data.totals.cpi)}>
+                  {fmtIdx(data.totals.cpi)}
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
-
     </div>
   );
 }
@@ -208,7 +286,9 @@ function Stat({
 }) {
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {label}
+      </p>
       <p className={'mt-1 text-base font-bold ' + (valueColor || '')}>{value}</p>
       {sub && <p className="mt-0.5 text-[10px] text-muted-foreground">{sub}</p>}
     </div>
