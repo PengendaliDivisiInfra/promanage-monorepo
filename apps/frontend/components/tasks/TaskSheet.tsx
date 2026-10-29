@@ -91,13 +91,6 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
   };
 
   const FROZEN_OFFSETS: Record<string, number> = { task_code: 0, wbs: 80 };
-  
-  const frozenBg = (rowType: 'head' | 'body' | 'sum' | 'crit') => {
-    if (rowType === 'head') return 'bg-muted/80 backdrop-blur-md';
-    if (rowType === 'sum') return 'bg-blue-500/10';
-    if (rowType === 'crit') return 'bg-red-500/10';
-    return 'bg-transparent';
-  };
 
   const handleRecalculate = async () => {
     setIsCalculating(true);
@@ -505,7 +498,7 @@ Positif = HEMAT, Negatif = BOROS`}>
       },
     },
     {
-      id: 'actions', header: 'AKSI', size: 130, // <-- Ukuran pas
+      id: 'actions', header: 'AKSI', size: 130,
       cell: (info) => {
         const task = info.row.original;
         const hasAHSP = !!(task as any).ahsp_id;
@@ -779,7 +772,7 @@ Positif = HEMAT, Negatif = BOROS`}>
                       left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
                       right: isStickyRight ? 0 : undefined,
                       zIndex: (isFrozen || isStickyRight) ? 20 : 1,
-                      backgroundColor: isStickyRight ? 'var(--card)' : undefined, // Solid bg untuk kolom sticky kanan
+                      backgroundColor: isStickyRight ? 'var(--card)' : undefined,
                       boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
                     };
                     
@@ -826,13 +819,19 @@ Positif = HEMAT, Negatif = BOROS`}>
                       const isFrozen = colId in FROZEN_OFFSETS;
                       const isStickyRight = colId === 'actions';
 
+                      // SOLID BACKGROUND UNTUK STICKY KOLOM (Mencegah teks tumpang tindih)
+                      let solidBg = 'bg-card';
+                      if (isSum) solidBg = 'bg-blue-50 dark:bg-blue-950';
+                      if (isCrit) solidBg = 'bg-red-50 dark:bg-red-950';
+                      if (idx % 2 === 1 && !isSum && !isCrit) solidBg = 'bg-muted/50';
+
                       const style = { 
                         width: cell.column.getSize(), 
                         position: (isFrozen || isStickyRight) ? ('sticky' as const) : ('relative' as const), 
                         left: isFrozen ? FROZEN_OFFSETS[colId] : undefined, 
                         right: isStickyRight ? 0 : undefined,
                         zIndex: (isFrozen || isStickyRight) ? 10 : 1,
-                        backgroundColor: isStickyRight ? (isSum ? 'color-mix(in oklab, var(--card) 90%, blue)' : isCrit ? 'color-mix(in oklab, var(--card) 90%, red)' : 'var(--card)') : undefined,
+                        backgroundColor: isStickyRight ? 'var(--card)' : undefined,
                         boxShadow: isStickyRight ? '-4px 0 12px -4px rgba(0,0,0,0.1)' : undefined,
                       };
                       
@@ -844,8 +843,8 @@ Positif = HEMAT, Negatif = BOROS`}>
                           className={cn(
                             'px-3 py-2.5 align-middle cursor-cell',
                             activeCell?.rowId === task.id && activeCell?.colId === colId && 'ring-2 ring-primary ring-inset bg-primary/10',
-                            isFrozen && cn(rowBg, rowBgHover, 'border-r border-border/40'),
-                            isStickyRight && cn(rowBgHover, 'border-l border-border/40'),
+                            isFrozen && cn(solidBg, 'border-r border-border/40'), // Gunakan solidBg di sini
+                            isStickyRight && cn('bg-card', 'border-l border-border/40'), // Sticky kanan juga solid
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
