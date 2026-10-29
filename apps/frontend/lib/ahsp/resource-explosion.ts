@@ -3,6 +3,7 @@ import { getProjectUnitConversions, convertUnit, getNormalizedUnit } from './pro
 
 // ============================================================
 // EXPLODE satu task: baca volume + AHSP → task_resources
+// DAN update tasks.cost / actual_cost
 // ============================================================
 export async function explodeTaskResources(taskId: string): Promise<{
   ok: boolean;
@@ -22,9 +23,9 @@ export async function explodeTaskResources(taskId: string): Promise<{
   if (!task.ahsp_id) return { ok: false, task_id: taskId, resources_count: 0, error: 'Task belum punya AHSP' };
   if (!task.volume || Number(task.volume) <= 0) return { ok: false, task_id: taskId, resources_count: 0, error: 'Volume tidak valid' };
 
-  // 2. Fetch AHSP components + HSD + harsat_override
+  // 2. Fetch AHSP components + HSD
   const { data: components } = await (admin.from('ahsp_components') as any)
-    .select('id, component_type, coefficient, harsat_override, hsd:master_hsd(id, code, name, category, unit, base_price)')
+    .select('id, component_type, coefficient, harsat_override, hsd:master_hsd(id, code, name, category, unit, base_price, actual_price)')
     .eq('ahsp_id', task.ahsp_id);
 
   if (!components || components.length === 0) {
@@ -34,8 +35,24 @@ export async function explodeTaskResources(taskId: string): Promise<{
   // 3. Get conversions (project-aware)
   const conversions = await getProjectUnitConversions(task.project_id);
 
-  // 4. Compute resources array
+  // 4. Fetch project overrides
+  const { data: overrides } = await (admin.from('project_hsd_overrides') as any)
+    .select('hsd_id, override_base_price, override_actual_price')
+    .eq('project_id', task.project_id);
+
+  const overrideMap: Record<string, { base: number | null; actual: number | null }> = {};
+  (overrides || []).forEach((o: any) => {
+    overrideMap[o.hsd_id] = {
+      base: o.override_base_price != null ? Number(o.override_base_price) : null,
+      actual: o.override_actual_price != null ? Number(o.override_actual_price) : null,
+    };
+  });
+
+  // 5. Compute resources array & total cost
   const resources: any[] = [];
+  let totalPlanCost = 0;
+  let totalActualCost = 0;
+
   for (const c of components) {
     const hsd = (c as any).hsd;
     if (!hsd) continue;
@@ -44,11 +61,24 @@ export async function explodeTaskResources(taskId: string): Promise<{
     const targetInfo = getNormalizedUnit(hsd.category, hsd.name, hsd.unit);
     const conv = convertUnit(totalNative, hsd.unit, targetInfo.unit, targetInfo.material, conversions);
 
-    // PRIORITY: harsat_override > master_hsd.base_price
+    // PRIORITY HARGA: harsat_override > project_override > master_price
     const hasHarsat = (c as any).harsat_override != null && Number((c as any).harsat_override) > 0;
-    const unitPrice = hasHarsat
+    const ovr = overrideMap[hsd.id];
+
+    const basePrice = hasHarsat 
       ? Number((c as any).harsat_override)
-      : (Number(hsd.base_price) || 0);
+      : ((ovr?.base ?? Number(hsd.base_price)) || 0);
+
+    const actualPrice = hasHarsat
+      ? Number((c as any).harsat_override)
+      : ((ovr?.actual ?? Number(hsd.actual_price)) || basePrice);
+
+    // Hitung biaya komponen
+    const planCost = totalNative * basePrice;
+    const actualCost = totalNative * actualPrice;
+    
+    totalPlanCost += planCost;
+    totalActualCost += actualCost;
 
     resources.push({
       task_id: taskId,
@@ -62,11 +92,11 @@ export async function explodeTaskResources(taskId: string): Promise<{
       total_normalized: conv.found ? conv.value : null,
       normalized_unit: conv.found ? targetInfo.unit : null,
       conversion_factor: conv.factor || null,
-      unit_price: unitPrice,
+      unit_price: basePrice, 
     });
   }
 
-  // 5. Delete old + insert new (idempotent)
+  // 6. Delete old + insert new (idempotent)
   await (admin.from('task_resources') as any).delete().eq('task_id', taskId);
 
   const CHUNK = 200;
@@ -76,9 +106,13 @@ export async function explodeTaskResources(taskId: string): Promise<{
     if (insErr) return { ok: false, task_id: taskId, resources_count: 0, error: insErr.message };
   }
 
-  // 6. Update task marker
+  // 7. Update task marker AND total cost
   await (admin.from('tasks') as any)
-    .update({ resource_exploded_at: new Date().toISOString() })
+    .update({ 
+      resource_exploded_at: new Date().toISOString(),
+      cost: totalPlanCost,
+      actual_cost: totalActualCost
+    })
     .eq('id', taskId);
 
   return { ok: true, task_id: taskId, resources_count: resources.length };
@@ -93,7 +127,7 @@ export async function rollupProjectResources(projectId: string) {
   const { data } = await (admin.from('task_resources') as any)
     .select(`
       hsd_id, component_type, native_unit, normalized_unit,
-      total_native, total_normalized,
+      total_native, total_normalized, unit_price,
       hsd:master_hsd(code, name, category)
     `)
     .eq('project_id', projectId);
@@ -114,6 +148,7 @@ export async function rollupProjectResources(projectId: string) {
         category: hsd.category,
         native_unit: r.native_unit,
         normalized_unit: r.normalized_unit,
+        unit_price: Number(r.unit_price) || 0,
         total_native: 0,
         total_normalized: 0,
         rows_count: 0,
