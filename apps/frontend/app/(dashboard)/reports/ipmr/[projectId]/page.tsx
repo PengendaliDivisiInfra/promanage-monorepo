@@ -1,5 +1,4 @@
 export const revalidate = 300;
-// dynamic force-dynamic removed for ISR
 
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
@@ -9,10 +8,9 @@ import { PageHeader } from '@/components/shared/page-header';
 import { humanizeIndexReason } from '@/lib/ipmr/format-utils';
 import { IpmrExportButtons } from '@/components/reports/IpmrExportButtons';
 import { IpmrTabs } from '@/components/reports/IpmrTabs';
+import { InfoTooltip } from '@/components/shared/info-tooltip'; // <-- IMPORT TOOLTIP
 
-// ============================================================
-// IMPORT SEMUA BUILDER FORMAT (path & nama fungsi sesuai aktual)
-// ============================================================
+// IMPORT SEMUA BUILDER FORMAT
 import { buildWbsPerformanceData } from '@/lib/ipmr/build-wbs-performance';
 import { buildObsReportData } from '@/lib/ipmr/build-obs-report';
 import { buildBaselineChangeLogData } from '@/lib/ipmr/build-baseline-change-log';
@@ -26,9 +24,7 @@ export default async function IpmrProjectPage({
 }) {
   const { projectId } = await params;
 
-  // ============================================================
   // AMBIL SEMUA DATA SECARA PARALEL
-  // ============================================================
   const [wbsData, obsData, baselineData, narrativeData, executiveData] = await Promise.all([
     buildWbsPerformanceData(projectId),
     buildObsReportData(projectId).catch(() => null),
@@ -39,7 +35,6 @@ export default async function IpmrProjectPage({
 
   if (!wbsData) notFound();
 
-  // Alias 'data' agar kode UI di bawah tetap sama
   const data = wbsData;
 
   const fmtRp = (n: number) =>
@@ -129,28 +124,120 @@ export default async function IpmrProjectPage({
         </div>
       </div>
 
+      {/* ==================================================== */}
+      {/* BARIS 1: BAC, PV, EV, AC */}
+      {/* ==================================================== */}
       <div className="grid gap-3 md:grid-cols-4">
-        <Stat label="BAC" value={fmtRp(data.totals.bac)} sub="Budget at Completion" />
-        <Stat label="PV" value={fmtRp(data.totals.pv)} sub="Planned Value" />
-        <Stat label="EV" value={fmtRp(data.totals.ev)} sub="Earned Value" />
-        <Stat label="AC" value={fmtRp(data.totals.ac)} sub="Actual Cost" />
+        <Stat 
+          label={
+            <div className="flex items-center">
+              BAC
+              <InfoTooltip 
+                title="Budget at Completion (BAC)"
+                reason="Total anggaran biaya yang direncanakan untuk menyelesaikan seluruh pekerjaan proyek."
+                formula="BAC = Σ Total Biaya Seluruh Task"
+                source="Diambil dari total cost di Task Sheet / RAB."
+              />
+            </div>
+          } 
+          value={fmtRp(data.totals.bac)} 
+          sub="Budget at Completion" 
+        />
+        <Stat 
+          label={
+            <div className="flex items-center">
+              PV
+              <InfoTooltip 
+                title="Planned Value (PV)"
+                reason="Nilai anggaran dari pekerjaan yang DIJADWALKAN untuk diselesaikan pada tanggal evaluasi."
+                formula="PV = (% Rencana Progress) × BAC"
+                source="Dihitung dari tanggal start & finish di Baseline Schedule (Gantt Chart)."
+              />
+            </div>
+          } 
+          value={fmtRp(data.totals.pv)} 
+          sub="Planned Value" 
+        />
+        <Stat 
+          label={
+            <div className="flex items-center">
+              EV
+              <InfoTooltip 
+                title="Earned Value (EV)"
+                reason="Nilai anggaran dari pekerjaan yang SUDAH SELESAI secara fisik hingga tanggal evaluasi."
+                formula="EV = (% Progress Aktual) × BAC"
+                source="Diambil dari input % progress di Task Sheet / Daily Target."
+              />
+            </div>
+          } 
+          value={fmtRp(data.totals.ev)} 
+          sub="Earned Value" 
+        />
+        <Stat 
+          label={
+            <div className="flex items-center">
+              AC
+              <InfoTooltip 
+                title="Actual Cost (AC)"
+                reason="Total biaya riil yang sudah dikeluarkan untuk pekerjaan yang telah dilaksanakan."
+                formula="AC = Σ Pengeluaran Aktual (Opname / Invoice)"
+                source="Diambil dari input Actual Cost di Task Sheet atau modul Procurement."
+              />
+            </div>
+          } 
+          value={fmtRp(data.totals.ac)} 
+          sub="Actual Cost" 
+        />
       </div>
 
+      {/* ==================================================== */}
+      {/* BARIS 2: SV, CV, SPI, CPI */}
+      {/* ==================================================== */}
       <div className="grid gap-3 md:grid-cols-4">
         <Stat
-          label="SV"
+          label={
+            <div className="flex items-center">
+              SV
+              <InfoTooltip 
+                title="Schedule Variance (SV)"
+                reason="Selisih antara pekerjaan yang sudah didapat (EV) dengan yang direncanakan (PV). Nilai positif berarti Ahead, negatif berarti Behind."
+                formula="SV = EV - PV"
+                source="Dihitung otomatis dari EV dan PV."
+              />
+            </div>
+          }
           value={fmtRp(data.totals.sv)}
           sub={data.totals.sv >= 0 ? 'Ahead of schedule' : 'Behind schedule'}
           valueColor={data.totals.sv >= 0 ? 'text-emerald-600' : 'text-red-600'}
         />
         <Stat
-          label="CV"
+          label={
+            <div className="flex items-center">
+              CV
+              <InfoTooltip 
+                title="Cost Variance (CV)"
+                reason="Selisih antara nilai pekerjaan yang didapat (EV) dengan biaya riil (AC). Nilai positif berarti Hemat, negatif berarti Over Budget."
+                formula="CV = EV - AC"
+                source="Dihitung otomatis dari EV dan AC."
+              />
+            </div>
+          }
           value={fmtRp(data.totals.cv)}
           sub={data.totals.cv >= 0 ? 'Under budget' : 'Over budget'}
           valueColor={data.totals.cv >= 0 ? 'text-emerald-600' : 'text-red-600'}
         />
         <Stat
-          label="SPI"
+          label={
+            <div className="flex items-center">
+              SPI
+              <InfoTooltip 
+                title="Schedule Performance Index (SPI)"
+                reason="Indeks efisiensi jadwal. Nilai < 1.0 berarti proyek terlambat dari jadwal. Nilai > 1.0 berarti lebih cepat."
+                formula="SPI = EV / PV"
+                source="Dihitung otomatis dari EV dan PV."
+              />
+            </div>
+          }
           value={fmtIdx(data.totals.spi)}
           sub={
             data.totals.spi_valid
@@ -160,7 +247,17 @@ export default async function IpmrProjectPage({
           valueColor={spiColor(data.totals.spi)}
         />
         <Stat
-          label="CPI"
+          label={
+            <div className="flex items-center">
+              CPI
+              <InfoTooltip 
+                title="Cost Performance Index (CPI)"
+                reason="Indeks efisiensi biaya. Nilai < 1.0 berarti pengeluaran lebih boros dari anggaran. Nilai > 1.0 berarti lebih hemat."
+                formula="CPI = EV / AC"
+                source="Dihitung otomatis dari EV dan AC."
+              />
+            </div>
+          }
           value={fmtIdx(data.totals.cpi)}
           sub={
             data.totals.cpi_valid
@@ -171,6 +268,7 @@ export default async function IpmrProjectPage({
         />
       </div>
 
+      {/* TABEL WBS */}
       <div className="overflow-hidden rounded-lg border bg-white">
         <div className="border-b bg-gray-50 px-4 py-2">
           <h3 className="text-sm font-semibold">Rincian per WBS</h3>
@@ -274,22 +372,25 @@ export default async function IpmrProjectPage({
   );
 }
 
+// ====================================================
+// KOMPONEN STAT (Diperbarui agar bisa menerima Tooltip)
+// ====================================================
 function Stat({
   label,
   value,
   sub,
   valueColor,
 }: {
-  label: string;
+  label: React.ReactNode;
   value: string;
   sub?: string;
   valueColor?: string;
 }) {
   return (
     <div className="rounded-lg border bg-card p-3">
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
-      </p>
+      </div>
       <p className={'mt-1 text-base font-bold ' + (valueColor || '')}>{value}</p>
       {sub && <p className="mt-0.5 text-[10px] text-muted-foreground">{sub}</p>}
     </div>
