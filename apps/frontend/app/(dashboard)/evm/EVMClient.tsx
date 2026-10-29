@@ -172,7 +172,7 @@ function MetricCard({
       </CardHeader>
       <CardContent className="px-4 pb-4">
         <div className="flex items-center justify-between">
-          <p className={`text-xl sm:text-2xl font-bold tabular-nums tracking-tight ${style.text}`}>
+          <p className={`text-lg sm:text-xl xl:text-2xl font-bold tabular-nums tracking-tight ${style.text}`}>
             {value}
           </p>
           {trend && (
