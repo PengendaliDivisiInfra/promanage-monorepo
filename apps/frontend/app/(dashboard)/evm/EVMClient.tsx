@@ -8,6 +8,28 @@ import { ExportButton } from '@/components/shared/ExportButton';
 import { TrendingUp, TrendingDown, DollarSign, Calendar, Activity, Target, AlertTriangle } from 'lucide-react';
 import dynamic from 'next/dynamic';
 
+// PERBAIKAN: Import dan register Chart.js secara global di atas file
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+);
+
 const Line = dynamic(() => import('react-chartjs-2').then((mod) => mod.Line), { ssr: false });
 
 interface Props {
@@ -22,26 +44,26 @@ export default function EVMClient({ projectId, initialMetrics, initialSCurve }: 
   const [loading, setLoading] = useState(!initialMetrics);
 
   useEffect(() => {
-  if (initialMetrics) return;
-  let cancelled = false;
-  (async () => {
-    try {
-      const [result, curve] = await Promise.all([
-        getCurrentUserEVMMetrics(projectId),
-        getProjectSCurveData(projectId)
-      ]);
-      if (!cancelled) {
-        setMetrics(result);
-        setSCurve(curve);
+    if (initialMetrics) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const [result, curve] = await Promise.all([
+          getCurrentUserEVMMetrics(projectId),
+          getProjectSCurveData(projectId)
+        ]);
+        if (!cancelled) {
+          setMetrics(result);
+          setSCurve(curve);
+        }
+      } catch (err) {
+        console.error('[EVMClient]', err);
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-    } catch (err) {
-      console.error('[EVMClient]', err);
-    } finally {
-      if (!cancelled) setLoading(false);
-    }
-  })();
-  return () => { cancelled = true; };
-}, [projectId, initialMetrics]);
+    })();
+    return () => { cancelled = true; };
+  }, [projectId, initialMetrics]);
 
   if (loading) return <div className="p-6">Memuat data EVM...</div>;
   if (!metrics) return <div className="p-6">Data tidak ditemukan. Pastikan Anda sudah memiliki proyek.</div>;
@@ -150,13 +172,10 @@ function MetricCard({ label, value, icon: Icon, tone = 'gray' }: { label: string
     </Card>
   );
 }
-function SCurveChart({ data }: { data: any[] }) {
-  useEffect(() => {
-    import('chart.js').then(({ Chart, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend }) => {
-      Chart.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
-    });
-  }, []);
 
+function SCurveChart({ data }: { data: any[] }) {
+  // PERBAIKAN: Hapus useEffect import dinamis karena sudah diregister di atas file
+  
   if (!data || data.length === 0) return <div className="flex h-full items-center justify-center text-muted-foreground">Data S-Curve belum tersedia.</div>;
 
   return (

@@ -10,6 +10,7 @@ import { ThemeScript } from '@/components/theme-script';
 import { PremiumBackground } from '@/components/auth/premium-background';
 import '@/lib/charts/chart-defaults';
 import { cn } from "@/lib/utils";
+import { TooltipProvider } from "@/components/ui/tooltip"; // <-- TAMBAHKAN IMPORT INI
 
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
@@ -41,7 +42,12 @@ export default function RootLayout({
         <PremiumBackground />
         <ThemeScript />
         <SentryInit />
-        <ThemeProvider>{children}</ThemeProvider>
+        
+        {/* BUNGKUS DENGAN TOOLTIP PROVIDER */}
+        <TooltipProvider>
+          <ThemeProvider>{children}</ThemeProvider>
+        </TooltipProvider>
+
         <Toaster richColors position="top-right" />
         <Script
           type="module"
@@ -54,4 +60,3 @@ export default function RootLayout({
     </html>
   );
 }
-
