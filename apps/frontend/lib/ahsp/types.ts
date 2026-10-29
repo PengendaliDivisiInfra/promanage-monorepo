@@ -1,16 +1,13 @@
 // ============================================================================
-// AHSP TYPES (Enhanced — SE DJBK No. 47/SE/Dk/2026 Compliant)
+// AHSP TYPES (Enhanced — SE DJBK No. 47/SE/Dk/2026 + PMBOK Standard)
 // ============================================================================
 
 export type ComponentType = 'Bahan' | 'Upah' | 'Alat';
 
-export const MAX_OVERHEAD_PCT = 15; // Batas maksimum SE DJBK
-export const MAX_SMKK_PCT = 5;      // Biaya SMKK maksimum
+export const MAX_OVERHEAD_PCT = 15; 
+export const MAX_SMKK_PCT = 5;      
 export const REGULATION_REF = 'SE DJBK No. 47/SE/Dk/2026';
 
-// ============================================================================
-// KATEGORI SDA (Dinamis, dari database)
-// ============================================================================
 export interface KategoriSDA {
   id: string;
   org_id: string;
@@ -23,9 +20,6 @@ export interface KategoriSDA {
   updated_at: string;
 }
 
-// ============================================================================
-// MASTER AHSP
-// ============================================================================
 export interface MasterAHSP {
   id: string;
   org_id: string;
@@ -52,6 +46,7 @@ export interface AHSPComponent {
   hsd_id: string;
   component_type: ComponentType;
   coefficient: number;
+  waste_factor_pct?: number | null; // NEW: Untuk Material Waste (default 3%)
   created_at: string;
 }
 
@@ -69,23 +64,19 @@ export interface AHSPComponentWithHSD extends AHSPComponent {
 
 export interface AHSPWithComponents extends MasterAHSP {
   components: AHSPComponentWithHSD[];
-  // Base (dari master_hsd.base_price)
-  base_hsp: number;              // Total biaya langsung (D)
-  overhead_base: number;         // Biaya umum & keuntungan (E)
-  smkk_base: number;             // Biaya SMKK (F)
-  grand_total_base: number;      // D + E + F
-  // Actual (dari master_hsd.actual_price)
+  base_hsp: number;              
+  overhead_base: number;         
+  smkk_base: number;             
+  contingency_base: number;      // NEW
+  grand_total_base: number;      
   actual_hsp: number;
   overhead_actual: number;
   smkk_actual: number;
+  contingency_actual: number;    // NEW
   grand_total_actual: number;
-  // Deviation
   deviation_pct: number;
 }
 
-// ============================================================================
-// HSD ALAT DETAIL (Pasal 9)
-// ============================================================================
 export interface HSDAlatDetail {
   id: string;
   hsd_id: string;
@@ -112,34 +103,54 @@ export interface HSDAlatCalculated extends HSDAlatDetail {
 }
 
 // ============================================================================
-// CALCULATOR FUNCTIONS
+// CALCULATOR FUNCTIONS (Sesuai Standar PMBOK & SE DJBK)
 // ============================================================================
 export function calculateHSP(
-  components: { coefficient: number; base_price: number; actual_price: number }[],
+  components: { coefficient: number; base_price: number; actual_price: number; waste_factor_pct?: number | null; category?: string }[],
   overheadPct: number,
-  smkkPct: number = 0
+  smkkPct: number = 0,
+  contingencyPct: number = 0 // NEW: Contingency Reserve (Risiko Teridentifikasi)
 ) {
-  // Validasi batas regulasi
   const overhead_used = Math.min(overheadPct, MAX_OVERHEAD_PCT);
   const smkk_used = Math.min(smkkPct, MAX_SMKK_PCT);
+  const contingency_used = Math.min(contingencyPct, 10); // Max 10% contingency
 
-  // Base calculation
-  const base_hsp = components.reduce((sum, c) => sum + c.coefficient * c.base_price, 0);
-  const actual_hsp = components.reduce((sum, c) => sum + c.coefficient * c.actual_price, 0);
+  // Hitung Direct Cost (A + B + C) dengan Waste Factor untuk Material
+  let base_hsp = 0;
+  let actual_hsp = 0;
 
-  // Overhead & profit
+  components.forEach(c => {
+    let effectiveCoef = c.coefficient;
+    // Terapkan Waste Factor jika ini material (Bahan)
+    if (c.category === 'Bahan' || c.category === undefined) {
+      const waste = c.waste_factor_pct != null ? c.waste_factor_pct : 3.0;
+      effectiveCoef = effectiveCoef * (1 + (waste / 100));
+    }
+    
+    base_hsp += effectiveCoef * c.base_price;
+    actual_hsp += effectiveCoef * c.actual_price;
+  });
+
+  // Field Overhead & Profit
   const overhead_base = base_hsp * (overhead_used / 100);
   const overhead_actual = actual_hsp * (overhead_used / 100);
 
-  // SMKK (terpisah, sesuai SE DJBK)
+  // SMKK
   const smkk_base = base_hsp * (smkk_used / 100);
   const smkk_actual = actual_hsp * (smkk_used / 100);
 
-  // Grand Total (D + E + F)
-  const grand_total_base = base_hsp + overhead_base + smkk_base;
-  const grand_total_actual = actual_hsp + overhead_actual + smkk_actual;
+  // Cost Baseline = Direct + Overhead + SMKK
+  const cost_baseline_base = base_hsp + overhead_base + smkk_base;
+  const cost_baseline_actual = actual_hsp + overhead_actual + smkk_actual;
 
-  // Deviation antara aktual vs base
+  // Contingency Reserves (PMBOK)
+  const contingency_base = cost_baseline_base * (contingency_used / 100);
+  const contingency_actual = cost_baseline_actual * (contingency_used / 100);
+
+  // Grand Total (Project Budget)
+  const grand_total_base = cost_baseline_base + contingency_base;
+  const grand_total_actual = cost_baseline_actual + contingency_actual;
+
   const deviation_pct = base_hsp > 0 ? ((actual_hsp - base_hsp) / base_hsp) * 100 : 0;
 
   return {
@@ -149,10 +160,11 @@ export function calculateHSP(
     overhead_actual,
     smkk_base,
     smkk_actual,
+    contingency_base,
+    contingency_actual,
     grand_total_base,
     grand_total_actual,
     deviation_pct,
-    // Warnings
     overhead_capped: overheadPct > MAX_OVERHEAD_PCT,
     smkk_capped: smkkPct > MAX_SMKK_PCT,
   };
@@ -187,9 +199,6 @@ export function calculateHSDAlat(detail: Partial<HSDAlatDetail>): HSDAlatCalcula
   };
 }
 
-// ============================================================================
-// CSV IMPORT TYPES
-// ============================================================================
 export interface AHSPImportRow {
   ahsp_code: string;
   description: string;
@@ -200,10 +209,9 @@ export interface AHSPImportRow {
   component_type: 'Bahan' | 'Upah' | 'Alat';
   hsd_code: string;
   coefficient: number;
+  waste_factor_pct?: number; // NEW
 }
-// ============================================================================
-// DRAFT COMPONENT (Fase 8.k — Generator AHSP Baru)
-// ============================================================================
+
 export interface DraftComponent {
   tempId: string;
   hsd_id: string;
@@ -214,7 +222,7 @@ export interface DraftComponent {
   coefficient: number;
   base_price: number;
   actual_price: number;
-  // Manual mode (Fase 8.k.1)
+  waste_factor_pct?: number; // NEW
   is_manual?: boolean;
   manual_code?: string;
   manual_name?: string;
@@ -222,15 +230,12 @@ export interface DraftComponent {
   manual_price?: number;
 }
 
-// Label PUPR untuk section header A/B/C
 export const COMPONENT_SECTION: Record<ComponentType, { code: string; label: string }> = {
   'Upah': { code: 'A', label: 'TENAGA' },
   'Bahan': { code: 'B', label: 'BAHAN' },
   'Alat': { code: 'C', label: 'PERALATAN' },
 };
 
-
-// Prefix auto-code untuk HSD manual (Fase 8.k.1)
 export const MANUAL_HSD_PREFIX: Record<ComponentType, string> = {
   'Upah':  'L',
   'Bahan': 'M',

@@ -9,13 +9,14 @@ export async function explodeTaskResources(taskId: string): Promise<{
   ok: boolean;
   task_id: string;
   resources_count: number;
+  variance_warning?: { level: 'yellow' | 'red'; message: string; variance_pct: number };
   error?: string;
 }> {
   const admin = createAdminClient();
 
-  // 1. Fetch task
+  // 1. Fetch task (termasuk cost saat ini untuk deteksi varian)
   const { data: task } = await (admin.from('tasks') as any)
-    .select('id, project_id, name, ahsp_id, volume, volume_unit')
+    .select('id, project_id, name, ahsp_id, volume, volume_unit, cost')
     .eq('id', taskId)
     .single();
 
@@ -23,9 +24,11 @@ export async function explodeTaskResources(taskId: string): Promise<{
   if (!task.ahsp_id) return { ok: false, task_id: taskId, resources_count: 0, error: 'Task belum punya AHSP' };
   if (!task.volume || Number(task.volume) <= 0) return { ok: false, task_id: taskId, resources_count: 0, error: 'Volume tidak valid' };
 
+  const previousCost = Number(task.cost) || 0;
+
   // 2. Fetch AHSP components + HSD
   const { data: components } = await (admin.from('ahsp_components') as any)
-    .select('id, component_type, coefficient, harsat_override, hsd:master_hsd(id, code, name, category, unit, base_price, actual_price)')
+    .select('id, component_type, coefficient, harsat_override, waste_factor_pct, hsd:master_hsd(id, code, name, category, unit, base_price, actual_price)')
     .eq('ahsp_id', task.ahsp_id);
 
   if (!components || components.length === 0) {
@@ -57,7 +60,14 @@ export async function explodeTaskResources(taskId: string): Promise<{
     const hsd = (c as any).hsd;
     if (!hsd) continue;
 
-    const totalNative = Number(task.volume) * Number(c.coefficient);
+    // APLIKASI WASTE FACTOR (Hanya untuk Bahan)
+    let effectiveCoef = Number(c.coefficient);
+    if (hsd.category === 'Bahan') {
+      const wasteFactor = c.waste_factor_pct != null ? Number(c.waste_factor_pct) : 3.0;
+      effectiveCoef = effectiveCoef * (1 + (wasteFactor / 100));
+    }
+
+    const totalNative = Number(task.volume) * effectiveCoef;
     const targetInfo = getNormalizedUnit(hsd.category, hsd.name, hsd.unit);
     const conv = convertUnit(totalNative, hsd.unit, targetInfo.unit, targetInfo.material, conversions);
 
@@ -85,9 +95,9 @@ export async function explodeTaskResources(taskId: string): Promise<{
       project_id: task.project_id,
       hsd_id: hsd.id,
       component_type: c.component_type,
-      coefficient: Number(c.coefficient),
+      coefficient: Number(c.coefficient), // Simpan koefisien asli
       volume: Number(task.volume),
-      total_native: totalNative,
+      total_native: totalNative,          // Ini sudah termasuk waste
       native_unit: hsd.unit,
       total_normalized: conv.found ? conv.value : null,
       normalized_unit: conv.found ? targetInfo.unit : null,
@@ -96,7 +106,29 @@ export async function explodeTaskResources(taskId: string): Promise<{
     });
   }
 
-  // 6. Delete old + insert new (idempotent)
+  // 6. Deteksi Variance (Peringatan Deviasi Standar PMBOK)
+  let variance_warning: { level: 'yellow' | 'red'; message: string; variance_pct: number } | undefined;
+  
+  if (previousCost > 0) {
+    const variancePct = ((totalPlanCost - previousCost) / previousCost) * 100;
+    const absVariance = Math.abs(variancePct);
+
+    if (absVariance >= 5.0) {
+      variance_warning = {
+        level: 'red',
+        message: `Deviasi kritis: Biaya meleset ${variancePct.toFixed(2)}% dari baseline sebelumnya.`,
+        variance_pct: variancePct
+      };
+    } else if (absVariance >= 2.0) {
+      variance_warning = {
+        level: 'yellow',
+        message: `Peringatan: Biaya meleset ${variancePct.toFixed(2)}% dari baseline sebelumnya.`,
+        variance_pct: variancePct
+      };
+    }
+  }
+
+  // 7. Delete old + insert new (idempotent)
   await (admin.from('task_resources') as any).delete().eq('task_id', taskId);
 
   const CHUNK = 200;
@@ -106,7 +138,7 @@ export async function explodeTaskResources(taskId: string): Promise<{
     if (insErr) return { ok: false, task_id: taskId, resources_count: 0, error: insErr.message };
   }
 
-  // 7. Update task marker AND total cost
+  // 8. Update task marker AND total cost (BAC)
   await (admin.from('tasks') as any)
     .update({ 
       resource_exploded_at: new Date().toISOString(),
@@ -115,7 +147,12 @@ export async function explodeTaskResources(taskId: string): Promise<{
     })
     .eq('id', taskId);
 
-  return { ok: true, task_id: taskId, resources_count: resources.length };
+  return { 
+    ok: true, 
+    task_id: taskId, 
+    resources_count: resources.length,
+    variance_warning 
+  };
 }
 
 // ============================================================
@@ -171,6 +208,7 @@ export async function explodeAllProjectTasks(projectId: string): Promise<{
   ok: boolean;
   processed: number;
   failed: number;
+  warnings: number;
   errors: string[];
 }> {
   const admin = createAdminClient();
@@ -182,16 +220,19 @@ export async function explodeAllProjectTasks(projectId: string): Promise<{
 
   let processed = 0;
   let failed = 0;
+  let warnings = 0;
   const errors: string[] = [];
 
   for (const t of tasks || []) {
     const r = await explodeTaskResources(t.id);
-    if (r.ok) processed++;
-    else {
+    if (r.ok) {
+      processed++;
+      if (r.variance_warning) warnings++;
+    } else {
       failed++;
       if (errors.length < 10) errors.push(`[${t.id}] ${r.error}`);
     }
   }
 
-  return { ok: failed === 0, processed, failed, errors };
+  return { ok: failed === 0, processed, failed, warnings, errors };
 }

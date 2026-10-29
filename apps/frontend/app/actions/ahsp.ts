@@ -37,8 +37,11 @@ function attachCalculations(ahspList: any[], components: any[]) {
     if (!grouped[c.ahsp_id]) grouped[c.ahsp_id] = [];
     grouped[c.ahsp_id].push(c);
   });
+  
   return ahspList.map((ahsp: any) => {
     const comps = grouped[ahsp.id] || [];
+    
+    // PERBAIKAN: Mengirimkan data waste_factor dan contingency ke calculateHSP
     const calc = calculateHSP(
       comps.map((c: any) => {
         const hasHarsat = c.harsat_override != null && Number(c.harsat_override) > 0;
@@ -48,11 +51,15 @@ function attachCalculations(ahspList: any[], components: any[]) {
           coefficient: Number(c.coefficient) || 0,
           base_price: hasHarsat ? Number(c.harsat_override) : baseFromHsd,
           actual_price: hasHarsat ? Number(c.harsat_override) : actualFromHsd,
+          waste_factor_pct: c.waste_factor_pct != null ? Number(c.waste_factor_pct) : 3.0,
+          category: c.component_type,
         };
       }),
       Number(ahsp.overhead_pct) || 10,
-      Number(ahsp.smkk_pct) || 0
+      Number(ahsp.smkk_pct) || 0,
+      Number(ahsp.contingency_pct) || 0 // Asumsi ada kolom ini di master_ahsp, atau fallback 0
     );
+    
     return { ...ahsp, components: comps, ...calc };
   });
 }
