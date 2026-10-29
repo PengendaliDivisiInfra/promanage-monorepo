@@ -749,7 +749,7 @@ Positif = HEMAT, Negatif = BOROS`}>
           className="overflow-x-auto outline-none"
         >
           <table className="w-full border-collapse text-[12px]">
-            <thead className="bg-muted/50 border-b border-border/60 backdrop-blur-md">
+            <thead className="bg-muted/20 border-b border-border/60 backdrop-blur-md">
               {table.getHeaderGroups().map((hg) => (
                 <tr key={hg.id}>
                   {hg.headers.map((header) => {
