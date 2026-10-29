@@ -20,12 +20,6 @@ interface Props {
   isAdmin?: boolean;
 }
 
-function extractCount(data: any): number {
-  if (!data) return 0;
-  if (Array.isArray(data)) return data.length;
-  return Array.isArray(data.tasks) ? data.tasks.length : 0;
-}
-
 export function AHSPTabsSwitcher({
   workingList,
   hsdList,

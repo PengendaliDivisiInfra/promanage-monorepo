@@ -13,9 +13,8 @@ import { BulkAddAHSPDialog } from '@/components/ahsp/BulkAddAHSPDialog';
 import { AHSPFormDialog } from '@/components/ahsp/AHSPFormDialog';
 
 export default async function CalculatorPage() {
-  const supabase = createAdminClient();
   const session = await auth();
- const user = session?.user as any;
+  const user = session?.user as any;
   if (!user) redirect('/login');
 
   const admin = createAdminClient();
@@ -68,7 +67,6 @@ export default async function CalculatorPage() {
         </div>
       </div>
 
-      {/* Key ditambahkan di sini untuk mencegah Error #412 */}
       <AHSPTabsSwitcher
         key={defaultProjectId || 'default'}
         masterList={masterList}
