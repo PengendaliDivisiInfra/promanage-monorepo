@@ -16,8 +16,8 @@ export function PageLayout({ title, description, actions, children }: PageLayout
         {actions && <div className="shrink-0">{actions}</div>}
       </div>
       
-      {/* Konten dibungkus panel kaca tipis agar menyatu dengan background */}
-      <div className="relative rounded-2xl pm-glass-panel p-4 md:p-6 shadow-sm border border-border/30">
+      {/* Pembungkus halaman dengan efek kaca transparan */}
+      <div className="relative rounded-2xl pm-glass-panel p-4 md:p-6 shadow-sm border border-border/20">
         {children}
       </div>
     </div>

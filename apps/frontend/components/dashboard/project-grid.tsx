@@ -44,7 +44,7 @@ export function ProjectGrid({
         const showReadOnly = viewerRole === 'admin' && !isOwner;
         return (
           <Card key={p.id} className="pm-glass-card border-none hover:shadow-lg transition-shadow">
-            <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
+            <CardHeader className="pb-3 border-b border-border/20 bg-muted/10 backdrop-blur-sm">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0 pr-2">
                   <CardTitle className="text-sm font-bold tracking-tight text-foreground truncate">{p.name}</CardTitle>
@@ -62,7 +62,7 @@ export function ProjectGrid({
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="pt-4 bg-card/50">
+            <CardContent className="pt-4 bg-transparent">
               <p className="text-[11px] text-muted-foreground line-clamp-2 min-h-[2rem] mb-3">
                 {p.description || 'Tidak ada deskripsi'}
               </p>
@@ -73,7 +73,7 @@ export function ProjectGrid({
                     <span className="text-muted-foreground font-medium uppercase tracking-wider">Progres</span>
                     <span className="font-mono font-bold text-foreground tabular-nums">{stats[p.id].progress_pct}%</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-muted/50 overflow-hidden">
                     <div
                       className="h-full bg-primary transition-all duration-500"
                       style={{ width: stats[p.id].progress_pct + '%' }}
@@ -114,7 +114,7 @@ export function ProjectGrid({
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-3 border-t border-border/40">
+              <div className="flex items-center justify-between pt-3 border-t border-border/20">
                 <Badge variant={p.status === 'active' ? 'default' : 'secondary'} className="text-[9px] uppercase tracking-wider">
                   {p.status || 'active'}
                 </Badge>

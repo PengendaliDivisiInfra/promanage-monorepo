@@ -942,30 +942,33 @@ html.theme-transition * {
 }
 
 /* ============================================
-   PM_GLASSMORPHISM_V1 - Tier-1 Frosted Glass
+   PM_GLASSMORPHISM_V2 - True Frosted Glass
    ============================================ */
 @layer components {
   .pm-glass-card {
-    background-color: color-mix(in oklch, var(--card) 75%, transparent);
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
-    border: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+    /* Transparan 25% (Watermark sangat terlihat) */
+    background-color: color-mix(in oklch, var(--card) 25%, transparent);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid color-mix(in oklch, var(--border) 30%, transparent);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
   }
   
   .dark .pm-glass-card {
-    background-color: color-mix(in oklch, var(--card) 70%, transparent);
-    border-color: color-mix(in oklch, var(--border) 40%, transparent);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    /* Dark mode: 20% opaque dengan border tipis bercahaya */
+    background-color: color-mix(in oklch, var(--card) 20%, transparent);
+    border-color: color-mix(in oklch, var(--border) 20%, transparent);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
   }
 
   .pm-glass-panel {
-    background-color: color-mix(in oklch, var(--background) 80%, transparent);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    /* Panel halaman: 15% opaque */
+    background-color: color-mix(in oklch, var(--background) 15%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
   }
   .dark .pm-glass-panel {
-    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+    background-color: color-mix(in oklch, var(--background) 10%, transparent);
   }
 }
 

@@ -58,8 +58,6 @@ function fmtCurrency(n: number | null) {
   return 'Rp ' + Number(n).toLocaleString('id-ID', { maximumFractionDigits: 0 });
 }
 
-// Helper: summary duration dari range tanggal (per standar PM - kalender hari)
-// Pakai UTC arithmetic untuk hindari timezone shift (WIB offset -1)
 function getSummaryDuration(task: any): number {
   if (!task.is_summary) return Number(task.duration_days) || 0;
   if (!task.start_date || !task.finish_date) return Number(task.duration_days) || 0;
@@ -92,15 +90,14 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
     setCostTask(task);
   };
 
-  // Kolom yang di-freeze (sticky kiri): offset akumulatif dari kiri
   const FROZEN_OFFSETS: Record<string, number> = { task_code: 0, wbs: 80 };
   
-  // UPDATE: Menggunakan Design Tokens agar support Dark Mode
+  // Menggunakan background transparan untuk sel yang di-freeze
   const frozenBg = (rowType: 'head' | 'body' | 'sum' | 'crit') => {
-    if (rowType === 'head') return 'bg-muted/80';
+    if (rowType === 'head') return 'bg-muted/80 backdrop-blur-md';
     if (rowType === 'sum') return 'bg-blue-500/10';
     if (rowType === 'crit') return 'bg-red-500/10';
-    return 'bg-card';
+    return 'bg-transparent';
   };
 
   const handleRecalculate = async () => {
@@ -257,8 +254,6 @@ export function TaskSheet({ tasks, projectId, masterAHSP = [] }: TaskSheetProps)
         const isCrit = task.is_critical && !isSum;
         return (
           <div className={cn('flex items-center gap-1.5', isSum && 'font-semibold', isCrit && 'text-red-600 dark:text-red-400')} style={{ paddingLeft: `${indent}px` }} title={task.name}>
-            
-            
             <div className="flex-1 min-w-0">
               <EditableTextCell
                 taskId={task.id}
@@ -754,7 +749,7 @@ Positif = HEMAT, Negatif = BOROS`}>
           className="overflow-x-auto outline-none"
         >
           <table className="w-full border-collapse text-[12px]">
-            <thead className="bg-muted/50 border-b border-border/60">
+            <thead className="bg-muted/50 border-b border-border/60 backdrop-blur-md">
               {table.getHeaderGroups().map((hg) => (
                 <tr key={hg.id}>
                   {hg.headers.map((header) => {
@@ -789,16 +784,19 @@ Positif = HEMAT, Negatif = BOROS`}>
                 </tr>
               ))}
             </thead>
-            <tbody className="divide-y divide-border/40">
+            <tbody className="divide-y divide-border/20 bg-transparent">
               {table.getRowModel().rows.map((row, idx) => {
                 const task = row.original;
                 const isSum = task.is_summary;
                 const isCrit = task.is_critical && !isSum;
                 const isCollapsed = collapsedIds.has(task.id);
-                const rowBg = isSum ? 'bg-blue-500/10' : isCrit ? 'bg-red-500/10' : (idx % 2 === 1 ? 'bg-muted/30' : 'bg-card');
-                const rowBgHover = 'group-hover:bg-muted/50';
+                
+                // Menggunakan transparansi tinggi (10% - 20%)
+                const rowBg = isSum ? 'bg-blue-500/10' : isCrit ? 'bg-red-500/10' : (idx % 2 === 1 ? 'bg-muted/10' : 'bg-transparent');
+                const rowBgHover = 'group-hover:bg-muted/30';
+                
                 return (
-                  <tr key={row.id} className={cn('border-b border-border/40 transition-colors hover:bg-muted/50 group', idx % 2 === 1 && 'bg-muted/20', isSum && 'bg-blue-500/10', isCrit && 'bg-red-500/10', isCollapsed && isSum && 'border-b-2 border-blue-500/30')}>
+                  <tr key={row.id} className={cn('border-b border-border/20 transition-colors hover:bg-muted/30 group', idx % 2 === 1 && 'bg-muted/10', isSum && 'bg-blue-500/10', isCrit && 'bg-red-500/10', isCollapsed && isSum && 'border-b-2 border-blue-500/30')}>
                     {row.getVisibleCells().map((cell) => {
                       const colId = cell.column.id;
                       const isFrozen = colId in FROZEN_OFFSETS;

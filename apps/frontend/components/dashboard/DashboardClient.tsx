@@ -16,7 +16,7 @@ import { useRealtimeTable } from '@/hooks/use-realtime';
 const HealthDonut = dynamic(() => import('@/components/dashboard/HealthDonut').then(mod => mod.HealthDonut), { ssr: false });
 const EvmTrendChart = dynamic(() => import('@/components/dashboard/EvmTrendChart').then(mod => mod.EvmTrendChart), { 
   ssr: false,
-  loading: () => <div className="h-44 w-full animate-pulse bg-muted rounded-md" />
+  loading: () => <div className="h-44 w-full animate-pulse bg-muted/50 rounded-md" />
 });
 
 interface Props {
@@ -105,7 +105,7 @@ export function DashboardClient({ projectId }: Props) {
       description={`Selamat datang kembali, ${user?.email || 'Admin'}`}
       actions={
         <div className="flex items-center gap-3">
-          <div className="flex items-center rounded-md border border-border bg-muted/50 p-1">
+          <div className="flex items-center rounded-md border border-border bg-muted/30 backdrop-blur-sm p-1">
             <button
               onClick={() => setViewMode('portfolio')}
               className={`rounded-sm px-3 py-1.5 text-xs font-medium transition-all ${
@@ -131,8 +131,8 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       }
     >
-      {/* Info Banner */}
-      <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3 text-xs mb-6">
+      {/* Info Banner (Glass) */}
+      <div className="rounded-lg border border-blue-500/20 bg-blue-500/10 p-3 text-xs mb-6 backdrop-blur-md">
         <div className="flex items-start gap-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" />
           <div>

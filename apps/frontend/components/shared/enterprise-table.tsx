@@ -15,9 +15,11 @@ interface EnterpriseTableProps {
 export function EnterpriseTable({ headers, children, className }: EnterpriseTableProps) {
   return (
     <div className={cn("overflow-hidden rounded-xl pm-glass-card", className)}>
-      <div className="overflow-x-auto bg-card/40">
+      {/* Hapus bg-card/40 agar container dalam juga transparan */}
+      <div className="overflow-x-auto bg-transparent">
         <table className="w-full text-xs">
-          <thead className="border-b border-border/50 bg-muted/40 backdrop-blur-sm text-[10px] uppercase tracking-wide text-muted-foreground">
+          {/* Header sedikit lebih gelap agar kontras */}
+          <thead className="border-b border-border/50 bg-muted/30 backdrop-blur-md text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
               {headers.map((header, i) => {
                 const isObj = typeof header === 'object' && header !== null && 'label' in header;
@@ -38,7 +40,8 @@ export function EnterpriseTable({ headers, children, className }: EnterpriseTabl
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/40 bg-card">
+          {/* Hapus bg-card, ganti jadi bg-transparent */}
+          <tbody className="divide-y divide-border/20 bg-transparent">
             {children}
           </tbody>
         </table>
