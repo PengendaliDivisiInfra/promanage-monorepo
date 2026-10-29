@@ -18,8 +18,9 @@ export async function buildExecutiveForecastData(
   try {
     const admin = createAdminClient();
 
+    // PERBAIKAN: Tambahkan kolom company_* pada select
     const { data: project } = await (admin.from('projects') as any)
-      .select('id, name, code, location, contract_number, contract_date, contract_value, owner_name, org_id, project_start, project_finish')
+      .select('id, name, code, location, contract_number, contract_date, contract_value, owner_name, org_id, project_start, project_finish, company_name, company_address, company_phone, company_email, company_logo_url')
       .eq('id', projectId)
       .maybeSingle();
 
@@ -29,9 +30,17 @@ export async function buildExecutiveForecastData(
       .select('id, cost, actual_cost, progress_pct, start_date, finish_date, is_summary')
       .eq('project_id', projectId);
 
-    let company: any = { name: null, address: null, phone: null, email: null, logo_url: null };
+    // PERBAIKAN: Prioritas data dari projects, fallback ke organizations
+    let company: any = {
+      name: (project as any).company_name || null,
+      address: (project as any).company_address || null,
+      phone: (project as any).company_phone || null,
+      email: (project as any).company_email || null,
+      logo_url: (project as any).company_logo_url || null,
+    };
+
     const orgId = (project as any).org_id;
-    if (orgId) {
+    if (!company.name && orgId) {
       const { data: org } = await (admin.from('organizations') as any)
         .select('name, address, phone, email, logo_url')
         .eq('id', orgId)
@@ -103,7 +112,6 @@ export async function buildExecutiveForecastData(
 
     const tcpiBac = bac - ac > 0 ? (bac - ev) / (bac - ac) : null;
 
-    // TCPI EAC: pakai EAC primary kalau valid; fallback ke atypical EAC (AC + BAC - EV)
     const eacForTcpi = eacPrimary !== null
       ? eacPrimary
       : (ac + (bac - ev));
@@ -111,9 +119,6 @@ export async function buildExecutiveForecastData(
       ? (bac - ev) / (eacForTcpi - ac)
       : null;
 
-    // TCPI Schedule-Adjusted: merefleksikan tekanan jadwal (extended metric,
-    // bukan standar PMI core tapi dipakai auditor untuk proyek dengan delay berat).
-    // Formula: (BAC - EV) / ((BAC - AC) x SPI)
     const tcpiScheduleAdjusted = (bac - ac > 0 && spi && spi > 0)
       ? (bac - ev) / ((bac - ac) * spi)
       : null;
