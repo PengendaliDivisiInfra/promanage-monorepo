@@ -43,6 +43,12 @@
 - [x] **AHSP PMBOK**: Implementasi Waste Factor, Contingency Reserve, Variance Warning.
 - [x] **Transparansi UI**: Penambahan InfoTooltip untuk formula dan sumber data.
 
+### Sprint 6: Business Logic Lanjutan (SELESAI SEBAGIAN)
+- [x] **AHSP**: Penyempurnaan Resource Explosion (Upah, Bahan, Alat) & validasi rumus PMBOK (Waste Factor, Contingency).
+- [x] **EVM PMBOK**: Tambahkan unit test untuk memastikan perhitungan SPI, CPI, EAC, VAC, TCPI 100% sesuai standar PMI. (26 Test Passed).
+- [x] **UI/UX Tier-1**: Polishing UI RAB, AHSP, Task Sheet, Dashboard agar 100% Dark Mode Compatible & Strict Alignment.
+- [ ] **Automated Backup**: Setup cron job backup harian database Supabase. (NEXT)
+
 ### Sprint 7: Engineering & Stability (NEXT)
 - [ ] **Automated Backup**: Setup cron job backup harian database Supabase.
 - [ ] **EVM PMBOK**: Tambahkan unit test untuk memastikan perhitungan SPI, CPI, EAC, VAC, TCPI 100% sesuai standar PMI.

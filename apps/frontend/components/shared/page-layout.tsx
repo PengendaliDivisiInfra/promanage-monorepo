@@ -4,7 +4,7 @@ import { PageHeader } from './page-header';
 interface PageLayoutProps {
   title: string;
   description?: string;
-  actions?: ReactNode; // Tempat tombol "Tambah", "Export", dll
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -15,7 +15,11 @@ export function PageLayout({ title, description, actions, children }: PageLayout
         <PageHeader title={title} description={description} />
         {actions && <div className="shrink-0">{actions}</div>}
       </div>
-      <div>{children}</div>
+      
+      {/* Konten dibungkus panel kaca tipis agar menyatu dengan background */}
+      <div className="relative rounded-2xl pm-glass-panel p-4 md:p-6 shadow-sm border border-border/30">
+        {children}
+      </div>
     </div>
   );
 }

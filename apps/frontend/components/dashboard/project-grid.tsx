@@ -18,7 +18,7 @@ export function ProjectGrid({
 }) {
   if (projects.length === 0) {
     return (
-      <Card className="border-border/60 shadow-sm">
+      <Card className="pm-glass-card border-none">
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
           <FolderKanban className="h-12 w-12 text-muted-foreground/50 mb-4" />
           <h3 className="text-lg font-semibold text-foreground">Belum Ada Proyek</h3>
@@ -43,8 +43,8 @@ export function ProjectGrid({
         const isOwner = p.created_by === currentUserId;
         const showReadOnly = viewerRole === 'admin' && !isOwner;
         return (
-          <Card key={p.id} className="border-border/60 shadow-sm hover:shadow-md transition-shadow bg-card">
-            <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+          <Card key={p.id} className="pm-glass-card border-none hover:shadow-lg transition-shadow">
+            <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0 pr-2">
                   <CardTitle className="text-sm font-bold tracking-tight text-foreground truncate">{p.name}</CardTitle>
@@ -62,12 +62,11 @@ export function ProjectGrid({
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="pt-4">
+            <CardContent className="pt-4 bg-card/50">
               <p className="text-[11px] text-muted-foreground line-clamp-2 min-h-[2rem] mb-3">
                 {p.description || 'Tidak ada deskripsi'}
               </p>
               
-              {/* Progress bar */}
               {stats[p.id] && (
                 <div className="mb-4">
                   <div className="flex items-center justify-between text-[10px] mb-1">
@@ -83,7 +82,6 @@ export function ProjectGrid({
                 </div>
               )}
 
-              {/* Metadata + Avatar */}
               {stats[p.id] && (
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-medium">

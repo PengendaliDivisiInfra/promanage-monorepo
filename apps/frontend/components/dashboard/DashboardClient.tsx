@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic'; // <-- FASE 4: Dynamic Import
+import dynamic from 'next/dynamic';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ProjectGrid } from '@/components/dashboard/project-grid';
@@ -13,7 +13,6 @@ import { PageLayout } from '@/components/shared/page-layout';
 import { FolderKanban, CheckSquare, AlertTriangle, DollarSign, Plus, Info, Loader2 } from 'lucide-react';
 import { useRealtimeTable } from '@/hooks/use-realtime';
 
-// FASE 4: Lazy load Chart yang berat
 const HealthDonut = dynamic(() => import('@/components/dashboard/HealthDonut').then(mod => mod.HealthDonut), { ssr: false });
 const EvmTrendChart = dynamic(() => import('@/components/dashboard/EvmTrendChart').then(mod => mod.EvmTrendChart), { 
   ssr: false,
@@ -25,7 +24,6 @@ interface Props {
 }
 
 export function DashboardClient({ projectId }: Props) {
-  // Realtime Sync
   useRealtimeTable('tasks', projectId ? `project_id=eq.${projectId}` : undefined);
   useRealtimeTable('evm_snapshots', projectId ? `project_id=eq.${projectId}` : undefined);
 
@@ -157,9 +155,9 @@ export function DashboardClient({ projectId }: Props) {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards (GLASSMORPHISM) */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
-        <Card className="border-border/60 shadow-sm pm-kpi-card">
+        <Card className="pm-glass-card pm-kpi-card border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Total Proyek</CardTitle>
             <FolderKanban className="h-4 w-4 text-muted-foreground" />
@@ -169,7 +167,7 @@ export function DashboardClient({ projectId }: Props) {
             <p className="text-[11px] text-muted-foreground">Proyek aktif</p>
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm pm-kpi-card">
+        <Card className="pm-glass-card pm-kpi-card border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Total Task</CardTitle>
             <CheckSquare className="h-4 w-4 text-muted-foreground" />
@@ -179,7 +177,7 @@ export function DashboardClient({ projectId }: Props) {
             <p className="text-[11px] text-muted-foreground">Task terdaftar</p>
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm pm-kpi-card">
+        <Card className="pm-glass-card pm-kpi-card border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Task Kritis</CardTitle>
             <AlertTriangle className="h-4 w-4 text-destructive" />
@@ -189,7 +187,7 @@ export function DashboardClient({ projectId }: Props) {
             <p className="text-[11px] text-muted-foreground">Memerlukan perhatian</p>
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm pm-kpi-card">
+        <Card className="pm-glass-card pm-kpi-card border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Total Biaya</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
@@ -201,10 +199,10 @@ export function DashboardClient({ projectId }: Props) {
         </Card>
       </div>
 
-      {/* Middle Row Charts */}
+      {/* Middle Row Charts (GLASSMORPHISM) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 mb-6">
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+        <Card className="pm-glass-card border-none">
+          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
             <CardTitle className="text-sm font-semibold tracking-tight">Kesehatan Proyek</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -216,16 +214,16 @@ export function DashboardClient({ projectId }: Props) {
             />
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+        <Card className="pm-glass-card border-none">
+          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
             <CardTitle className="text-sm font-semibold tracking-tight">Pencapaian Anggaran</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
             <AchievementBar rab={totalRab || 0} rap={totalRap || 0} lap={totalLap || 0} />
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+        <Card className="pm-glass-card border-none">
+          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
             <CardTitle className="text-sm font-semibold tracking-tight">Tren EVM (SPI / CPI)</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -234,18 +232,18 @@ export function DashboardClient({ projectId }: Props) {
         </Card>
       </div>
 
-      {/* Bottom Row Timeline & Activity */}
+      {/* Bottom Row Timeline & Activity (GLASSMORPHISM) */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 mb-6">
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+        <Card className="pm-glass-card border-none">
+          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
             <CardTitle className="text-sm font-semibold tracking-tight">Timeline Proyek (8 Task Teratas)</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
             <CompactGantt tasks={topTasks || []} />
           </CardContent>
         </Card>
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10">
+        <Card className="pm-glass-card border-none">
+          <CardHeader className="pb-3 border-b border-border/40 bg-muted/10 backdrop-blur-sm">
             <CardTitle className="text-sm font-semibold tracking-tight">Aktivitas Terbaru</CardTitle>
           </CardHeader>
           <CardContent className="pt-4">
@@ -254,21 +252,21 @@ export function DashboardClient({ projectId }: Props) {
         </Card>
       </div>
 
-      {/* Financial Summary */}
+      {/* Financial Summary (GLASSMORPHISM) */}
       <div className="grid w-full grid-cols-1 gap-4 md:grid-cols-3 mb-6">
-        <div className="pm-card border-l-4 border-l-blue-500 p-4">
+        <div className="pm-glass-card rounded-xl border-l-4 border-l-blue-500 p-4">
           <div className="text-[10px] font-semibold uppercase text-muted-foreground">Total RAB (Rencana PUPR)</div>
           <div className="mt-1 text-2xl font-bold text-blue-700 dark:text-blue-400 tabular-nums">{formatCurrency(totalRab)}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">Harga katalog PUPR</div>
         </div>
-        <div className="pm-card border-l-4 border-l-amber-500 p-4">
+        <div className="pm-glass-card rounded-xl border-l-4 border-l-amber-500 p-4">
           <div className="text-[10px] font-semibold uppercase text-muted-foreground">Total RAP (Rencana Pelaksanaan)</div>
           <div className="mt-1 text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">{formatCurrency(totalRap)}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">
             {varRapRab >= 0 ? '+' : ''}{varRapRab.toFixed(2)}% vs RAB
           </div>
         </div>
-        <div className="pm-card border-l-4 border-l-emerald-500 p-4">
+        <div className="pm-glass-card rounded-xl border-l-4 border-l-emerald-500 p-4">
           <div className="text-[10px] font-semibold uppercase text-muted-foreground">Total Cost Lap (Realisasi)</div>
           <div className="mt-1 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">{formatCurrency(totalLap)}</div>
           <div className="mt-1 text-[11px] text-muted-foreground">

@@ -940,4 +940,33 @@ html.theme-transition * {
     transition: background-color 0.2s ease;
   }
 }
+
+/* ============================================
+   PM_GLASSMORPHISM_V1 - Tier-1 Frosted Glass
+   ============================================ */
+@layer components {
+  .pm-glass-card {
+    background-color: color-mix(in oklch, var(--card) 75%, transparent);
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    border: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .dark .pm-glass-card {
+    background-color: color-mix(in oklch, var(--card) 70%, transparent);
+    border-color: color-mix(in oklch, var(--border) 40%, transparent);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  }
+
+  .pm-glass-panel {
+    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .dark .pm-glass-panel {
+    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+  }
+}
+
 /* PM_ZEBRA_V1_END */

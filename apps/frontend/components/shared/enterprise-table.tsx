@@ -14,13 +14,12 @@ interface EnterpriseTableProps {
 
 export function EnterpriseTable({ headers, children, className }: EnterpriseTableProps) {
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm", className)}>
-      <div className="overflow-x-auto">
+    <div className={cn("overflow-hidden rounded-xl pm-glass-card", className)}>
+      <div className="overflow-x-auto bg-card/40">
         <table className="w-full text-xs">
-          <thead className="border-b border-border/80 bg-muted/40 text-[10px] uppercase tracking-wide text-muted-foreground">
+          <thead className="border-b border-border/50 bg-muted/40 backdrop-blur-sm text-[10px] uppercase tracking-wide text-muted-foreground">
             <tr>
               {headers.map((header, i) => {
-                // Cek apakah header berupa objek { label, isNumeric }
                 const isObj = typeof header === 'object' && header !== null && 'label' in header;
                 const label = isObj ? (header as HeaderObj).label : header;
                 const isNumeric = isObj ? (header as HeaderObj).isNumeric : false;
@@ -39,7 +38,9 @@ export function EnterpriseTable({ headers, children, className }: EnterpriseTabl
               })}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/40">{children}</tbody>
+          <tbody className="divide-y divide-border/40 bg-card">
+            {children}
+          </tbody>
         </table>
       </div>
     </div>

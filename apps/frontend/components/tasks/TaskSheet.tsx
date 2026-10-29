@@ -734,9 +734,8 @@ Positif = HEMAT, Negatif = BOROS`}>
         </div>
       </div>
 
-      <div className="rounded-lg overflow-hidden border border-border/60 bg-card shadow-sm">
-
-        <div className="border-b border-border/60 bg-muted/30 px-2 py-1.5">
+      <div className="rounded-xl overflow-hidden pm-glass-card">
+        <div className="border-b border-border/60 bg-muted/30 px-2 py-1.5 backdrop-blur-sm"> 
           <FormulaBar
             colId={activeCell?.colId ?? null}
             rowIndex={_activeIdx >= 0 ? _activeIdx + 1 : null}
