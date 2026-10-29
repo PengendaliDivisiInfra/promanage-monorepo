@@ -942,33 +942,30 @@ html.theme-transition * {
 }
 
 /* ============================================
-   PM_GLASSMORPHISM_V2 - True Frosted Glass
+   PM_GLASSMORPHISM_V3 - Force True Frosted Glass
    ============================================ */
 @layer components {
   .pm-glass-card {
-    /* Transparan 25% (Watermark sangat terlihat) */
-    background-color: color-mix(in oklch, var(--card) 25%, transparent);
-    backdrop-filter: blur(24px) saturate(150%);
-    -webkit-backdrop-filter: blur(24px) saturate(150%);
-    border: 1px solid color-mix(in oklch, var(--border) 30%, transparent);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+    background-color: color-mix(in oklch, var(--card) 25%, transparent) !important;
+    backdrop-filter: blur(24px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+    border: 1px solid color-mix(in oklch, var(--border) 30%, transparent) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08) !important;
   }
   
   .dark .pm-glass-card {
-    /* Dark mode: 20% opaque dengan border tipis bercahaya */
-    background-color: color-mix(in oklch, var(--card) 20%, transparent);
-    border-color: color-mix(in oklch, var(--border) 20%, transparent);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    background-color: color-mix(in oklch, var(--card) 20%, transparent) !important;
+    border-color: color-mix(in oklch, var(--border) 20%, transparent) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4) !important;
   }
 
   .pm-glass-panel {
-    /* Panel halaman: 15% opaque */
-    background-color: color-mix(in oklch, var(--background) 15%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background-color: color-mix(in oklch, var(--background) 15%, transparent) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
   }
   .dark .pm-glass-panel {
-    background-color: color-mix(in oklch, var(--background) 10%, transparent);
+    background-color: color-mix(in oklch, var(--background) 10%, transparent) !important;
   }
 }
 
