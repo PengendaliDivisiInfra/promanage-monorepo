@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
     devDependencies:
       audit-ci:
         specifier: ^7.1.0
