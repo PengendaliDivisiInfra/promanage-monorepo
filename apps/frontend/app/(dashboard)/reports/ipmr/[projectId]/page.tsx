@@ -92,6 +92,7 @@ export default async function IpmrProjectPage({
           <div className="shrink-0">
             <Suspense fallback={<div className="h-8 w-24 bg-gray-200 animate-pulse rounded" />}>
               <IpmrExportButtons
+                projectId={projectId}
                 wbsData={data}
                 obsData={obsData}
                 baselineData={baselineData}
