@@ -1,20 +1,12 @@
-'use client';
-
-// Background universal — dipasang fixed di belakang semua konten.
-// - Base color: bg-background (light/dark auto)
-// - Dot grid: opacity rendah, mengikuti currentColor
-// - Soft glow: emerald (kanan atas) + blue (kiri bawah), opacity sangat rendah
-// - Zero interference: pointer-events-none, z-index -10
+// Server Component — background universal ringan tanpa JS klien & aman saat cetak
 export function AppBackground() {
   return (
     <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden print:hidden"
     >
-      {/* Base color layer */}
       <div className="absolute inset-0 bg-background" />
 
-      {/* Dot grid pattern */}
       <div
         className="absolute inset-0 text-slate-900 dark:text-slate-100 opacity-[0.035] dark:opacity-[0.06]"
         style={{
@@ -24,16 +16,12 @@ export function AppBackground() {
         }}
       />
 
-      {/* Soft radial glow — kanan atas */}
       <div
-        className="absolute -right-40 -top-40 h-[600px] w-[600px] rounded-full
-                   bg-emerald-400/8 dark:bg-emerald-500/6 blur-3xl"
-      />
-
-      {/* Soft radial glow — kiri bawah */}
-      <div
-        className="absolute -bottom-40 -left-40 h-[500px] w-[500px] rounded-full
-                   bg-blue-400/6 dark:bg-blue-500/5 blur-3xl"
+        className="absolute inset-0 opacity-70 dark:opacity-50"
+        style={{
+          backgroundImage:
+            'radial-gradient(600px circle at 100% 0%, rgba(16, 185, 129, 0.08), transparent 65%), radial-gradient(500px circle at 0% 100%, rgba(59, 130, 246, 0.07), transparent 65%)',
+        }}
       />
     </div>
   );
