@@ -2,48 +2,61 @@ name: ProManage Database Backup
 
 on:
   schedule:
-    # Berjalan setiap hari jam 18:00 UTC (01:00 AM WIB)
+    # Berjalan setiap hari jam 18:00 UTC (01:00 WIB / 02:00 WITA)
     - cron: '0 18 * * *'
-  workflow_dispatch: # Memungkinkan Anda menjalankan backup secara manual lewat tombol
+  workflow_dispatch:
 
 jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install PostgreSQL Client 17
-        run: |
-          # Tambahkan repositori PGDG untuk mendapatkan PostgreSQL 17
-          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
-          wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo apt-key add -
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client-17
-
       - name: Create Backup Directory
-        run: mkdir -p backups
+        run: mkdir -p "${{ github.workspace }}/backups"
 
-      - name: Run pg_dump
+      - name: Run pg_dump (PostgreSQL 17 via Docker)
         env:
-          # Mengambil URL dari GitHub Secrets
-          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          POOLER_URL: ${{ secrets.SUPABASE_SESSION_POOLER_URL }}
+          DIRECT_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          # Memaksa sistem menggunakan pg_dump versi 17
-          export PATH="/usr/lib/postgresql/17/bin:$PATH"
-          
-          # Cek versi untuk memastikan sudah 17
-          pg_dump --version
-          
+          set -euo pipefail
+          DB_URL="${POOLER_URL:-$DIRECT_URL}"
+
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Secret SUPABASE_SESSION_POOLER_URL atau SUPABASE_DB_URL belum diset di GitHub Secrets."
+            exit 1
+          fi
+
+          # Pastikan sslmode=require terpasang tanpa duplikasi query string
+          if [[ "$DB_URL" != *"sslmode="* ]]; then
+            if [[ "$DB_URL" == *"?"* ]]; then
+              DB_URL="${DB_URL}&sslmode=require"
+            else
+              DB_URL="${DB_URL}?sslmode=require"
+            fi
+          fi
+
           TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
           FILENAME="cloud_backup_${TIMESTAMP}.dump"
           echo "Memulai backup ke $FILENAME..."
-          pg_dump --dbname="$DB_URL" --format=custom --no-owner --no-privileges --file="backups/$FILENAME"
-          echo "Backup selesai."
+
+          docker run --rm \
+            -v "${{ github.workspace }}/backups:/backups" \
+            -e DB_URL="$DB_URL" \
+            postgres:17-alpine \
+            sh -c 'pg_dump --version && pg_dump --dbname="$DB_URL" --format=custom --no-owner --no-privileges --file="/backups/'"$FILENAME"'"'
+
+          if [ ! -s "${{ github.workspace }}/backups/${FILENAME}" ]; then
+            echo "::error::File backup kosong atau gagal dibuat."
+            exit 1
+          fi
+
+          ls -lh "${{ github.workspace }}/backups/${FILENAME}"
+          echo "Backup selesai dan terverifikasi."
 
       - name: Upload Backup Artifact
         uses: actions/upload-artifact@v4
         with:
           name: supabase-backup-${{ github.run_id }}
           path: backups/
-          retention-days: 7 # File backup disimpan di GitHub selama 7 hari
+          retention-days: 14
+          if-no-files-found: error

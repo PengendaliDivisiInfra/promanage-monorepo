@@ -1,0 +1,12 @@
+# OWASP ZAP Rules untuk Next.js 16 + Vercel Production
+# WARN = dicatat di laporan tanpa mematahkan CI; FAIL = gagalkan CI jika ditemukan
+10015	IGNORE	(Re-examine Cache-control Directives — ditangani eksplisit oleh next.config.ts)
+10027	IGNORE	(Information Disclosure - Suspicious Comments — false positive pada bundle JS Next.js)
+10049	IGNORE	(Storable and Cacheable Content — static chunks Next.js)
+10096	IGNORE	(Timestamp Disclosure - Unix — false positive pada chunk/JWT)
+10098	WARN	(Cross-Domain Misconfiguration)
+10109	IGNORE	(Modern Web Application — info only)
+10020	FAIL	(Missing Anti-clickjacking Header)
+10021	FAIL	(X-Content-Type-Options Header Missing)
+10035	FAIL	(Strict-Transport-Security Header Not Set)
+10038	FAIL	(Content Security Policy Header Not Set)
