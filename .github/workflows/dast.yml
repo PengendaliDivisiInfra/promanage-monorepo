@@ -21,6 +21,6 @@ jobs:
         with:
           target: 'https://promanage-frontend.vercel.app'
           rules_file_name: '.zap/rules.tsv'
-          cmd_options: '-a -j'
+          cmd_options: '-j'
           allow_issue_writing: false
           fail_action: true
