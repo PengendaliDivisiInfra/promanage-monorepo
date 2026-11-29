@@ -1,12 +1,11 @@
 // ============================================================================
-// ALAT PRODUKTIVITAS - Formula & Calculator (Fase 8.i Refactor)
+// ALAT PRODUKTIVITAS - Formula & Calculator (Enterprise Hardened)
 // Referensi: Rochmanhadi + P2HSPP Suplemen P.5 Juli 1999
 // Standar: AHSP PUPR (SE DJBK No. 47/SE/Dk/2026)
 // ============================================================================
 
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
-  type AlatKategori,
   type AlatProduktivitasRow,
   type ProduktivitasInput,
   type ProduktivitasResult,
@@ -24,54 +23,47 @@ export function calculateProduktivitas(
   const p: ProduktivitasInput = { ...DEFAULT_PRODUKTIVITAS_INPUT, ...input };
   const kategori = p.kategori;
 
-  // Safety guard
+  // Safety guard: efisiensi berada di (0, 1]
   const efisiensi = p.efisiensi > 0 ? p.efisiensi : 1;
 
   let q_final = 0;
   let satuan: 'm3/jam' | 'm2/jam' | 'ton/jam' = 'm3/jam';
   const details: { label: string; value: number | string; unit?: string }[] = [];
 
-  // ============================================================
-  // 1. EXCAVATOR
-  // Formula: Q = (q x 60 x Fb x Fa) / Ts
-  // ============================================================
+  // 1. EXCAVATOR: Q = (q x 60 x Fb x Fa) / Ts
   if (kategori === 'excavator') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
     const Fb = p.fill_factor > 0 ? p.fill_factor : 1;
-    q_final = (p.kapasitas_bucket * 60 * Fb * efisiensi) / Ts;
+    q_final = (Math.max(0, p.kapasitas_bucket) * 60 * Fb * efisiensi) / Ts;
     satuan = 'm3/jam';
 
-    details.push({ label: 'q - Kapasitas', value: p.kapasitas_bucket, unit: 'm3' });
+    details.push({ label: 'q - Kapasitas Bucket', value: p.kapasitas_bucket, unit: 'm3' });
     details.push({ label: 'Fb - Faktor Bucket', value: Fb });
     details.push({ label: 'Fa - Efisiensi', value: efisiensi });
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
   }
 
-  // ============================================================
-  // 2. DUMP TRUCK
-  // Formula: Q = (V x 60 x Fa) / (Ts x D)
-  // ============================================================
+  // 2. DUMP TRUCK: Q = (V_ton x 60 x Fa) / (Ts x D) -> m3/jam
+  // Catatan dimensi: V = kapasitas muat (ton), D = berat isi lepas (ton/m3), sehingga V/D = m3/siklus
   else if (kategori === 'dump_truck') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
     const D = p.density > 0 ? p.density : 1;
-    // V dalam m3, D dalam ton/m3 → hasil dalam m3/jam
-    q_final = (p.dump_volume * 60 * efisiensi) / (Ts * D);
+    const volumePerSiklusM3 = Math.max(0, p.dump_volume) / D;
+    q_final = (volumePerSiklusM3 * 60 * efisiensi) / Ts;
     satuan = 'm3/jam';
 
-    details.push({ label: 'V - Kapasitas Bak', value: p.dump_volume, unit: 'm3' });
+    details.push({ label: 'V - Kapasitas Muat', value: p.dump_volume, unit: 'ton' });
+    details.push({ label: 'D - Berat Isi Material', value: D, unit: 'ton/m3' });
+    details.push({ label: 'Volume Efektif / Siklus (V/D)', value: round4(volumePerSiklusM3), unit: 'm3' });
     details.push({ label: 'Fa - Efisiensi', value: efisiensi });
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
-    details.push({ label: 'D - Density', value: D, unit: 'ton/m3' });
   }
 
-  // ============================================================
-  // 3. WHEEL LOADER
-  // Formula: Q = (q x 60 x Fb x Fa) / Ts
-  // ============================================================
+  // 3. WHEEL LOADER: Q = (q x 60 x Fb x Fa) / Ts
   else if (kategori === 'wheel_loader') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
     const Fb = p.fill_factor > 0 ? p.fill_factor : 1;
-    q_final = (p.kapasitas_bucket * 60 * Fb * efisiensi) / Ts;
+    q_final = (Math.max(0, p.kapasitas_bucket) * 60 * Fb * efisiensi) / Ts;
     satuan = 'm3/jam';
 
     details.push({ label: 'q - Kapasitas Bucket', value: p.kapasitas_bucket, unit: 'm3' });
@@ -80,14 +72,11 @@ export function calculateProduktivitas(
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
   }
 
-  // ============================================================
-  // 4. BULLDOZER
-  // q = H^2 x L x Fd ; Q = (q x 60 x Fa) / Ts
-  // ============================================================
+  // 4. BULLDOZER: q = H^2 x L x Fd ; Q = (q x 60 x Fa) / Ts
   else if (kategori === 'bulldozer') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
     const Fd = p.blade_factor > 0 ? p.blade_factor : 1;
-    const q_per_siklus = Math.pow(p.blade_height, 2) * p.blade_length * Fd;
+    const q_per_siklus = Math.pow(Math.max(0, p.blade_height), 2) * Math.max(0, p.blade_length) * Fd;
     q_final = (q_per_siklus * 60 * efisiensi) / Ts;
     satuan = 'm3/jam';
 
@@ -99,13 +88,16 @@ export function calculateProduktivitas(
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
   }
 
-  // ============================================================
-  // 5. VIBRATORY ROLLER / TANDEM ROLLER
-  // Formula: Q = (W x V x H x 1000 x Fa) / N
-  // ============================================================
+  // 5. VIBRATORY ROLLER / TANDEM ROLLER: Q = (W x V x H x 1000 x Fa) / N
   else if (kategori === 'vibratory_roller' || kategori === 'tandem_roller') {
     const N = p.n_passes > 0 ? p.n_passes : 1;
-    q_final = (p.roller_width * p.roller_speed * p.layer_thickness * 1000 * efisiensi) / N;
+    q_final =
+      (Math.max(0, p.roller_width) *
+        Math.max(0, p.roller_speed) *
+        Math.max(0, p.layer_thickness) *
+        1000 *
+        efisiensi) /
+      N;
     satuan = 'm3/jam';
 
     details.push({ label: 'W - Lebar Drum', value: p.roller_width, unit: 'm' });
@@ -115,13 +107,10 @@ export function calculateProduktivitas(
     details.push({ label: 'N - Jumlah Passes', value: N });
   }
 
-  // ============================================================
-  // 6. MOTOR GRADER
-  // Formula: Q = V x (Le - Lo) x 1000 x Fa  → m2/jam
-  // ============================================================
+  // 6. MOTOR GRADER: Q = V x (Le - Lo) x 1000 x Fa -> m2/jam
   else if (kategori === 'motor_grader') {
     const lebarEfektif = Math.max(p.effective_width - p.overlap_width, 0);
-    q_final = p.grader_speed * lebarEfektif * 1000 * efisiensi;
+    q_final = Math.max(0, p.grader_speed) * lebarEfektif * 1000 * efisiensi;
     satuan = 'm2/jam';
 
     details.push({ label: 'V - Kecepatan', value: p.grader_speed, unit: 'km/jam' });
@@ -131,13 +120,10 @@ export function calculateProduktivitas(
     details.push({ label: 'Fa - Efisiensi', value: efisiensi });
   }
 
-  // ============================================================
-  // 7. CRAWLER CRANE
-  // Formula: Q = (q x 60 x Fa) / Ts  → ton/jam
-  // ============================================================
+  // 7. CRAWLER CRANE: Q = (q x 60 x Fa) / Ts -> ton/jam
   else if (kategori === 'crawler_crane') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
-    q_final = (p.kapasitas_bucket * 60 * efisiensi) / Ts;
+    q_final = (Math.max(0, p.kapasitas_bucket) * 60 * efisiensi) / Ts;
     satuan = 'ton/jam';
 
     details.push({ label: 'q - Beban Angkat', value: p.kapasitas_bucket, unit: 'ton' });
@@ -145,13 +131,10 @@ export function calculateProduktivitas(
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
   }
 
-  // ============================================================
-  // 8. CONCRETE MIXER
-  // Formula: Q = (V x 60 x Fa) / Ts
-  // ============================================================
+  // 8. CONCRETE MIXER: Q = (V x 60 x Fa) / Ts
   else if (kategori === 'concrete_mixer') {
     const Ts = p.cycle_time_menit > 0 ? p.cycle_time_menit : 1;
-    q_final = (p.kapasitas_bucket * 60 * efisiensi) / Ts;
+    q_final = (Math.max(0, p.kapasitas_bucket) * 60 * efisiensi) / Ts;
     satuan = 'm3/jam';
 
     details.push({ label: 'V - Kapasitas Output', value: p.kapasitas_bucket, unit: 'm3' });
@@ -159,12 +142,9 @@ export function calculateProduktivitas(
     details.push({ label: 'Ts - Cycle Time', value: Ts, unit: 'menit' });
   }
 
-  // ============================================================
-  // 9. WATER PUMP
-  // Formula: Q = q x 60 x Fa
-  // ============================================================
+  // 9. WATER PUMP: Q = q x 60 x Fa
   else if (kategori === 'water_pump') {
-    q_final = p.pump_debit * 60 * efisiensi;
+    q_final = Math.max(0, p.pump_debit) * 60 * efisiensi;
     satuan = 'm3/jam';
 
     details.push({ label: 'q - Debit Pompa', value: p.pump_debit, unit: 'm3/menit' });
@@ -197,7 +177,7 @@ export function validateProduktivitasInput(input: Partial<ProduktivitasInput>): 
     const value = input[key as keyof ProduktivitasInput];
     if (value === undefined || value === null) return;
     const num = Number(value);
-    if (!isFinite(num)) {
+    if (!Number.isFinite(num)) {
       errors.push(label + ' tidak valid');
       return;
     }
@@ -208,18 +188,15 @@ export function validateProduktivitasInput(input: Partial<ProduktivitasInput>): 
   };
 
   const kategori = input.kategori;
-
-  // Universal
   check('efisiensi', 'Fa (Efisiensi)');
 
-  // Per kategori - hanya validasi field yang relevan
   if (kategori === 'excavator' || kategori === 'wheel_loader') {
     check('kapasitas_bucket', 'q (Kapasitas)');
     check('fill_factor', 'Fb (Faktor Bucket)');
     check('cycle_time_menit', 'Ts (Cycle Time)');
   } else if (kategori === 'dump_truck') {
-    check('dump_volume', 'V (Kapasitas Bak)');
-    check('density', 'D (Density)');
+    check('dump_volume', 'V (Kapasitas Muat ton)');
+    check('density', 'D (Berat Isi ton/m3)');
     check('cycle_time_menit', 'Ts (Cycle Time)');
   } else if (kategori === 'bulldozer') {
     check('blade_height', 'H (Tinggi Blade)');
@@ -271,14 +248,12 @@ export async function getAlatProduktivitas(alatId: string): Promise<AlatProdukti
 // BUILD INPUT dari master_alat_produktivitas row
 // ============================================================================
 export function buildInputFromAlat(alat: AlatProduktivitasRow): Partial<ProduktivitasInput> {
-  // NOTE: pakai `||` bukan `??` karena 0 = invalid untuk field di bawah
-  // (kecuali overlap_width yang secara logika 0 = valid)
   return {
     kategori: alat.kategori,
     efisiensi: alat.efisiensi_default || 0.83,
     kapasitas_bucket: alat.kapasitas_bucket || 0.8,
     fill_factor: alat.fill_factor_default || 0.8,
-    cycle_time_menit: alat.cycle_time_menit || (alat.cycle_time_detik / 60) || 0.42,
+    cycle_time_menit: alat.cycle_time_menit || (alat.cycle_time_detik ? alat.cycle_time_detik / 60 : 0) || 0.42,
     dump_volume: alat.kapasitas_bucket || 5,
     density: 1.5,
     blade_height: alat.blade_height || 1.1,
@@ -290,7 +265,7 @@ export function buildInputFromAlat(alat: AlatProduktivitasRow): Partial<Produkti
     n_passes: alat.n_passes || 6,
     grader_speed: alat.grader_speed || 4.0,
     effective_width: alat.effective_width || 3.1,
-    overlap_width: alat.overlap_width || 0.3,
+    overlap_width: alat.overlap_width ?? 0.3,
     pump_debit: alat.pump_debit || 0.5,
   };
 }
@@ -325,8 +300,8 @@ export interface GenerateAHSPPreview {
 export function buildAHSPFromProduktivitas(input: GenerateAHSPInput): GenerateAHSPPreview {
   const { alat, produktivitas, hsd_upah_operator_id, hsd_bahan_bakar_id, hsd_pelumas_id } = input;
 
-  const Q = produktivitas.q_final > 0 ? produktivitas.q_final : 1;
-  const jam_per_unit = 1 / Q;
+  const Q = produktivitas.q_final > 0 ? round2(produktivitas.q_final) : 1;
+  const jam_per_unit = round4(1 / Q);
 
   const components: GenerateAHSPComponent[] = [];
 
@@ -334,8 +309,8 @@ export function buildAHSPFromProduktivitas(input: GenerateAHSPInput): GenerateAH
     components.push({
       hsd_id: alat.hsd_id,
       component_type: 'Alat',
-      coefficient: round4(jam_per_unit),
-      notes: 'Alat: ' + alat.nama + ' (' + round2(Q) + ' ' + produktivitas.satuan + ')',
+      coefficient: jam_per_unit,
+      notes: 'Alat: ' + alat.nama + ' (' + Q + ' ' + produktivitas.satuan + ')',
     });
   }
 
@@ -343,8 +318,8 @@ export function buildAHSPFromProduktivitas(input: GenerateAHSPInput): GenerateAH
     components.push({
       hsd_id: hsd_upah_operator_id,
       component_type: 'Upah',
-      coefficient: round4(jam_per_unit),
-      notes: 'Operator per unit (1 jam / ' + round2(Q) + ')',
+      coefficient: jam_per_unit,
+      notes: 'Operator per unit (1 jam / ' + Q + ')',
     });
   }
 
@@ -352,8 +327,8 @@ export function buildAHSPFromProduktivitas(input: GenerateAHSPInput): GenerateAH
     components.push({
       hsd_id: hsd_bahan_bakar_id,
       component_type: 'Bahan',
-      coefficient: round4(jam_per_unit),
-      notes: 'BBM per unit (asumsi 1 L/jam)',
+      coefficient: jam_per_unit,
+      notes: 'BBM per unit (asumsi 1 L/jam - sesuaikan sesuai kapasitas mesin)',
     });
   }
 
@@ -367,12 +342,12 @@ export function buildAHSPFromProduktivitas(input: GenerateAHSPInput): GenerateAH
   }
 
   const prefix = 'A.3.' + alat.kategori.toUpperCase().substring(0, 4) + '.';
-  const suffix = Math.floor(Date.now() / 1000) % 10000;
+  const suffix = `${String(Date.now()).slice(-4)}${String(Math.floor(Math.random() * 90 + 10))}`;
   const ahsp_code = prefix + suffix;
 
   return {
     ahsp_code,
-    description: 'Pekerjaan ' + alat.nama + ' - Q = ' + round2(Q) + ' ' + produktivitas.satuan,
+    description: 'Pekerjaan ' + alat.nama + ' - Q = ' + Q + ' ' + produktivitas.satuan,
     unit: produktivitas.satuan.replace('/jam', ''),
     components,
     notes: 'Auto-generate dari kalkulator produktivitas. Koefisien dapat di-tune manual.',
